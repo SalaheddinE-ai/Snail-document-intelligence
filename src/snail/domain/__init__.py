@@ -1,0 +1,41 @@
+"""Core domain contracts shared by every Snail adapter and stage."""
+
+from snail.domain.models import (
+    BBox,
+    Block,
+    BlockKind,
+    Document,
+    EvidenceSpan,
+    ExtractedField,
+    FieldStatus,
+    Page,
+    PipelineRun,
+    ReviewItem,
+    ReviewReason,
+    ReviewStatus,
+    RunStatus,
+    StageRecord,
+    StageStatus,
+    new_id,
+    utc_now,
+)
+
+__all__ = [
+    "BBox",
+    "Block",
+    "BlockKind",
+    "Document",
+    "EvidenceSpan",
+    "ExtractedField",
+    "FieldStatus",
+    "Page",
+    "PipelineRun",
+    "ReviewItem",
+    "ReviewReason",
+    "ReviewStatus",
+    "RunStatus",
+    "StageRecord",
+    "StageStatus",
+    "new_id",
+    "utc_now",
+]
