@@ -27,6 +27,7 @@ api = [
   "uvicorn>=0.29",
 ]
 ocr = [
+  "pillow>=10.1",
   "rapidocr-onnxruntime>=1.2,<2",
 ]
 dev = [

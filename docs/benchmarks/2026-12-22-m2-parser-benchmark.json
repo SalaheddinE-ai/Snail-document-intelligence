@@ -1,0 +1,188 @@
+{
+  "corpus": {
+    "documents": 10,
+    "expected_fields": 40,
+    "kind": "synthetic",
+    "name": "synthetic-golden-v0",
+    "pages": 12,
+    "scanned_derived": true
+  },
+  "environment": {
+    "machine": "AMD64",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "python": "3.14.3"
+  },
+  "generated_at": "2026-12-22T02:49:03.183373+00:00",
+  "scenarios": [
+    {
+      "corpus": "digital",
+      "documents_failed": 0,
+      "documents_succeeded": 10,
+      "engines": [
+        {
+          "license": "BSD-3-Clause / Apache-2.0 (PDFium BSD-3-Clause)",
+          "name": "pypdfium2:text",
+          "strategy": "digital",
+          "version": "5.13.0"
+        }
+      ],
+      "failures": [],
+      "fallbacks": 0,
+      "id": "digital:pypdfium2",
+      "latency": {
+        "parse_mean_ms": 39.747,
+        "parse_p95_ms": 93.164,
+        "parse_total_ms": 397.472,
+        "pipeline_mean_ms": 67.755,
+        "pipeline_total_ms": 677.547
+      },
+      "parser": "pypdfium2:text",
+      "peak_memory_mb": 0.746,
+      "quality": {
+        "correct_fields": 40,
+        "documents": 10,
+        "evidence_accuracy": 1.0,
+        "evidence_correct_fields": 40,
+        "expected_fields": 40,
+        "field_f1": 1.0,
+        "field_precision": 1.0,
+        "field_recall": 1.0,
+        "predicted_fields": 40,
+        "unverified_proposed_fields": 0,
+        "unverified_proposed_rate": 0.0
+      },
+      "routing": false
+    },
+    {
+      "corpus": "digital",
+      "documents_failed": 0,
+      "documents_succeeded": 10,
+      "engines": [
+        {
+          "license": "BSD-3-Clause / Apache-2.0 (PDFium BSD-3-Clause)",
+          "name": "pypdfium2:text",
+          "strategy": "digital",
+          "version": "5.13.0"
+        },
+        {
+          "license": "Apache-2.0 (bundled PP-OCR models Apache-2.0)",
+          "name": "rapidocr:ocr",
+          "strategy": "ocr",
+          "version": "1.2.3"
+        }
+      ],
+      "failures": [],
+      "fallbacks": 0,
+      "id": "digital:parser-router",
+      "latency": {
+        "parse_mean_ms": 30.937,
+        "parse_p95_ms": 44.396,
+        "parse_total_ms": 309.366,
+        "pipeline_mean_ms": 43.575,
+        "pipeline_total_ms": 435.751
+      },
+      "parser": "parser-router",
+      "peak_memory_mb": 0.13,
+      "quality": {
+        "correct_fields": 40,
+        "documents": 10,
+        "evidence_accuracy": 1.0,
+        "evidence_correct_fields": 40,
+        "expected_fields": 40,
+        "field_f1": 1.0,
+        "field_precision": 1.0,
+        "field_recall": 1.0,
+        "predicted_fields": 40,
+        "unverified_proposed_fields": 0,
+        "unverified_proposed_rate": 0.0
+      },
+      "routing": true
+    },
+    {
+      "corpus": "scanned",
+      "documents_failed": 0,
+      "documents_succeeded": 10,
+      "engines": [
+        {
+          "license": "Apache-2.0 (bundled PP-OCR models Apache-2.0)",
+          "name": "rapidocr:ocr",
+          "strategy": "ocr",
+          "version": "1.2.3"
+        }
+      ],
+      "failures": [],
+      "fallbacks": 0,
+      "id": "scanned:rapidocr",
+      "latency": {
+        "parse_mean_ms": 4110.832,
+        "parse_p95_ms": 5841.478,
+        "parse_total_ms": 41108.317,
+        "pipeline_mean_ms": 4154.555,
+        "pipeline_total_ms": 41545.545
+      },
+      "parser": "rapidocr:ocr",
+      "peak_memory_mb": 85.791,
+      "quality": {
+        "correct_fields": 39,
+        "documents": 10,
+        "evidence_accuracy": 0.975,
+        "evidence_correct_fields": 39,
+        "expected_fields": 40,
+        "field_f1": 0.9873417721518987,
+        "field_precision": 1.0,
+        "field_recall": 0.975,
+        "predicted_fields": 39,
+        "unverified_proposed_fields": 0,
+        "unverified_proposed_rate": 0.0
+      },
+      "routing": false
+    },
+    {
+      "corpus": "scanned",
+      "documents_failed": 0,
+      "documents_succeeded": 10,
+      "engines": [
+        {
+          "license": "BSD-3-Clause / Apache-2.0 (PDFium BSD-3-Clause)",
+          "name": "pypdfium2:text",
+          "strategy": "digital",
+          "version": "5.13.0"
+        },
+        {
+          "license": "Apache-2.0 (bundled PP-OCR models Apache-2.0)",
+          "name": "rapidocr:ocr",
+          "strategy": "ocr",
+          "version": "1.2.3"
+        }
+      ],
+      "failures": [],
+      "fallbacks": 12,
+      "id": "scanned:parser-router",
+      "latency": {
+        "parse_mean_ms": 3248.15,
+        "parse_p95_ms": 4955.1,
+        "parse_total_ms": 32481.497,
+        "pipeline_mean_ms": 3304.446,
+        "pipeline_total_ms": 33044.463
+      },
+      "parser": "parser-router",
+      "peak_memory_mb": 84.426,
+      "quality": {
+        "correct_fields": 39,
+        "documents": 10,
+        "evidence_accuracy": 0.975,
+        "evidence_correct_fields": 39,
+        "expected_fields": 40,
+        "field_f1": 0.9873417721518987,
+        "field_precision": 1.0,
+        "field_recall": 0.975,
+        "predicted_fields": 39,
+        "unverified_proposed_fields": 0,
+        "unverified_proposed_rate": 0.0
+      },
+      "routing": true
+    }
+  ],
+  "snail_version": "0.1.0"
+}

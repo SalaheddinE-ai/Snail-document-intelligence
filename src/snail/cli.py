@@ -144,5 +144,41 @@ def evaluate(
     typer.echo(rendered)
 
 
+@app.command()
+def benchmark(
+    out: Path | None = typer.Option(
+        None,
+        "--out",
+        help="Optional path to write the full JSON benchmark report.",
+    ),
+    markdown: Path | None = typer.Option(
+        None,
+        "--markdown",
+        help="Optional path to write a Markdown benchmark summary.",
+    ),
+    digital_only: bool = typer.Option(
+        False,
+        "--digital-only",
+        help="Skip scanned/OCR benchmark scenarios.",
+    ),
+) -> None:
+    """Benchmark parser scenarios on the synthetic golden corpus."""
+
+    from snail.evaluation.benchmark import render_markdown, run_benchmark, write_report
+
+    try:
+        report = run_benchmark(include_scanned=not digital_only)
+        rendered = json.dumps(report.to_dict(), indent=2, sort_keys=True)
+        if out is not None:
+            write_report(report, out)
+        if markdown is not None:
+            markdown.parent.mkdir(parents=True, exist_ok=True)
+            markdown.write_text(render_markdown(report), encoding="utf-8")
+    except (SnailError, OSError) as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(rendered)
+
+
 if __name__ == "__main__":
     app()
