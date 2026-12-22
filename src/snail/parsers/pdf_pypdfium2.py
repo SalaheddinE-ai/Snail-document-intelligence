@@ -1,0 +1,274 @@
+"""Digital PDF parser adapter backed by pypdfium2.
+
+License: pypdfium2 is distributed under Apache-2.0 / BSD-3-Clause (with
+PDFium's BSD-style license); verified before adoption for the MIT core.
+
+The adapter extracts text runs (segments) grouped by vertical position and
+split on large horizontal gaps, so two-column lines become separate blocks with
+normalized bounding boxes. Coordinates are normalized to ``[0, 1]`` with a
+top-left origin.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from importlib.metadata import PackageNotFoundError, version
+from typing import Any
+
+import pypdfium2 as pdfium
+
+from snail.domain.models import BBox, Block, Document, Page
+from snail.errors import DocumentParseError
+from snail.parsers.base import SourceBlob
+
+ENGINE_NAME = "pypdfium2:text"
+
+# Normalized page-space thresholds (page dimensions are 1.0).
+_BASELINE_TOLERANCE = 0.004
+_BASELINE_HEIGHT_FACTOR = 0.35
+_HORIZONTAL_GAP_TOLERANCE = 0.03
+
+
+def _package_version(distribution: str) -> str:
+    try:
+        return version(distribution)
+    except PackageNotFoundError:  # pragma: no cover - package is a dependency
+        return "unknown"
+
+
+_ENGINE_VERSION = _package_version("pypdfium2")
+
+
+def _clamp(value: float) -> float:
+    return max(0.0, min(1.0, value))
+
+
+def _normalize_box(
+    left: float,
+    bottom: float,
+    right: float,
+    top: float,
+    page_width: float,
+    page_height: float,
+) -> BBox | None:
+    if right <= left or top <= bottom:
+        return None
+    x0 = _clamp(left / page_width)
+    x1 = _clamp(right / page_width)
+    y0 = _clamp((page_height - top) / page_height)
+    y1 = _clamp((page_height - bottom) / page_height)
+    if x1 <= x0 or y1 <= y0:
+        return None
+    return BBox(x0=x0, y0=y0, x1=x1, y1=y1)
+
+
+def _union_box(boxes: list[BBox]) -> BBox | None:
+    if not boxes:
+        return None
+    return BBox(
+        x0=min(box.x0 for box in boxes),
+        y0=min(box.y0 for box in boxes),
+        x1=max(box.x1 for box in boxes),
+        y1=max(box.y1 for box in boxes),
+    )
+
+
+@dataclass
+class _SegmentBuilder:
+    """Accumulates characters belonging to one line segment/block."""
+
+    parts: list[str] = field(default_factory=list)
+    boxes: list[BBox] = field(default_factory=list)
+
+    def add(self, text: str, box: BBox | None) -> None:
+        self.parts.append(text)
+        if box is not None:
+            self.boxes.append(box)
+
+    def baseline_y(self) -> float | None:
+        # Normalized bottom edge (larger y is lower on the page). Comparing
+        # baselines instead of bbox centers avoids splitting punctuation such
+        # as '.' or '-' whose glyph boxes sit on the baseline.
+        if not self.boxes:
+            return None
+        return max(box.y1 for box in self.boxes)
+
+    def height(self) -> float:
+        if not self.boxes:
+            return 0.0
+        return max(box.y1 for box in self.boxes) - min(box.y0 for box in self.boxes)
+
+    def build(self) -> tuple[str, BBox | None] | None:
+        text = "".join(self.parts).strip()
+        if not text:
+            return None
+        return text, _union_box(self.boxes)
+
+
+class _PageExtractor:
+    """Convert PDFium characters into normalized text blocks for one page."""
+
+    def __init__(self, page_width: float, page_height: float) -> None:
+        self._page_width = page_width
+        self._page_height = page_height
+        self._page_number = 1
+        self._blocks: list[Block] = []
+        self._segment = _SegmentBuilder()
+        self._last_visible_box: BBox | None = None
+
+    def flush(self) -> None:
+        built = self._segment.build()
+        if built is not None:
+            text, bbox = built
+            self._blocks.append(
+                Block(
+                    page_number=self._page_number,
+                    kind="paragraph",
+                    text=text,
+                    bbox=bbox,
+                    engine=ENGINE_NAME,
+                )
+            )
+        self._segment = _SegmentBuilder()
+        self._last_visible_box = None
+
+    def extract(self, page_number: int, textpage: Any) -> list[Block]:
+        self._page_number = page_number
+        char_count = int(textpage.count_chars())
+        for index in range(char_count):
+            text = str(textpage.get_text_range(index, 1))
+            if not text:
+                continue
+            if text in ("\r", "\n"):
+                self.flush()
+                continue
+            if not text.strip():
+                # Whitespace glyphs often have degenerate boxes (e.g. a
+                # zero-height box at the baseline); keep the text but do not
+                # use it for line/gap geometry.
+                self._segment.add(text, None)
+                continue
+
+            left, bottom, right, top = (float(value) for value in textpage.get_charbox(index))
+            box = _normalize_box(
+                left,
+                bottom,
+                right,
+                top,
+                self._page_width,
+                self._page_height,
+            )
+
+            if self._should_start_new_block(text, box):
+                self.flush()
+            self._segment.add(text, box)
+            if box is not None and text.strip():
+                self._last_visible_box = box
+
+        self.flush()
+        return self._blocks
+
+    def _should_start_new_block(self, text: str, box: BBox | None) -> bool:
+        if box is None or self._last_visible_box is None:
+            return False
+        if not "".join(self._segment.parts).strip():
+            return False
+
+        baseline = self._segment.baseline_y()
+        segment_height = self._segment.height()
+        if baseline is not None and segment_height > 0:
+            tolerance = max(
+                _BASELINE_TOLERANCE,
+                _BASELINE_HEIGHT_FACTOR * segment_height,
+            )
+            if abs(box.y1 - baseline) > tolerance:
+                return True
+
+        horizontal_gap = box.x0 - self._last_visible_box.x1
+        return bool(horizontal_gap > _HORIZONTAL_GAP_TOLERANCE and text.strip())
+
+
+@dataclass(frozen=True)
+class Pypdfium2Parser:
+    """Parse digital PDFs into the canonical document contract."""
+
+    @property
+    def name(self) -> str:
+        return ENGINE_NAME
+
+    def supports(self, media_type: str) -> bool:
+        return media_type.split(";", 1)[0].strip().lower() == "application/pdf"
+
+    def parse(self, source: SourceBlob) -> Document:
+        try:
+            pdf = pdfium.PdfDocument(str(source.path))
+        except Exception as exc:  # PDFium raises its own error hierarchy
+            raise DocumentParseError(
+                f"Could not open PDF {source.filename!r}: {exc}"
+            ) from exc
+
+        try:
+            page_count = len(pdf)
+            if page_count <= 0:
+                raise DocumentParseError(f"PDF {source.filename!r} has no pages")
+            pages: list[Page] = []
+            for page_index in range(page_count):
+                page = pdf[page_index]
+                try:
+                    width, height = (float(v) for v in page.get_size())
+                    if width <= 0 or height <= 0:
+                        raise DocumentParseError(
+                            f"PDF {source.filename!r} page {page_index + 1} has invalid size"
+                        )
+                    blocks = self._extract_page_blocks(
+                        page,
+                        page_number=page_index + 1,
+                        page_width=width,
+                        page_height=height,
+                    )
+                finally:
+                    page.close()
+                pages.append(
+                    Page(
+                        number=page_index + 1,
+                        width=width,
+                        height=height,
+                        blocks=blocks,
+                    )
+                )
+        except DocumentParseError:
+            raise
+        except Exception as exc:
+            raise DocumentParseError(
+                f"Failed to parse PDF {source.filename!r}: {exc}"
+            ) from exc
+        finally:
+            pdf.close()
+
+        return Document(
+            source_uri=source.path.resolve().as_uri(),
+            filename=source.filename,
+            media_type=source.media_type,
+            sha256=source.sha256,
+            page_count=page_count,
+            pages=pages,
+            metadata={
+                "parser": ENGINE_NAME,
+                "parser_version": _ENGINE_VERSION,
+            },
+        )
+
+    def _extract_page_blocks(
+        self,
+        page: Any,
+        *,
+        page_number: int,
+        page_width: float,
+        page_height: float,
+    ) -> list[Block]:
+        textpage = page.get_textpage()
+        try:
+            extractor = _PageExtractor(page_width, page_height)
+            return extractor.extract(page_number, textpage)
+        finally:
+            textpage.close()

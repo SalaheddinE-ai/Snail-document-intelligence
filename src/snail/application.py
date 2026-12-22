@@ -1,0 +1,143 @@
+"""Application services orchestrating ingestion, parsing, extraction, and persistence."""
+
+from __future__ import annotations
+
+import json
+import mimetypes
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from snail.domain.models import PipelineRun
+from snail.errors import (
+    DocumentParseError,
+    FileTooLargeError,
+    UnsupportedMediaTypeError,
+)
+from snail.extraction import ExtractionStage, RegexRulesExtractor, load_schema
+from snail.layout.ordering import LayoutStage
+from snail.parsers import DocumentParser, Pypdfium2Parser, SourceBlob
+from snail.pipeline import PipelineContext, PipelineRunner, Stage
+from snail.storage.artifacts import LocalArtifactStore
+
+_PDF_MEDIA_TYPE = "application/pdf"
+
+
+@dataclass(frozen=True)
+class ParseOutcome:
+    """Result of running the parsing and extraction pipeline on one document."""
+
+    context: PipelineContext
+    run: PipelineRun
+
+    def export_payload(self) -> dict[str, Any]:
+        """Return the JSON-serializable export payload with full provenance."""
+
+        return {
+            "document": self.context.document.model_dump(mode="json"),
+            "fields": [
+                field.model_dump(mode="json")
+                for field in self.context.extracted_fields
+            ],
+            "review_items": [
+                item.model_dump(mode="json") for item in self.context.review_items
+            ],
+            "run": self.run.model_dump(mode="json"),
+        }
+
+
+def ingest_document(
+    source_path: Path,
+    blob_store: LocalArtifactStore,
+    *,
+    max_upload_bytes: int,
+) -> SourceBlob:
+    """Validate, hash, and store an input PDF in the content-addressed store."""
+
+    path = source_path.expanduser().resolve()
+    if not path.is_file():
+        raise FileNotFoundError(f"Input file does not exist: {path}")
+    size = path.stat().st_size
+    if size > max_upload_bytes:
+        raise FileTooLargeError(
+            f"Input {path.name!r} is {size} bytes, exceeding the limit of "
+            f"{max_upload_bytes} bytes"
+        )
+    if size == 0:
+        raise DocumentParseError(f"Input file {path.name!r} is empty")
+
+    media_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+    media_type = media_type.split(";", 1)[0].strip().lower()
+    if media_type != _PDF_MEDIA_TYPE:
+        raise UnsupportedMediaTypeError(
+            f"Only PDF input is supported in this milestone (got {media_type!r} "
+            f"for {path.name!r})"
+        )
+
+    data = path.read_bytes()
+    if len(data) > max_upload_bytes:
+        raise FileTooLargeError(
+            f"Input {path.name!r} exceeds the limit of {max_upload_bytes} bytes"
+        )
+    digest = blob_store.put_bytes(data)
+    return SourceBlob(
+        path=blob_store.path_for(digest),
+        sha256=digest,
+        filename=path.name,
+        media_type=media_type,
+        size_bytes=len(data),
+    )
+
+
+def execute_document(
+    source: SourceBlob,
+    *,
+    parser: DocumentParser | None = None,
+    schema: dict[str, Any] | None = None,
+) -> ParseOutcome:
+    """Parse a stored source and run layout and extraction stages."""
+
+    active_parser = parser or Pypdfium2Parser()
+    if not active_parser.supports(source.media_type):
+        raise UnsupportedMediaTypeError(
+            f"Parser {active_parser.name!r} does not support {source.media_type!r}"
+        )
+    active_schema = schema if schema is not None else load_schema(None)
+    document = active_parser.parse(source)
+    stages: list[Stage] = [
+        LayoutStage(),
+        ExtractionStage(RegexRulesExtractor(), active_schema),
+    ]
+    context, run = PipelineRunner(stages).run(PipelineContext(document=document))
+    return ParseOutcome(context=context, run=run)
+
+
+def process_pdf(
+    pdf_path: Path,
+    *,
+    blob_store: LocalArtifactStore,
+    max_upload_bytes: int,
+    parser: DocumentParser | None = None,
+    schema: dict[str, Any] | None = None,
+) -> ParseOutcome:
+    """Ingest and process a PDF file through the full M1 pipeline."""
+
+    source = ingest_document(
+        pdf_path,
+        blob_store,
+        max_upload_bytes=max_upload_bytes,
+    )
+    return execute_document(source, parser=parser, schema=schema)
+
+
+def write_export(output_path: Path, outcome: ParseOutcome) -> None:
+    """Write the export payload as pretty-printed UTF-8 JSON."""
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(
+        outcome.export_payload(),
+        indent=2,
+        ensure_ascii=False,
+        sort_keys=True,
+    )
+    output_path.write_text(payload + "\n", encoding="utf-8")

@@ -16,7 +16,7 @@ consequences also have entries in [`adr/`](adr/).
 | CLI | Typer | Small, typed Python CLI; good help output | CLI grows enough to need a separate package |
 | Storage | Local content-addressed blobs + SQLite/SQLAlchemy 2.0 | Local-first, single-file metadata, transactional, easy backup | Concurrent teams, large corpora, or remote workers require PostgreSQL/object storage |
 | Review UI | Planned: API-first, likely Streamlit for the first internal version | Fast iteration for internal human-in-the-loop workflows; team experience | UX or concurrency needs justify a dedicated frontend |
-| Parsing | Pluggable adapters; benchmark digital/layout/OCR/VLM engines before fixing defaults | No single engine wins on every document class; evidence quality must be measured | Benchmark shows a clear default per document class |
+| Parsing | M1: `pypdfium2` for digital text PDFs; layout/OCR/VLM engines still evaluated against the benchmark | MIT-compatible license, per-character text and coordinates, works offline; no single engine wins on every document class | Benchmark shows a better default per document class |
 | VLM calls | Provider-agnostic adapter; local runtime first (e.g. Ollama), OpenAI-compatible HTTP optional | Keeps sensitive documents local; avoids lock-in; explicit network use | A provider adds clear quality value under an accepted data policy |
 | Embeddings | Provider-agnostic adapter; start with SQLite FTS5 + pluggable vector index | Lexical baseline is cheap and strong for identifiers; vector store is swappable | Retrieval benchmark shows a persistent index is needed |
 | Exports | JSON / JSONL initially, schema-validated | Machine-readable, preserves evidence and statuses; easy to test | Reviewers need Markdown/CSV/PDF outputs |
@@ -25,13 +25,19 @@ consequences also have entries in [`adr/`](adr/).
 
 ## Parsing engines
 
-The parser boundary is defined (`DocumentParser`), but no engine is a committed
-dependency yet. Candidate classes:
+The parser boundary is defined (`DocumentParser`). **M1 wires the digital-text
+baseline:** `Pypdfium2Parser` uses `pypdfium2` to read character text and
+boxes, groups characters into line segments (splitting on line breaks, baseline
+changes, and large horizontal gaps), and normalizes each bounding box to
+`[0, 1]` with a top-left origin. Blocks record `engine = "pypdfium2:text"` and
+the document metadata records the installed parser version. Remaining engine
+classes are candidates:
 
-- **Digital PDFs:** a text/geometry extractor such as `pypdfium2` or `pdfplumber`
-  for fast text, coordinates, and page rendering.
+- **Digital PDFs (implemented for M1):** `pypdfium2` for fast text and
+  coordinates; richer layout/table extraction is still needed for complex
+  pages.
 - **Layout-heavy documents:** a layout/document-conversion engine such as
-  Docling for reading order, tables, and figures.
+  Docling for reading order, tables, and figures (to be benchmarked).
 - **Scans and images:** an OCR engine such as PaddleOCR (or an equivalent
   CPU-friendly option) with explicit confidence and language metadata.
 - **Hard pages:** a VLM page parser behind the same adapter contract, with
@@ -46,6 +52,47 @@ libraries are AGPL, which conflicts with distributing an MIT-licensed core
 unless the project deliberately changes its licensing or isolates the dependency
 in an accepted way. Do not add a parser without confirming its license and
 recording the decision in the PR.
+
+### M1 dependency license audit
+
+| Dependency | Version used for M1 checks | License metadata | Role |
+|:--|:--|:--|:--|
+| `pypdfium2` | 5.13.0 | BSD-3-Clause, Apache-2.0 (plus bundled PDFium BSD-3-Clause notices) | Digital PDF text and coordinates |
+| `SQLAlchemy` | 2.0.51 | MIT | SQLite metadata repository (`SELECT`/Core; no ORM magic) |
+| `pydantic` / `pydantic-settings` / `typer` | existing foundation pins | MIT | Core contracts, settings, CLI |
+
+Rejected for the MIT core: PyMuPDF (`fitz`), which is AGPL. If it is ever
+needed for private benchmarking, keep it out of runtime dependencies and the
+distributed package.
+
+## M1 layout and extraction baseline
+
+- **Reading order (`layout.ordering`):** deterministic baseline over block
+  bounding boxes. Full-width blocks (`width >= 0.60`) act as anchors/spanners;
+  between them, blocks are clustered by horizontal gaps (`>= 0.03`) and emitted
+  column-by-column left-to-right when every cluster has at least two blocks,
+  otherwise top-to-bottom then left-to-right. Blocks without geometry keep their
+  relative order at the end. Ties are stable in input order. This is explicitly
+  a baseline, not a general XY-cut/table reconstruction engine.
+- **Rules extraction (`extraction.rules`):** loads properties from a JSON
+  Schema where `x-snail-extract.strategy == "regex"`. Each pattern has an
+  optional named group `value`; otherwise capturing group 1 or the whole match
+  is used. Matches become `ExtractedField` values with `EvidenceSpan` offsets
+  into the block text, then pass through the deterministic evidence verifier.
+  Missing required fields are abstentions (`value = null`, `status =
+  "needs_review"`, `review reason = missing_evidence`); conflicting matches set
+  `status = "needs_review"` with all candidates and spans. Non-required
+  properties without a rule are ignored. This is the schema-driven contract
+  that later rule and VLM extractors must follow.
+- **Evidence verifier (`verification.evidence`):** rejects spans whose block is
+  missing, whose page does not match, whose offsets are out of range, or whose
+  quote differs from the exact source slice; extractor fields with invalid
+  spans are demoted to `needs_review` with verification details.
+- **Evaluation corpus (`evaluation`):** synthetic golden corpus v0 generated in
+  code (no committed binary fixtures), covering field reordering, two-page
+  documents, two-column layouts, distractors, lowercase labels, headers/footers,
+  and fields on page two. `snail evaluate` reports field precision/recall/F1,
+  evidence accuracy, and unverified-proposed rate on the real pipeline.
 
 ## Why not X yet?
 
@@ -82,3 +129,4 @@ recording the decision in the PR.
 - [ADR-0003: Pluggable adapters and benchmarked parser defaults](adr/0003-pluggable-adapters.md)
 - [ADR-0004: Explicit pipeline runner before an orchestrator](adr/0004-explicit-pipeline-runner.md)
 - [ADR-0005: Human-in-the-loop review with an audit trail](adr/0005-human-in-the-loop-audit.md)
+- [ADR-0006: M1 baseline — PDFium text, rule extraction, and local storage](adr/0006-m1-baseline.md)

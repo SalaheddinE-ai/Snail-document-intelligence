@@ -3,11 +3,11 @@
 **Evidence-first document intelligence: parse complex technical documents, reconstruct their layout, enrich them with multimodal AI, and keep humans in control of every uncertain field.**
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
-![Status](https://img.shields.io/badge/status-foundation%20scaffold-orange)
+![Status](https://img.shields.io/badge/status-M1%20vertical%20slice-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> **Project status — foundation scaffold (v0.1.0).**
-> This repository defines the problem, architecture, domain contracts, CI, and initial backlog. No extraction engine is wired yet, and nothing here is production-ready.
+> **Project status — M1 vertical slice (v0.1.0).**
+> The digital-PDF path works end to end on synthetic fixtures: ingest and hash, parse with coordinates, baseline reading order, evidence-backed rule extraction, SQLite persistence, JSON export, and a golden-corpus evaluation harness. OCR, tables, VLM extraction, semantic enrichment, and the review UI are not implemented yet, and nothing here is production-ready.
 
 ## Why Snail
 
@@ -59,14 +59,18 @@ Detailed design: [`docs/architecture.md`](docs/architecture.md) · Technical cho
 ├── src/snail/
 │   ├── domain/        # Canonical Pydantic contracts (documents, evidence, review, runs)
 │   ├── pipeline/      # Stage protocol and sequential runner
-│   ├── parsers/       # Parser adapter interface (text, layout, OCR, VLM)
-│   ├── layout/        # Reading order, sections, tables, cross-page stitching
-│   ├── extraction/    # Grounded field extraction interfaces
-│   ├── semantics/     # Chunking, embeddings, retrieval, entities
-│   ├── review/        # Human-in-the-loop queue and audit decisions
-│   ├── storage/       # Artifact and metadata persistence
+│   ├── parsers/       # Parser adapter interface + pypdfium2 digital-PDF adapter
+│   ├── layout/        # Baseline reading order (sections/tables are future work)
+│   ├── extraction/    # Schema-driven regex rules extractor + extractor interface
+│   ├── verification/  # Deterministic evidence-span verifier
+│   ├── evaluation/    # Synthetic golden corpus v0 + metrics harness
+│   ├── semantics/     # Chunking, embeddings, retrieval, entities (future work)
+│   ├── review/        # Human-in-the-loop queue and audit decisions (future work)
+│   ├── storage/       # Content-addressed blob store + SQLite/SQLAlchemy repository
 │   ├── api/           # FastAPI application (health endpoint only for now)
-│   ├── cli.py         # Typer CLI (`snail version`, `snail doctor`)
+│   ├── application.py # Ingestion/processing orchestration and export helpers
+│   ├── errors.py      # Shared user-facing exception hierarchy
+│   ├── cli.py         # Typer CLI (`version`, `doctor`, `parse`, `evaluate`)
 │   └── config.py      # `SNAIL_*` environment settings
 ├── tests/             # Unit tests and synthetic fixtures (no confidential docs)
 ├── docs/              # Architecture, technical choices, ADRs, backlog
@@ -82,8 +86,25 @@ python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev,api]"
 snail doctor
+snail evaluate
 pytest -q
 ```
+
+Try the vertical slice on your own digital PDF (the default schema reads fields
+labelled `Document ID:`, `Title:`, `Revision:`, and `Issue date:`):
+
+```bash
+snail parse path/to/spec.pdf --out result.json --data-dir .snail
+# Custom schema (JSON Schema properties with x-snail-extract rules):
+snail parse path/to/spec.pdf --out result.json --schema schema.json
+```
+
+Each `parse` call stores the source blob by SHA-256 under `<data-dir>/blobs/`,
+persists the document, run, and stage records in `<data-dir>/snail.sqlite3`,
+and writes JSON containing `document`, `fields` (with evidence spans),
+`review_items`, and `run`. Use `snail evaluate` to run the 10-document synthetic
+golden corpus through the real pipeline and print precision/recall and evidence
+metrics.
 
 Convenience commands (macOS/Linux, or Git Bash on Windows):
 
@@ -93,17 +114,28 @@ mypy src
 pytest -q
 ```
 
-## Current foundation status
+## Current M1 status
 
 | Area | State |
 |:--|:--|
 | Domain contracts (document, evidence, review, run) | Implemented and tested |
 | Sequential pipeline runner with stage records | Implemented and tested |
-| Parser and extractor interfaces | Defined; no engine wired yet |
-| CLI (`snail version`, `snail doctor`) | Implemented |
+| Content-addressed local artifact store | Implemented and tested |
+| SQLite/SQLAlchemy repository (documents, runs, stages, fields, review items) | Implemented and tested |
+| Digital PDF parser (`pypdfium2`) with normalized bboxes and provenance | Implemented and tested on synthetic PDFs |
+| Baseline reading order (top-to-bottom, simple columns, full-width spanners) | Implemented and tested |
+| Schema-driven regex rules extractor + evidence verifier | Implemented and tested |
+| CLI (`version`, `doctor`, `parse`, `evaluate`) | Implemented |
+| Synthetic golden corpus v0 + evaluation harness | Implemented (10 documents, 40 fields) |
 | API (`GET /health`) | Implemented |
-| Storage, OCR, layout, VLM, semantic enrichment, review UI | Designed, not implemented |
-| Evaluation harness and golden corpus | Backlog (M1/M6) |
+| OCR, layout-heavy tables, VLM extraction, semantic enrichment, review UI | Designed, not implemented |
+
+Known M1 limits: digital text PDFs only (no OCR or scanned pages); the layout
+baseline handles simple columns and full-width spanners, not tables or figures;
+extraction is deterministic regex rules over one small demo schema; there is no
+review-policy engine or review UI yet; and exports are JSON only. The 100%
+corpus score reflects synthetic fixtures and is not a claim about real-world
+documents.
 
 See [`docs/backlog.md`](docs/backlog.md) for the milestone plan and acceptance criteria.
 
