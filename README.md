@@ -1,11 +1,29 @@
+<div align="center">
+
+<img src="docs/assets/snail-mascot.gif" width="320" alt="Animated Snail mascot reading a document, eating it, and hugging a glowing blue heart">
+
 # Snail — Document Intelligence
 
-**Evidence-first document intelligence: parse complex technical documents, reconstruct their layout, extract schema-validated fields with source citations, and keep humans in control of every uncertain value.**
+**Slow enough to check every source. Smart enough to show you where it found it.**
 
-[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
-[![CI](https://github.com/SalaheddinE-ai/Snail-document-intelligence/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SalaheddinE-ai/Snail-document-intelligence/actions/workflows/ci.yml)
-[![Status](https://img.shields.io/badge/status-M2%20in%20progress-orange)](docs/backlog.md)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+Evidence-first document intelligence: parse complex technical documents, reconstruct their layout,<br>
+extract schema-validated fields with source citations, and keep humans in control of every uncertain value.
+
+[![CI](https://img.shields.io/github/actions/workflow/status/SalaheddinE-ai/Snail-document-intelligence/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/SalaheddinE-ai/Snail-document-intelligence/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.11%2B-1f6feb?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Status](https://img.shields.io/badge/status-M2%20in%20progress-e8a35c?style=flat-square)](docs/backlog.md)
+[![License](https://img.shields.io/badge/license-MIT-0b3d91?style=flat-square)](LICENSE)
+
+[Quick start](#quick-start) &nbsp;•&nbsp;
+[Architecture](#architecture) &nbsp;•&nbsp;
+[CLI](#cli) &nbsp;•&nbsp;
+[Benchmark](#parser-benchmark) &nbsp;•&nbsp;
+[Roadmap](#roadmap) &nbsp;•&nbsp;
+[Contributing](#contributing)
+
+</div>
+
+---
 
 > **Project status — M1 complete, M2 in progress (v0.1.0).**
 > The digital and scanned PDF paths work end to end on synthetic fixtures:
