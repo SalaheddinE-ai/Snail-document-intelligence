@@ -1,121 +1,413 @@
 # Snail — Document Intelligence
 
-**Evidence-first document intelligence: parse complex technical documents, reconstruct their layout, enrich them with multimodal AI, and keep humans in control of every uncertain field.**
+**Evidence-first document intelligence: parse complex technical documents, reconstruct their layout, extract schema-validated fields with source citations, and keep humans in control of every uncertain value.**
 
-![Python](https://img.shields.io/badge/python-3.11%2B-blue)
-![Status](https://img.shields.io/badge/status-M2%20parser%20routing-orange)
-![License](https://img.shields.io/badge/license-MIT-green)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![CI](https://github.com/SalaheddinE-ai/Snail-document-intelligence/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SalaheddinE-ai/Snail-document-intelligence/actions/workflows/ci.yml)
+[![Status](https://img.shields.io/badge/status-M2%20in%20progress-orange)](docs/backlog.md)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 > **Project status — M1 complete, M2 in progress (v0.1.0).**
-> The M1 digital-PDF path works end to end on synthetic fixtures: ingest and hash, parse with coordinates, baseline reading order, evidence-backed rule extraction, SQLite persistence, JSON export, and a golden-corpus evaluation harness. M2 adds per-page parser routing with optional local OCR fallback for scanned pages and a parser benchmark harness (`snail benchmark`). VLM extraction, tables, semantic enrichment, and the review UI are not implemented yet, and nothing here is production-ready.
+> The digital and scanned PDF paths work end to end on synthetic fixtures:
+> ingest and hash, per-page parsing and OCR fallback, baseline reading order,
+> evidence-backed rule extraction, SQLite persistence, JSON export, evaluation,
+> and parser benchmarking. VLM extraction, tables, cross-page stitching,
+> semantic enrichment, the review UI, and production hardening are not
+> implemented yet. Nothing here is production-ready.
+
+## Table of contents
+
+- [Why Snail](#why-snail)
+- [What works today](#what-works-today)
+- [Architecture](#architecture)
+- [Quick start](#quick-start)
+- [CLI](#cli)
+- [Schemas and evidence](#schemas-and-evidence)
+- [Output format](#output-format)
+- [Parser benchmark](#parser-benchmark)
+- [Storage and privacy](#storage-and-privacy)
+- [Configuration](#configuration)
+- [Quality and testing](#quality-and-testing)
+- [Roadmap](#roadmap)
+- [Known limitations](#known-limitations)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Why Snail
 
-Technical documents — specifications, standards, datasheets, contracts, audit reports — are where useful organisational knowledge usually gets stuck. A single parser breaks on scans, multi-column layouts, tables, and diagrams. A generic LLM answer is hard to audit because it is disconnected from the page and sentence it came from. A manual review queue quickly becomes another spreadsheet nobody trusts.
+Technical documents — specifications, standards, datasheets, contracts, audit
+reports — are where useful organisational knowledge usually gets stuck. A
+single parser breaks on scans, multi-column layouts, tables, and diagrams. A
+generic LLM answer is hard to audit because it is disconnected from the page
+and sentence it came from. A manual review queue quickly becomes another
+spreadsheet nobody trusts.
 
-Snail is being built around a different contract:
+Snail is built around a different contract:
 
-> **Every extracted value must be traceable to a source page and span, or explicitly marked as unverified.**
+> **Every extracted value must be traceable to a source page and span, or
+> explicitly marked as unverified.**
 
-The platform combines several parsing engines, layout reconstruction, multimodal (VLM) extraction, semantic enrichment, and a human-in-the-loop review workflow. It produces structured, schema-validated knowledge that downstream agents and people can actually inspect.
+That contract drives the architecture:
 
-## Design principles
+| Problem | Snail approach |
+|:--|:--|
+| One parser cannot handle every document | Per-page parser router with recorded digital → OCR fallback and a pluggable adapter contract |
+| Answers are detached from the source | Every field carries page, block, character span, and quote evidence |
+| Missing values become hallucinations | Missing or conflicting values abstain into `needs_review`, never auto-accepted |
+| Model confidence is treated as proof | Deterministic evidence verification; evaluation on a versioned golden corpus |
+| Sensitive documents leave the machine | Local-first storage and local OCR; external providers must be explicit opt-ins |
+| Quality claims are anecdotal | `snail evaluate` and `snail benchmark` produce reproducible reports |
 
-1. **Evidence before answers.** Extracted fields carry citations (`page`, `block`, character span, quote). Unsupported fields are abstentions, not guesses.
-2. **Many engines, one contract.** Digital-text, layout, OCR, and VLM adapters all emit the same canonical `Document` / `Page` / `Block` model with engine provenance.
-3. **Layout is data.** Reading order, tables, figures, and coordinates are preserved instead of flattening a page into anonymous text.
-4. **Humans decide the uncertain parts.** Low-confidence, conflicting, or unsupported fields enter a review queue with an append-only audit trail.
-5. **Local-first and provider-agnostic.** Documents stay on the machine by default; VLM and embedding providers sit behind explicit interfaces.
-6. **Evaluation-driven.** Quality is measured on a versioned golden corpus; a pipeline change is accepted only if its evidence improves.
+## What works today
 
-## Architecture at a glance
+| Capability | State |
+|:--|:--|
+| Canonical domain contracts (`Document`, `Page`, `Block`, `EvidenceSpan`, `ExtractedField`, `ReviewItem`, `PipelineRun`) | Implemented and tested |
+| Sequential pipeline runner with persisted stage records | Implemented and tested |
+| Content-addressed local blob store (SHA-256, atomic writes, integrity checks) | Implemented and tested |
+| SQLite/SQLAlchemy repository for documents, runs, stages, fields, review items | Implemented and tested |
+| Digital PDF parser (`pypdfium2`) with normalized bounding boxes and engine provenance | Implemented and tested on synthetic PDFs |
+| Per-page parser router with recorded fallback | Implemented and tested |
+| Local OCR adapter (`rapidocr-onnxruntime`, optional `ocr` extra) | Implemented; synthetic scanned-PDF tests |
+| Baseline reading order (top-to-bottom, simple columns, full-width spanners) | Implemented and tested |
+| Schema-driven regex extractor + deterministic evidence verifier | Implemented and tested |
+| SQLite persistence and JSON export with full provenance | Implemented and tested |
+| CLI (`version`, `doctor`, `parse`, `evaluate`, `benchmark`) | Implemented |
+| Synthetic golden corpus v0 + evaluation harness (10 documents, 40 fields) | Implemented |
+| Parser benchmark (quality, latency, memory, licenses) | Implemented; synthetic fixtures only |
+| FastAPI health endpoint | Implemented |
+| VLM extraction, table reconstruction, cross-page stitching, semantic search, review UI, auth | Designed, not implemented |
+
+### What Snail is not (yet)
+
+- A generic "chat with your PDF" application.
+- A fully autonomous extraction system that accepts uncertain values without review.
+- A table or figure reconstruction engine.
+- A multi-format office document parser.
+- A production-ready multi-user service.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-  A[PDF, scan, image, office doc] --> B[Ingest & SHA-256]
-  B --> C{Parse router}
-  C -->|digital page| D[Text + layout parser]
-  C -->|scan / hard page| E[OCR or VLM page parser]
-  D --> F[Layout reconstruction]
+  A[PDF / scan] --> B[Ingest and SHA-256]
+  B --> C{Per-page parser router}
+  C -->|usable digital text| D[pypdfium2 text + coordinates]
+  C -->|weak / empty page| E[Local RapidOCR fallback]
+  D --> F[Baseline layout reconstruction]
   E --> F
-  F --> G[Grounded VLM extraction]
-  G --> H[Semantic enrichment]
-  H --> I[Human review queue]
-  I -->|accepted / edited| J[Schema-validated export & API]
-  I -->|rejected / contested| G
-  G -. evidence spans .-> F
+  F --> G[Schema-driven extraction<br/>rules today, VLM planned]
+  G --> H[Deterministic evidence verification]
+  H --> I{Uncertain?}
+  I -->|no| J[Proposed field with evidence]
+  I -->|yes| K[needs_review / review queue planned]
+  J --> L[SQLite + JSON export]
+  K --> L
 ```
 
-The traceable chain is the core product:
+The traceable chain is the product:
 
 `source blob (SHA-256) -> page + bbox -> block + quote -> extracted field -> review decision -> export`
 
-Detailed design: [`docs/architecture.md`](docs/architecture.md) · Technical choices: [`docs/technical-choices.md`](docs/technical-choices.md) · Backlog: [`docs/backlog.md`](docs/backlog.md) · ADRs: [`docs/adr/`](docs/adr/).
-
-## Repository layout
-
-```text
-.
-├── src/snail/
-│   ├── domain/        # Canonical Pydantic contracts (documents, evidence, review, runs)
-│   ├── pipeline/      # Stage protocol and sequential runner
-│   ├── parsers/       # Parser adapters + per-page router (pypdfium2 digital, RapidOCR)
-│   ├── layout/        # Baseline reading order (sections/tables are future work)
-│   ├── extraction/    # Schema-driven regex rules extractor + extractor interface
-│   ├── verification/  # Deterministic evidence-span verifier
-│   ├── evaluation/    # Synthetic golden corpus v0 + metrics + parser benchmark
-│   ├── semantics/     # Chunking, embeddings, retrieval, entities (future work)
-│   ├── review/        # Human-in-the-loop queue and audit decisions (future work)
-│   ├── storage/       # Content-addressed blob store + SQLite/SQLAlchemy repository
-│   ├── api/           # FastAPI application (health endpoint only for now)
-│   ├── application.py # Ingestion/processing orchestration and export helpers
-│   ├── errors.py      # Shared user-facing exception hierarchy
-│   ├── cli.py         # Typer CLI (`version`, `doctor`, `parse`, `evaluate`, `benchmark`)
-│   └── config.py      # `SNAIL_*` environment settings
-├── tests/             # Unit tests and synthetic fixtures (no confidential docs)
-├── docs/              # Architecture, technical choices, ADRs, backlog
-└── .github/workflows/ # CI: lint, type-check, test
-```
+Detailed design lives in [`docs/architecture.md`](docs/architecture.md).
+Technical choices and license audits live in
+[`docs/technical-choices.md`](docs/technical-choices.md). Architecture decisions
+are recorded under [`docs/adr/`](docs/adr/).
 
 ## Quick start
 
 Requires **Python 3.11+**.
 
 ```bash
+git clone https://github.com/SalaheddinE-ai/Snail-document-intelligence.git
+cd Snail-document-intelligence
+
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+
 pip install -e ".[dev,api,ocr]"
+
 snail doctor
 snail evaluate
+snail benchmark --digital-only
 pytest -q
 ```
 
-The `ocr` extra is optional: without it, digital PDFs still work, while scanned
-pages fail explicitly with an instruction to install the extra. OCR runs
-locally (ONNX Runtime); it does not call a remote service.
+The `ocr` extra is optional. Without it, digital PDFs still work; scanned pages
+fail explicitly with an instruction to install the extra. OCR runs locally
+through ONNX Runtime and bundled PP-OCR models; it does not call a remote
+service. The scanned benchmark fixtures are rasterized on the fly from synthetic
+PDFs, so no binary documents are committed.
 
-Try the vertical slice on your own digital PDF (the default schema reads fields
-labelled `Document ID:`, `Title:`, `Revision:`, and `Issue date:`):
+### Parse a document
+
+The built-in demo schema reads fields labelled `Document ID:`, `Title:`,
+`Revision:`, and `Issue date:`.
 
 ```bash
 snail parse path/to/spec.pdf --out result.json --data-dir .snail
-# Custom schema (JSON Schema properties with x-snail-extract rules):
+
+# Scanned PDF: the router tries digital text first, then local OCR.
+snail parse path/to/scan.pdf --out scan.json --data-dir .snail
+
+# Custom schema with x-snail-extract rules.
 snail parse path/to/spec.pdf --out result.json --schema schema.json
 ```
 
-Each `parse` call stores the source blob by SHA-256 under `<data-dir>/blobs/`,
-persists the document, run, and stage records in `<data-dir>/snail.sqlite3`,
-and writes JSON containing `document`, `fields` (with evidence spans),
-`review_items`, and `run`. The first `run` stage is `parse`, whose details and
-`document.metadata["routing"]` record the selected engine per page and every
-fallback attempt. Use `snail evaluate` to run the 10-document synthetic golden
-corpus through the real pipeline and print precision/recall and evidence
-metrics. Use `snail benchmark` to compare digital and scanned (rasterized
-synthetic) scenarios on quality, latency, memory, and license metadata; pass
-`--digital-only` to skip OCR, and `--out`/`--markdown` to save reports. The
-latest recorded run lives in [`docs/benchmarks/`](docs/benchmarks/).
+Every parse stores the source blob under `<data-dir>/blobs/`, persists the
+document, run, stages, and fields in `<data-dir>/snail.sqlite3`, and writes a
+JSON export containing the document, fields, evidence spans, review items, and
+run metadata.
 
-Convenience commands (macOS/Linux, or Git Bash on Windows):
+### Run the API
+
+```bash
+uvicorn snail.api.app:app --reload
+# GET http://127.0.0.1:8000/health
+```
+
+Only the health endpoint exists today. Document, run, review, and export
+endpoints are planned behind explicit authentication and size limits.
+
+## CLI
+
+| Command | Purpose |
+|:--|:--|
+| `snail version` | Print the installed version. |
+| `snail doctor` | Print runtime/configuration diagnostics as JSON. |
+| `snail parse <pdf> --out <json>` | Ingest, parse, order, extract, persist, and export one PDF. |
+| `snail evaluate [--out <json>]` | Run the synthetic golden corpus and report extraction/evidence metrics. |
+| `snail benchmark [--out <json>] [--markdown <md>] [--digital-only]` | Compare parser scenarios on quality, latency, memory, and licenses. |
+
+`snail parse` accepts `--schema <json>` and `--data-dir <dir>`. The command
+returns a compact JSON summary on stdout and writes the full export to `--out`.
+
+## Schemas and evidence
+
+Extraction rules are ordinary JSON Schema properties extended with
+`x-snail-extract`. A pattern must expose a named group `value`, otherwise
+capturing group 1 or the whole match is used, so the evidence span can target
+the exact value inside the source block.
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["reference", "revision"],
+  "properties": {
+    "reference": {
+      "type": "string",
+      "x-snail-extract": {
+        "strategy": "regex",
+        "pattern": "Document ID:\\s*(?P<value>[A-Z]{2,5}-\\d{4}-\\d{3})",
+        "flags": "i"
+      }
+    },
+    "revision": {
+      "type": "string",
+      "x-snail-extract": {
+        "strategy": "regex",
+        "pattern": "Revision:\\s*(?P<value>\\d+(?:\\.\\d+)*)",
+        "flags": "i"
+      }
+    }
+  }
+}
+```
+
+Rules are intentionally deterministic in M1/M2. The schema and evidence
+contract is the boundary that later VLM extractors must also satisfy.
+
+### Field statuses
+
+| Status | Meaning |
+|:--|:--|
+| `proposed` | A value with verified evidence, ready for downstream use or review policy. |
+| `needs_review` | Missing evidence, conflicting matches, or schema violation. |
+| `accepted` / `edited` / `rejected` | Reserved for the human review workflow. |
+
+Missing required fields become `value: null` with
+`metadata.reason = "missing_evidence"`. Conflicting matches keep every
+candidate and span, set `metadata.conflict = true`, and remain `needs_review`.
+The verifier rejects spans whose block is missing, whose page is wrong, whose
+offsets are out of range, or whose quote does not match the source slice.
+
+## Output format
+
+A successful export is shaped like this (abridged):
+
+```json
+{
+  "document": {
+    "id": "…",
+    "filename": "spec.pdf",
+    "sha256": "…",
+    "page_count": 1,
+    "pages": [
+      {
+        "number": 1,
+        "width": 612.0,
+        "height": 792.0,
+        "blocks": [
+          {
+            "id": "…",
+            "page_number": 1,
+            "reading_order": 0,
+            "kind": "paragraph",
+            "text": "Document ID: SPC-2026-101",
+            "bbox": {"x0": 0.117, "y0": 0.09, "x1": 0.35, "y1": 0.1},
+            "engine": "pypdfium2:text"
+          }
+        ]
+      }
+    ]
+  },
+  "fields": [
+    {
+      "name": "reference",
+      "value": "SPC-2026-101",
+      "status": "proposed",
+      "extractor": "rules:regex",
+      "evidence": [
+        {
+          "block_id": "…",
+          "page_number": 1,
+          "start_char": 13,
+          "end_char": 25,
+          "quote": "SPC-2026-101"
+        }
+      ]
+    }
+  ],
+  "review_items": [],
+  "run": {
+    "status": "succeeded",
+    "stages": [
+      {"name": "parse", "engine": "parser-router", "status": "succeeded"},
+      {"name": "layout", "status": "succeeded"},
+      {"name": "extract", "status": "succeeded"}
+    ]
+  }
+}
+```
+
+The `parse` stage details and `document.metadata["routing"]` record every
+attempt and the selected engine per page, including fallback counts. This makes
+OCR routing observable instead of implicit.
+
+## Parser benchmark
+
+`snail benchmark` runs the real pipeline over the synthetic golden corpus in
+four scenarios:
+
+1. digital corpus + direct `pypdfium2`;
+2. digital corpus + `ParserRouter`;
+3. rasterized scanned corpus + direct local OCR;
+4. rasterized scanned corpus + `ParserRouter` (digital → OCR fallback).
+
+It reports field precision/recall/F1, evidence accuracy, unverified-proposed
+rate, fallback count, parse/pipeline latency, peak traced memory, failures, and
+engine version/license metadata. `--digital-only` skips OCR; `--out` writes JSON
+and `--markdown` writes a human-readable summary.
+
+Latest recorded run (local Windows CPU, 2026-12-22, synthetic fixtures only):
+
+| Scenario | Fields | F1 | Evidence acc. | Unverified proposed | Fallbacks | Parse mean | Peak memory |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| digital + `pypdfium2` | 40/40 | 1.000 | 1.000 | 0.000 | 0 | 39.7 ms | 0.7 MB |
+| digital + router | 40/40 | 1.000 | 1.000 | 0.000 | 0 | 30.9 ms | 0.1 MB |
+| scanned + direct OCR | 39/40 | 0.987 | 0.975 | 0.000 | 0 | 4110.8 ms | 85.8 MB |
+| scanned + router | 39/40 | 0.987 | 0.975 | 0.000 | 12/12 pages | 3248.2 ms | 84.4 MB |
+
+Read the full report:
+[`docs/benchmarks/2026-12-22-m2-parser-benchmark.md`](docs/benchmarks/2026-12-22-m2-parser-benchmark.md)
+and JSON alongside it. These numbers validate wiring and relative synthetic
+quality; they are **not** real-world OCR accuracy claims. Latency includes
+`tracemalloc` overhead and is most useful for relative comparison in the same
+environment.
+
+Default choices remain `pypdfium2` first with `ParserRouter` digital → RapidOCR
+fallback. New engines must pass the license audit and be added to this benchmark
+before becoming defaults (ADR-0007, ADR-0008).
+
+## Storage and privacy
+
+- Source blobs are stored by SHA-256 under `<data-dir>/blobs/<2 hex>/<2 hex>/<sha256>`.
+- Writes are atomic (`os.replace` + fsync) and reads verify the digest.
+- Metadata lives in `<data-dir>/snail.sqlite3` using SQLite and SQLAlchemy Core.
+- No document content is sent to a remote service by the default pipeline.
+- OCR runs locally; external model providers are future opt-ins and must be
+  visible in configuration and pipeline metadata.
+- Uploaded documents are treated as untrusted input. Snail does not execute
+  macros or embedded scripts.
+- Never commit confidential documents, personal data, or secrets to the
+  repository. Tests and benchmarks use synthetic fixtures generated in code.
+
+See [`SECURITY.md`](SECURITY.md) for the security policy and reporting process.
+
+## Configuration
+
+Settings use the `SNAIL_` prefix and can come from environment variables or a
+local `.env` file (ignored by Git).
+
+| Variable | Default | Purpose |
+|:--|:--|:--|
+| `SNAIL_DATA_DIR` | `.snail` | Root for blobs and the SQLite database. |
+| `SNAIL_ENVIRONMENT` | `local` | Environment label used in diagnostics. |
+| `SNAIL_LOG_LEVEL` | `INFO` | Application log level. |
+| `SNAIL_MAX_UPLOAD_MB` | `200` | Maximum accepted upload size (1–10240 MB). |
+
+`snail doctor` prints the resolved configuration without secrets.
+
+## Quality and testing
+
+- `ruff check src tests` for linting.
+- `mypy src` in strict mode for typing.
+- `pytest -q` for unit/integration tests on synthetic fixtures.
+- CI runs the same checks on Python 3.11 and 3.12 for every push and pull request.
+- `snail evaluate` measures field precision/recall/F1, evidence accuracy, and
+  unverified-proposed rate on the versioned synthetic corpus.
+- `snail benchmark` measures parser scenarios and records environment metadata.
+
+Quality claims must be backed by a named benchmark or test, never by model
+confidence alone. The definition of done for changes is documented in
+[`docs/backlog.md`](docs/backlog.md).
+
+## Roadmap
+
+| Milestone | State | Focus |
+|:--|:--|:--|
+| M0 — Foundation | Complete | Contracts, pipeline runner, storage, CLI, CI, ADRs |
+| M1 — Vertical slice | Complete | Digital PDF → layout → evidence-backed extraction → SQLite → JSON → evaluation |
+| M2 — Multi-engine parsing | In progress | Router, local OCR, benchmark done; tables, reading order/cross-page stitching, VLM adapter open |
+| M3 — Grounded VLM extraction | Planned | Provider protocol, local/OpenAI-compatible adapters, schema-grounded output, injection tests |
+| M4 — Semantic enrichment | Planned | Block-aligned chunking, embeddings, hybrid retrieval, entities/glossary |
+| M5 — Review and outputs | Planned | Review policy, queue/audit, UI, document/review/export API, auth |
+| M6 — Hardening and release | Planned | Logging, threat model, limits, packaging, release notes, license gate |
+
+The full task list and acceptance criteria live in
+[`docs/backlog.md`](docs/backlog.md).
+
+## Known limitations
+
+- Digital PDFs are the primary path; scanned pages rely on local OCR.
+- OCR language is reported as `auto`; multi-language quality is not measured.
+- The parser benchmark covers synthetic fixtures on one recorded environment,
+  not real-world or cross-platform documents.
+- Layout reconstruction handles simple columns and full-width spanners; it does
+  not reconstruct tables, figures, or complex multi-section layouts.
+- Extraction is deterministic regex over one small demo schema; there is no VLM
+  extractor yet.
+- There is no review-policy engine, review UI, authentication, or multi-user
+  deployment story yet.
+- Exports are JSON only.
+- The 100% digital corpus score reflects synthetic fixtures and is not a claim
+  about real documents.
+
+## Contributing
+
+Work happens on short-lived branches and goes through pull requests; `main`
+stays reviewable. Before opening a PR:
 
 ```bash
 ruff check src tests
@@ -123,49 +415,15 @@ mypy src
 pytest -q
 ```
 
-## Current status
-
-| Area | State |
-|:--|:--|
-| Domain contracts (document, evidence, review, run) | Implemented and tested |
-| Sequential pipeline runner with stage records | Implemented and tested |
-| Content-addressed local artifact store | Implemented and tested |
-| SQLite/SQLAlchemy repository (documents, runs, stages, fields, review items) | Implemented and tested |
-| Digital PDF parser (`pypdfium2`) with normalized bboxes and provenance | Implemented and tested on synthetic PDFs |
-| Per-page parser router with recorded digital → OCR fallback | Implemented and tested |
-| Local OCR adapter (`rapidocr-onnxruntime`, optional `ocr` extra) | Implemented; synthetic scanned-PDF test |
-| Baseline reading order (top-to-bottom, simple columns, full-width spanners) | Implemented and tested |
-| Schema-driven regex rules extractor + evidence verifier | Implemented and tested |
-| CLI (`version`, `doctor`, `parse`, `evaluate`, `benchmark`) | Implemented |
-| Synthetic golden corpus v0 + evaluation harness | Implemented (10 documents, 40 fields) |
-| Parser benchmark (digital vs scanned/OCR: quality, latency, memory, license) | Implemented; synthetic fixtures only |
-| API (`GET /health`) | Implemented |
-| VLM parser/extractor, tables, cross-page stitching, semantic enrichment, review UI | Designed, not implemented |
-
-Known limits: the router handles digital PDFs plus local OCR fallback (VLM
-routing is pluggable but no VLM adapter exists yet); OCR language is reported
-as `auto` and scanned accuracy is measured only on rasterized synthetic
-fixtures (one local Windows run is recorded under `docs/benchmarks/`, not a
-cross-platform or real-world benchmark); the layout baseline handles simple
-columns and full-width spanners, not tables or figures; extraction is
-deterministic regex rules over one small demo schema; there is no review-policy
-engine or review UI yet; and exports are JSON only. The 100% digital corpus
-score reflects synthetic fixtures and is not a claim about real-world documents.
-
-See [`docs/backlog.md`](docs/backlog.md) for the milestone plan and acceptance criteria.
-
-## Deliberate non-goals (for now)
-
-- A generic chat-with-your-documents chatbot.
-- Fully autonomous extraction with no human review on uncertain fields.
-- Treating model confidence or passing tests as proof of correctness.
-- A cloud-only pipeline that requires uploading sensitive documents.
-- Executing macros or embedded scripts from uploaded documents.
-
-## Contributing
-
-Work happens on short-lived branches and goes through pull requests; `main` stays reviewable. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a PR, and never commit confidential documents, credentials, or personal data. Security notes live in [`SECURITY.md`](SECURITY.md).
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow and review checklist.
+Use synthetic or properly licensed fixtures only. New external dependencies
+require a recorded license check, and durable design decisions need an ADR.
+Security reports should follow [`SECURITY.md`](SECURITY.md).
 
 ## License
 
 [MIT](LICENSE) © 2026 SALAHEDDINE and contributors.
+
+Third-party components keep their own licenses. The current parser stack was
+selected for compatibility with the MIT-licensed core; rejected and accepted
+licenses are documented in [`docs/technical-choices.md`](docs/technical-choices.md).
