@@ -16,7 +16,7 @@ consequences also have entries in [`adr/`](adr/).
 | CLI | Typer | Small, typed Python CLI; good help output | CLI grows enough to need a separate package |
 | Storage | Local content-addressed blobs + SQLite/SQLAlchemy 2.0 | Local-first, single-file metadata, transactional, easy backup | Concurrent teams, large corpora, or remote workers require PostgreSQL/object storage |
 | Review UI | Planned: API-first, likely Streamlit for the first internal version | Fast iteration for internal human-in-the-loop workflows; team experience | UX or concurrency needs justify a dedicated frontend |
-| Parsing | Per-page parser router: `pypdfium2` for digital text, optional local RapidOCR fallback for scanned pages; VLM/layout engines still evaluated | MIT-compatible licenses, offline parsing, explicit per-page fallback and provenance; router is a pluggable contract for VLM/layout adapters | Benchmark shows a better default per document class |
+| Parsing | Per-page parser router: `pypdfium2` for digital text, optional local RapidOCR fallback for scanned pages; benchmark harness compares quality, latency, memory, and licenses on synthetic fixtures | MIT-compatible licenses, offline parsing, explicit per-page fallback and provenance; router is a pluggable contract for VLM/layout adapters | Benchmark on real/multi-platform fixtures or a new engine shows a better default per document class |
 | VLM calls | Provider-agnostic adapter; local runtime first (e.g. Ollama), OpenAI-compatible HTTP optional | Keeps sensitive documents local; avoids lock-in; explicit network use | A provider adds clear quality value under an accepted data policy |
 | Embeddings | Provider-agnostic adapter; start with SQLite FTS5 + pluggable vector index | Lexical baseline is cheap and strong for identifiers; vector store is swappable | Retrieval benchmark shows a persistent index is needed |
 | Exports | JSON / JSONL initially, schema-validated | Machine-readable, preserves evidence and statuses; easy to test | Reviewers need Markdown/CSV/PDF outputs |
@@ -61,6 +61,24 @@ Selection criteria: evidence quality on the golden corpus, table/layout
 fidelity, confidence calibration, runtime on CPU/GPU, packaging size, Windows
 support for local contributors, and **license compatibility with MIT**.
 
+**M2 parser benchmark (implemented, SNL-206):** `snail benchmark` runs the real
+pipeline over the synthetic golden corpus in digital and rasterized-scanned
+variants and reports field precision/recall/F1, evidence accuracy,
+unverified-proposed rate, fallbacks, parse/pipeline latency, peak traced memory,
+and engine license metadata. `--digital-only` skips OCR scenarios. Reports are
+JSON plus an optional Markdown summary (`--out`, `--markdown`). The recorded
+2026-12-22 Windows CPU run is in
+[`benchmarks/2026-12-22-m2-parser-benchmark.md`](benchmarks/2026-12-22-m2-parser-benchmark.md):
+both digital scenarios scored 40/40 fields, F1 1.000, evidence accuracy 1.000,
+and 0 unverified proposed fields; scanned/OCR scenarios scored 39/40 fields
+(F1 0.987, evidence accuracy 0.975) with 0 unverified proposed fields and the
+router falling back on all 12 pages. OCR parse latency was ~3.2–4.1 s/document
+and peak traced memory ~84–86 MB versus <1 MB for digital parsing. These are
+relative synthetic-fixture measurements, not real-world accuracy claims.
+Defaults remain `pypdfium2` first with `ParserRouter` digital → RapidOCR
+fallback; any new engine must be added to this benchmark and the license audit
+before becoming a default (ADR-0008).
+
 **License audit is a gate for adding any parser dependency.** Some popular PDF
 libraries are AGPL, which conflicts with distributing an MIT-licensed core
 unless the project deliberately changes its licensing or isolates the dependency
@@ -85,10 +103,12 @@ Rejected for the MIT core: PyMuPDF (`fitz`), which is AGPL. If it is ever
 needed for private benchmarking, keep it out of runtime dependencies and the
 distributed package.
 
-OCR accuracy note: the scanned-page test is a single synthetic fixture smoke
-test (rasterized demo fields → OCR → evidence-backed extraction). It validates
-the wiring and evidence chain, not real-world OCR accuracy or language quality;
-a multi-engine scanned benchmark remains to do.
+OCR accuracy note: the scanned-page unit test is a single synthetic fixture
+smoke test (rasterized demo fields → OCR → evidence-backed extraction), and the
+benchmark measures all 10 synthetic golden documents (12 rasterized pages) on
+one local platform. Together they validate wiring, evidence, and relative
+synthetic quality, not real-world OCR accuracy or multi-language quality; a
+multi-platform, real-fixture engine comparison remains open.
 
 ## M1 layout and extraction baseline
 
@@ -156,3 +176,4 @@ a multi-engine scanned benchmark remains to do.
 - [ADR-0005: Human-in-the-loop review with an audit trail](adr/0005-human-in-the-loop-audit.md)
 - [ADR-0006: M1 baseline — PDFium text, rule extraction, and local storage](adr/0006-m1-baseline.md)
 - [ADR-0007: M2 per-page parser routing and local OCR fallback](adr/0007-m2-parser-router-ocr.md)
+- [ADR-0008: M2 parser benchmark and default choices](adr/0008-m2-parser-benchmark.md)

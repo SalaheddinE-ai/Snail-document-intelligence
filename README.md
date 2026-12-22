@@ -7,7 +7,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 > **Project status — M1 complete, M2 in progress (v0.1.0).**
-> The M1 digital-PDF path works end to end on synthetic fixtures: ingest and hash, parse with coordinates, baseline reading order, evidence-backed rule extraction, SQLite persistence, JSON export, and a golden-corpus evaluation harness. M2 adds per-page parser routing with optional local OCR fallback for scanned pages. VLM extraction, tables, semantic enrichment, and the review UI are not implemented yet, and nothing here is production-ready.
+> The M1 digital-PDF path works end to end on synthetic fixtures: ingest and hash, parse with coordinates, baseline reading order, evidence-backed rule extraction, SQLite persistence, JSON export, and a golden-corpus evaluation harness. M2 adds per-page parser routing with optional local OCR fallback for scanned pages and a parser benchmark harness (`snail benchmark`). VLM extraction, tables, semantic enrichment, and the review UI are not implemented yet, and nothing here is production-ready.
 
 ## Why Snail
 
@@ -63,14 +63,14 @@ Detailed design: [`docs/architecture.md`](docs/architecture.md) · Technical cho
 │   ├── layout/        # Baseline reading order (sections/tables are future work)
 │   ├── extraction/    # Schema-driven regex rules extractor + extractor interface
 │   ├── verification/  # Deterministic evidence-span verifier
-│   ├── evaluation/    # Synthetic golden corpus v0 + metrics harness
+│   ├── evaluation/    # Synthetic golden corpus v0 + metrics + parser benchmark
 │   ├── semantics/     # Chunking, embeddings, retrieval, entities (future work)
 │   ├── review/        # Human-in-the-loop queue and audit decisions (future work)
 │   ├── storage/       # Content-addressed blob store + SQLite/SQLAlchemy repository
 │   ├── api/           # FastAPI application (health endpoint only for now)
 │   ├── application.py # Ingestion/processing orchestration and export helpers
 │   ├── errors.py      # Shared user-facing exception hierarchy
-│   ├── cli.py         # Typer CLI (`version`, `doctor`, `parse`, `evaluate`)
+│   ├── cli.py         # Typer CLI (`version`, `doctor`, `parse`, `evaluate`, `benchmark`)
 │   └── config.py      # `SNAIL_*` environment settings
 ├── tests/             # Unit tests and synthetic fixtures (no confidential docs)
 ├── docs/              # Architecture, technical choices, ADRs, backlog
@@ -110,7 +110,10 @@ and writes JSON containing `document`, `fields` (with evidence spans),
 `document.metadata["routing"]` record the selected engine per page and every
 fallback attempt. Use `snail evaluate` to run the 10-document synthetic golden
 corpus through the real pipeline and print precision/recall and evidence
-metrics.
+metrics. Use `snail benchmark` to compare digital and scanned (rasterized
+synthetic) scenarios on quality, latency, memory, and license metadata; pass
+`--digital-only` to skip OCR, and `--out`/`--markdown` to save reports. The
+latest recorded run lives in [`docs/benchmarks/`](docs/benchmarks/).
 
 Convenience commands (macOS/Linux, or Git Bash on Windows):
 
@@ -133,19 +136,21 @@ pytest -q
 | Local OCR adapter (`rapidocr-onnxruntime`, optional `ocr` extra) | Implemented; synthetic scanned-PDF test |
 | Baseline reading order (top-to-bottom, simple columns, full-width spanners) | Implemented and tested |
 | Schema-driven regex rules extractor + evidence verifier | Implemented and tested |
-| CLI (`version`, `doctor`, `parse`, `evaluate`) | Implemented |
+| CLI (`version`, `doctor`, `parse`, `evaluate`, `benchmark`) | Implemented |
 | Synthetic golden corpus v0 + evaluation harness | Implemented (10 documents, 40 fields) |
+| Parser benchmark (digital vs scanned/OCR: quality, latency, memory, license) | Implemented; synthetic fixtures only |
 | API (`GET /health`) | Implemented |
 | VLM parser/extractor, tables, cross-page stitching, semantic enrichment, review UI | Designed, not implemented |
 
 Known limits: the router handles digital PDFs plus local OCR fallback (VLM
 routing is pluggable but no VLM adapter exists yet); OCR language is reported
-as `auto` and scanned accuracy is only smoke-tested on a synthetic fixture; the
-layout baseline handles simple columns and full-width spanners, not tables or
-figures; extraction is deterministic regex rules over one small demo schema;
-there is no review-policy engine or review UI yet; and exports are JSON only.
-The 100% digital corpus score reflects synthetic fixtures and is not a claim
-about real-world documents.
+as `auto` and scanned accuracy is measured only on rasterized synthetic
+fixtures (one local Windows run is recorded under `docs/benchmarks/`, not a
+cross-platform or real-world benchmark); the layout baseline handles simple
+columns and full-width spanners, not tables or figures; extraction is
+deterministic regex rules over one small demo schema; there is no review-policy
+engine or review UI yet; and exports are JSON only. The 100% digital corpus
+score reflects synthetic fixtures and is not a claim about real-world documents.
 
 See [`docs/backlog.md`](docs/backlog.md) for the milestone plan and acceptance criteria.
 

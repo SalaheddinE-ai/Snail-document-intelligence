@@ -68,10 +68,12 @@ have measured quality, and parser choices are backed by benchmark reports.
 
 Status: SNL-201 (per-page parser router, recorded fallback) and SNL-202 (local
 RapidOCR adapter, optional `ocr` extra, synthetic scanned-PDF smoke test) are
-implemented. SNL-203 (VLM adapter), SNL-204 (tables), SNL-205 (reading order and
-cross-page stitching), SNL-206 (benchmark report), and the full multi-language
-scanned-fixture benchmark for SNL-202 remain open. SNL-207 license evidence is
-recorded in `docs/technical-choices.md` and ADR-0007.
+implemented. SNL-206 is implemented as `snail benchmark` with a recorded
+synthetic-fixture report under `docs/benchmarks/` (ADR-0008). SNL-207 license
+evidence for the current engines is recorded in `docs/technical-choices.md` and
+ADR-0007. SNL-203 (VLM adapter), SNL-204 (tables), SNL-205 (reading order and
+cross-page stitching), and real/multi-platform/multi-language benchmark
+comparisons remain open.
 
 | ID | Pri | Size | Task | Acceptance criteria |
 |:--|:--|:--|:--|:--|
