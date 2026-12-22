@@ -55,9 +55,12 @@ def test_parse_writes_json_export_and_persists_run(tmp_path: Path) -> None:
     payload = json.loads(out_path.read_text(encoding="utf-8"))
     assert payload["run"]["status"] == "succeeded"
     assert [stage["name"] for stage in payload["run"]["stages"]] == [
+        "parse",
         "layout",
         "extract",
     ]
+    assert payload["run"]["stages"][0]["engine"] == "parser-router"
+    assert payload["run"]["stages"][0]["details"]["routing"]["fallback_count"] == 0
     fields = {field["name"]: field for field in payload["fields"]}
     assert fields["reference"]["value"] == "SPC-2026-101"
     assert fields["reference"]["status"] == "proposed"

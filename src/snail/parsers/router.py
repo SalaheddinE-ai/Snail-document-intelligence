@@ -1,0 +1,272 @@
+"""Per-page parser router with explicit, recorded fallback.
+
+The router runs the configured engines (digital text, OCR, future VLM) over the
+source blob and checks each page for a minimum amount of usable text. Pages
+below that threshold are replaced by the first fallback engine that produces a
+usable version of the same page. Every decision and failed attempt is recorded
+in ``Document.metadata["routing"]`` and surfaced in the pipeline's parse stage.
+
+Safety rules:
+
+- Total failure raises ``ParserRoutingError``; an empty document is never
+  returned as success.
+- A page that no engine can produce usable text for fails the document unless
+  ``allow_empty_pages`` is explicitly enabled for a blank primary page.
+- Fallback engine parses are cached per document so a multi-page scan does not
+  re-render the whole PDF once per weak page.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Any
+
+from snail.domain.models import Document, Page
+from snail.errors import ParserRoutingError, UnsupportedMediaTypeError
+from snail.parsers.base import DocumentParser, SourceBlob
+from snail.parsers.ocr_rapidocr import RapidOcrParser
+from snail.parsers.pdf_pypdfium2 import Pypdfium2Parser
+
+ENGINE_NAME = "parser-router"
+DEFAULT_MIN_PAGE_CHARS = 20
+
+
+def _text_chars(page: Page) -> int:
+    """Return the number of non-whitespace characters on ``page``."""
+
+    return sum(
+        len("".join(block.text.split()))
+        for block in page.blocks
+    )
+
+
+def _engine_info(engine: DocumentParser) -> dict[str, str]:
+    return {"name": engine.name, "strategy": engine.strategy}
+
+
+def _error_text(exc: Exception) -> str:
+    return f"{type(exc).__name__}: {exc}"
+
+
+@dataclass(frozen=True)
+class ParserRouter:
+    """Route document pages across ordered parser engines.
+
+    ``engines`` defaults to the digital PDFium parser followed by local OCR.
+    Additional engines (for example a VLM page parser) can be appended and will
+    be tried in order for pages that remain below the text threshold.
+    """
+
+    engines: Sequence[DocumentParser] | None = None
+    min_page_chars: int = DEFAULT_MIN_PAGE_CHARS
+    allow_empty_pages: bool = False
+
+    def __post_init__(self) -> None:
+        engines = (
+            (Pypdfium2Parser(), RapidOcrParser())
+            if self.engines is None
+            else tuple(self.engines)
+        )
+        if not engines:
+            raise ValueError("ParserRouter requires at least one parser engine")
+        if self.min_page_chars < 1:
+            raise ValueError("min_page_chars must be at least 1")
+        object.__setattr__(self, "engines", engines)
+
+    @property
+    def name(self) -> str:
+        return ENGINE_NAME
+
+    @property
+    def strategy(self) -> str:
+        return "router"
+
+    def supports(self, media_type: str) -> bool:
+        assert self.engines is not None  # set in __post_init__
+        return any(engine.supports(media_type) for engine in self.engines)
+
+    def parse(self, source: SourceBlob) -> Document:
+        assert self.engines is not None  # set in __post_init__
+        candidates = [
+            engine for engine in self.engines if engine.supports(source.media_type)
+        ]
+        if not candidates:
+            raise UnsupportedMediaTypeError(
+                f"No configured parser engine supports {source.media_type!r} "
+                f"for {source.filename!r}"
+            )
+
+        results: dict[int, Document] = {}
+        failures: dict[int, str] = {}
+        document_fallbacks: list[dict[str, str]] = []
+
+        base_index: int | None = None
+        base_document: Document | None = None
+        for index, engine in enumerate(candidates):
+            try:
+                parsed = engine.parse(source)
+            except Exception as exc:
+                error = _error_text(exc)
+                failures[index] = error
+                document_fallbacks.append({**_engine_info(engine), "error": error})
+                continue
+            results[index] = parsed
+            base_index = index
+            base_document = parsed
+            break
+
+        if base_index is None or base_document is None:
+            summary = "; ".join(
+                f"{entry['name']}: {entry['error']}" for entry in document_fallbacks
+            )
+            raise ParserRoutingError(
+                f"All parser engines failed for {source.filename!r}: {summary}"
+            )
+
+        if base_document.page_count < 1 or not base_document.pages:
+            raise ParserRoutingError(
+                f"Parser {candidates[base_index].name!r} returned no pages for "
+                f"{source.filename!r}"
+            )
+        if len(base_document.pages) != base_document.page_count:
+            raise ParserRoutingError(
+                f"Parser {candidates[base_index].name!r} reported "
+                f"{base_document.page_count} pages but returned "
+                f"{len(base_document.pages)} for {source.filename!r}"
+            )
+
+        def load_fallback(index: int) -> tuple[Document | None, str | None]:
+            if index in results:
+                return results[index], None
+            if index in failures:
+                return None, failures[index]
+            engine = candidates[index]
+            try:
+                parsed = engine.parse(source)
+            except Exception as exc:
+                error = _error_text(exc)
+                failures[index] = error
+                return None, error
+            results[index] = parsed
+            return parsed, None
+
+        decisions: list[dict[str, Any]] = []
+        selected_pages: list[Page] = []
+        fallback_count = 0
+        base_engine = candidates[base_index]
+
+        for page in base_document.pages:
+            primary_chars = _text_chars(page)
+            primary_usable = bool(page.blocks) and primary_chars >= self.min_page_chars
+            attempts: list[dict[str, Any]] = [
+                {
+                    **_engine_info(base_engine),
+                    "outcome": "usable" if primary_usable else "insufficient_text",
+                    "text_chars": primary_chars,
+                }
+            ]
+            selected_page: Page | None = page if primary_usable else None
+            selected_index = base_index
+            selected_source = "primary"
+
+            if selected_page is None:
+                for index in range(base_index + 1, len(candidates)):
+                    engine = candidates[index]
+                    fallback_doc, fallback_error = load_fallback(index)
+                    if fallback_doc is None:
+                        attempts.append(
+                            {
+                                **_engine_info(engine),
+                                "outcome": "failed",
+                                "text_chars": 0,
+                                "error": fallback_error,
+                            }
+                        )
+                        continue
+                    candidate_page = next(
+                        (
+                            item
+                            for item in fallback_doc.pages
+                            if item.number == page.number
+                        ),
+                        None,
+                    )
+                    if candidate_page is None:
+                        attempts.append(
+                            {
+                                **_engine_info(engine),
+                                "outcome": "missing_page",
+                                "text_chars": 0,
+                                "error": f"parser returned no page {page.number}",
+                            }
+                        )
+                        continue
+                    chars = _text_chars(candidate_page)
+                    usable = bool(candidate_page.blocks) and chars >= self.min_page_chars
+                    attempts.append(
+                        {
+                            **_engine_info(engine),
+                            "outcome": "usable" if usable else "insufficient_text",
+                            "text_chars": chars,
+                        }
+                    )
+                    if usable:
+                        selected_page = candidate_page
+                        selected_index = index
+                        selected_source = "fallback"
+                        break
+
+            if selected_page is None and self.allow_empty_pages and not page.blocks:
+                selected_page = page
+                selected_index = base_index
+                selected_source = "empty_allowed"
+
+            if selected_page is None:
+                summary = "; ".join(
+                    f"{attempt['name']}={attempt['outcome']}"
+                    for attempt in attempts
+                )
+                raise ParserRoutingError(
+                    f"Page {page.number} of {source.filename!r} has insufficient "
+                    f"text ({primary_chars} < {self.min_page_chars} chars) and no "
+                    f"fallback produced usable text ({summary})"
+                )
+
+            if selected_source == "fallback":
+                fallback_count += 1
+            selected_pages.append(selected_page)
+            decisions.append(
+                {
+                    "page_number": page.number,
+                    "selected": _engine_info(candidates[selected_index]),
+                    "source": selected_source,
+                    "text_chars": _text_chars(selected_page),
+                    "attempts": attempts,
+                }
+            )
+
+        engine_infos = [_engine_info(engine) for engine in candidates]
+        routing: dict[str, Any] = {
+            "primary": {
+                **_engine_info(base_engine),
+                "metadata": dict(base_document.metadata),
+            },
+            "engines": engine_infos,
+            "document_fallbacks": document_fallbacks,
+            "decisions": decisions,
+            "fallback_count": fallback_count,
+            "min_page_chars": self.min_page_chars,
+            "allow_empty_pages": self.allow_empty_pages,
+        }
+        return base_document.model_copy(
+            update={
+                "pages": selected_pages,
+                "metadata": {
+                    "parser": ENGINE_NAME,
+                    "strategy": self.strategy,
+                    "engines": engine_infos,
+                    "routing": routing,
+                },
+            }
+        )

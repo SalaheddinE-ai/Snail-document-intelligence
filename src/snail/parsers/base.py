@@ -11,8 +11,9 @@ contract. Adapters must:
 - fail loudly rather than return an empty document as if parsing succeeded.
 
 Candidate engines (benchmarked before adoption, with license review):
-pypdfium2 for digital PDFs, Docling for layout/tables, PaddleOCR or equivalent
-for scanned pages, and a VLM page adapter for hard layouts.
+pypdfium2 for digital PDFs, RapidOCR for scanned pages, Docling-style engines
+for layout/tables, and a VLM page adapter for hard layouts. The parser router
+selects engines per page based on usable text and records every fallback.
 """
 
 from __future__ import annotations
@@ -42,6 +43,11 @@ class DocumentParser(Protocol):
     @property
     def name(self) -> str:
         """Stable engine identifier recorded on blocks and stage records."""
+        ...
+
+    @property
+    def strategy(self) -> str:
+        """Strategy class such as ``digital``, ``ocr``, ``vlm``, or ``router``."""
         ...
 
     def supports(self, media_type: str) -> bool:

@@ -16,7 +16,7 @@ consequences also have entries in [`adr/`](adr/).
 | CLI | Typer | Small, typed Python CLI; good help output | CLI grows enough to need a separate package |
 | Storage | Local content-addressed blobs + SQLite/SQLAlchemy 2.0 | Local-first, single-file metadata, transactional, easy backup | Concurrent teams, large corpora, or remote workers require PostgreSQL/object storage |
 | Review UI | Planned: API-first, likely Streamlit for the first internal version | Fast iteration for internal human-in-the-loop workflows; team experience | UX or concurrency needs justify a dedicated frontend |
-| Parsing | M1: `pypdfium2` for digital text PDFs; layout/OCR/VLM engines still evaluated against the benchmark | MIT-compatible license, per-character text and coordinates, works offline; no single engine wins on every document class | Benchmark shows a better default per document class |
+| Parsing | Per-page parser router: `pypdfium2` for digital text, optional local RapidOCR fallback for scanned pages; VLM/layout engines still evaluated | MIT-compatible licenses, offline parsing, explicit per-page fallback and provenance; router is a pluggable contract for VLM/layout adapters | Benchmark shows a better default per document class |
 | VLM calls | Provider-agnostic adapter; local runtime first (e.g. Ollama), OpenAI-compatible HTTP optional | Keeps sensitive documents local; avoids lock-in; explicit network use | A provider adds clear quality value under an accepted data policy |
 | Embeddings | Provider-agnostic adapter; start with SQLite FTS5 + pluggable vector index | Lexical baseline is cheap and strong for identifiers; vector store is swappable | Retrieval benchmark shows a persistent index is needed |
 | Exports | JSON / JSONL initially, schema-validated | Machine-readable, preserves evidence and statuses; easy to test | Reviewers need Markdown/CSV/PDF outputs |
@@ -33,15 +33,29 @@ changes, and large horizontal gaps), and normalizes each bounding box to
 the document metadata records the installed parser version. Remaining engine
 classes are candidates:
 
-- **Digital PDFs (implemented for M1):** `pypdfium2` for fast text and
+- **Digital PDFs (implemented, M1):** `pypdfium2` for fast text and
   coordinates; richer layout/table extraction is still needed for complex
   pages.
-- **Layout-heavy documents:** a layout/document-conversion engine such as
-  Docling for reading order, tables, and figures (to be benchmarked).
-- **Scans and images:** an OCR engine such as PaddleOCR (or an equivalent
-  CPU-friendly option) with explicit confidence and language metadata.
-- **Hard pages:** a VLM page parser behind the same adapter contract, with
-  measured cost/latency and human review for uncertain output.
+- **Scans and images (implemented, M2):** local OCR via
+  `rapidocr-onnxruntime` (ONNX Runtime + bundled PP-OCR models), rendered from
+  PDF pages by `pypdfium2`. It is an optional `ocr` extra because of its heavier
+  runtime footprint. Each OCR block carries normalized bbox, confidence,
+  engine provenance, and `language = "auto"` (no per-line language detector).
+- **Layout-heavy documents (planned):** a layout/document-conversion engine
+  such as Docling for reading order, tables, and figures (to be benchmarked).
+- **Hard pages (planned):** a VLM page parser behind the same adapter contract,
+  with measured cost/latency and human review for uncertain output.
+
+**M2 parser router (implemented):** `ParserRouter` runs engines in order and
+checks every page for at least 20 non-whitespace characters (configurable).
+Usable pages stay on the primary engine; weak or empty pages are replaced by
+the first fallback engine that returns a usable version of the same page
+(digital → OCR → any future VLM engine). Fallback documents are parsed once
+per source and cached across weak pages. Every attempt and selected engine is
+recorded in `Document.metadata["routing"]` and in the `parse` stage record.
+Total failure raises `ParserRoutingError`; an empty document is never returned
+as success. `allow_empty_pages` exists only as an explicit opt-in for known
+blank documents.
 
 Selection criteria: evidence quality on the golden corpus, table/layout
 fidelity, confidence calibration, runtime on CPU/GPU, packaging size, Windows
@@ -57,13 +71,24 @@ recording the decision in the PR.
 
 | Dependency | Version used for M1 checks | License metadata | Role |
 |:--|:--|:--|:--|
-| `pypdfium2` | 5.13.0 | BSD-3-Clause, Apache-2.0 (plus bundled PDFium BSD-3-Clause notices) | Digital PDF text and coordinates |
+| `pypdfium2` | 5.13.0 | BSD-3-Clause, Apache-2.0 (plus bundled PDFium BSD-3-Clause notices) | Digital PDF text, coordinates, and page rendering for OCR |
 | `SQLAlchemy` | 2.0.51 | MIT | SQLite metadata repository (`SELECT`/Core; no ORM magic) |
+| `rapidocr-onnxruntime` | 1.2.3 | Apache-2.0 (bundled PP-OCR models Apache-2.0) | Local OCR fallback (`ocr` extra) |
+| `onnxruntime` | 1.27.0 | MIT | Inference runtime for OCR |
+| `opencv-python` | 4.13.0.92 | Apache-2.0 | Image preprocessing for RapidOCR |
+| `Pillow` | 13.0.0 | MIT-CMU (HPND) | Page raster image handling and synthetic scanned fixtures |
+| `Shapely` | 2.2.0 | BSD-3-Clause | RapidOCR geometry dependency |
+| `pyclipper` | 1.4.0 | MIT | RapidOCR geometry dependency |
 | `pydantic` / `pydantic-settings` / `typer` | existing foundation pins | MIT | Core contracts, settings, CLI |
 
 Rejected for the MIT core: PyMuPDF (`fitz`), which is AGPL. If it is ever
 needed for private benchmarking, keep it out of runtime dependencies and the
 distributed package.
+
+OCR accuracy note: the scanned-page test is a single synthetic fixture smoke
+test (rasterized demo fields → OCR → evidence-backed extraction). It validates
+the wiring and evidence chain, not real-world OCR accuracy or language quality;
+a multi-engine scanned benchmark remains to do.
 
 ## M1 layout and extraction baseline
 
@@ -130,3 +155,4 @@ distributed package.
 - [ADR-0004: Explicit pipeline runner before an orchestrator](adr/0004-explicit-pipeline-runner.md)
 - [ADR-0005: Human-in-the-loop review with an audit trail](adr/0005-human-in-the-loop-audit.md)
 - [ADR-0006: M1 baseline — PDFium text, rule extraction, and local storage](adr/0006-m1-baseline.md)
+- [ADR-0007: M2 per-page parser routing and local OCR fallback](adr/0007-m2-parser-router-ocr.md)

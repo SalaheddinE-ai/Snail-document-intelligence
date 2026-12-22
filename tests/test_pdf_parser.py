@@ -26,6 +26,8 @@ def _source(path: Path) -> SourceBlob:
 def test_supports_only_pdf() -> None:
     parser = Pypdfium2Parser()
 
+    assert parser.name == "pypdfium2:text"
+    assert parser.strategy == "digital"
     assert parser.supports("application/pdf") is True
     assert parser.supports("Application/PDF; charset=binary") is True
     assert parser.supports("text/plain") is False

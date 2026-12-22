@@ -196,6 +196,10 @@ class Pypdfium2Parser:
     def name(self) -> str:
         return ENGINE_NAME
 
+    @property
+    def strategy(self) -> str:
+        return "digital"
+
     def supports(self, media_type: str) -> bool:
         return media_type.split(";", 1)[0].strip().lower() == "application/pdf"
 

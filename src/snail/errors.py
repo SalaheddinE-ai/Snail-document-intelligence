@@ -9,6 +9,14 @@ class DocumentParseError(SnailError):
     """Raised when a parser cannot read a source document."""
 
 
+class OcrUnavailableError(DocumentParseError):
+    """Raised when OCR is required but the optional engine is not installed."""
+
+
+class ParserRoutingError(DocumentParseError):
+    """Raised when no parser in the router can produce usable pages."""
+
+
 class UnsupportedMediaTypeError(SnailError):
     """Raised when no parser handles the supplied media type."""
 

@@ -3,11 +3,11 @@
 **Evidence-first document intelligence: parse complex technical documents, reconstruct their layout, enrich them with multimodal AI, and keep humans in control of every uncertain field.**
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
-![Status](https://img.shields.io/badge/status-M1%20vertical%20slice-orange)
+![Status](https://img.shields.io/badge/status-M2%20parser%20routing-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> **Project status — M1 vertical slice (v0.1.0).**
-> The digital-PDF path works end to end on synthetic fixtures: ingest and hash, parse with coordinates, baseline reading order, evidence-backed rule extraction, SQLite persistence, JSON export, and a golden-corpus evaluation harness. OCR, tables, VLM extraction, semantic enrichment, and the review UI are not implemented yet, and nothing here is production-ready.
+> **Project status — M1 complete, M2 in progress (v0.1.0).**
+> The M1 digital-PDF path works end to end on synthetic fixtures: ingest and hash, parse with coordinates, baseline reading order, evidence-backed rule extraction, SQLite persistence, JSON export, and a golden-corpus evaluation harness. M2 adds per-page parser routing with optional local OCR fallback for scanned pages. VLM extraction, tables, semantic enrichment, and the review UI are not implemented yet, and nothing here is production-ready.
 
 ## Why Snail
 
@@ -59,7 +59,7 @@ Detailed design: [`docs/architecture.md`](docs/architecture.md) · Technical cho
 ├── src/snail/
 │   ├── domain/        # Canonical Pydantic contracts (documents, evidence, review, runs)
 │   ├── pipeline/      # Stage protocol and sequential runner
-│   ├── parsers/       # Parser adapter interface + pypdfium2 digital-PDF adapter
+│   ├── parsers/       # Parser adapters + per-page router (pypdfium2 digital, RapidOCR)
 │   ├── layout/        # Baseline reading order (sections/tables are future work)
 │   ├── extraction/    # Schema-driven regex rules extractor + extractor interface
 │   ├── verification/  # Deterministic evidence-span verifier
@@ -84,11 +84,15 @@ Requires **Python 3.11+**.
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -e ".[dev,api]"
+pip install -e ".[dev,api,ocr]"
 snail doctor
 snail evaluate
 pytest -q
 ```
+
+The `ocr` extra is optional: without it, digital PDFs still work, while scanned
+pages fail explicitly with an instruction to install the extra. OCR runs
+locally (ONNX Runtime); it does not call a remote service.
 
 Try the vertical slice on your own digital PDF (the default schema reads fields
 labelled `Document ID:`, `Title:`, `Revision:`, and `Issue date:`):
@@ -102,8 +106,10 @@ snail parse path/to/spec.pdf --out result.json --schema schema.json
 Each `parse` call stores the source blob by SHA-256 under `<data-dir>/blobs/`,
 persists the document, run, and stage records in `<data-dir>/snail.sqlite3`,
 and writes JSON containing `document`, `fields` (with evidence spans),
-`review_items`, and `run`. Use `snail evaluate` to run the 10-document synthetic
-golden corpus through the real pipeline and print precision/recall and evidence
+`review_items`, and `run`. The first `run` stage is `parse`, whose details and
+`document.metadata["routing"]` record the selected engine per page and every
+fallback attempt. Use `snail evaluate` to run the 10-document synthetic golden
+corpus through the real pipeline and print precision/recall and evidence
 metrics.
 
 Convenience commands (macOS/Linux, or Git Bash on Windows):
@@ -114,7 +120,7 @@ mypy src
 pytest -q
 ```
 
-## Current M1 status
+## Current status
 
 | Area | State |
 |:--|:--|
@@ -123,19 +129,23 @@ pytest -q
 | Content-addressed local artifact store | Implemented and tested |
 | SQLite/SQLAlchemy repository (documents, runs, stages, fields, review items) | Implemented and tested |
 | Digital PDF parser (`pypdfium2`) with normalized bboxes and provenance | Implemented and tested on synthetic PDFs |
+| Per-page parser router with recorded digital → OCR fallback | Implemented and tested |
+| Local OCR adapter (`rapidocr-onnxruntime`, optional `ocr` extra) | Implemented; synthetic scanned-PDF test |
 | Baseline reading order (top-to-bottom, simple columns, full-width spanners) | Implemented and tested |
 | Schema-driven regex rules extractor + evidence verifier | Implemented and tested |
 | CLI (`version`, `doctor`, `parse`, `evaluate`) | Implemented |
 | Synthetic golden corpus v0 + evaluation harness | Implemented (10 documents, 40 fields) |
 | API (`GET /health`) | Implemented |
-| OCR, layout-heavy tables, VLM extraction, semantic enrichment, review UI | Designed, not implemented |
+| VLM parser/extractor, tables, cross-page stitching, semantic enrichment, review UI | Designed, not implemented |
 
-Known M1 limits: digital text PDFs only (no OCR or scanned pages); the layout
-baseline handles simple columns and full-width spanners, not tables or figures;
-extraction is deterministic regex rules over one small demo schema; there is no
-review-policy engine or review UI yet; and exports are JSON only. The 100%
-corpus score reflects synthetic fixtures and is not a claim about real-world
-documents.
+Known limits: the router handles digital PDFs plus local OCR fallback (VLM
+routing is pluggable but no VLM adapter exists yet); OCR language is reported
+as `auto` and scanned accuracy is only smoke-tested on a synthetic fixture; the
+layout baseline handles simple columns and full-width spanners, not tables or
+figures; extraction is deterministic regex rules over one small demo schema;
+there is no review-policy engine or review UI yet; and exports are JSON only.
+The 100% digital corpus score reflects synthetic fixtures and is not a claim
+about real-world documents.
 
 See [`docs/backlog.md`](docs/backlog.md) for the milestone plan and acceptance criteria.
 

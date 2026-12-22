@@ -6,9 +6,10 @@ import json
 import mimetypes
 from dataclasses import dataclass
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
-from snail.domain.models import PipelineRun
+from snail.domain.models import PipelineRun, StageRecord, utc_now
 from snail.errors import (
     DocumentParseError,
     FileTooLargeError,
@@ -16,7 +17,7 @@ from snail.errors import (
 )
 from snail.extraction import ExtractionStage, RegexRulesExtractor, load_schema
 from snail.layout.ordering import LayoutStage
-from snail.parsers import DocumentParser, Pypdfium2Parser, SourceBlob
+from snail.parsers import DocumentParser, ParserRouter, SourceBlob
 from snail.pipeline import PipelineContext, PipelineRunner, Stage
 from snail.storage.artifacts import LocalArtifactStore
 
@@ -97,18 +98,41 @@ def execute_document(
 ) -> ParseOutcome:
     """Parse a stored source and run layout and extraction stages."""
 
-    active_parser = parser or Pypdfium2Parser()
+    active_parser = parser or ParserRouter()
     if not active_parser.supports(source.media_type):
         raise UnsupportedMediaTypeError(
             f"Parser {active_parser.name!r} does not support {source.media_type!r}"
         )
     active_schema = schema if schema is not None else load_schema(None)
+
+    parse_started_at = utc_now()
+    parse_clock = perf_counter()
     document = active_parser.parse(source)
+    parse_finished_at = utc_now()
+    parse_stage = StageRecord(
+        name="parse",
+        status="succeeded",
+        engine=active_parser.name,
+        started_at=parse_started_at,
+        finished_at=parse_finished_at,
+        duration_ms=(perf_counter() - parse_clock) * 1000,
+        details={
+            "parser": active_parser.name,
+            "routing": document.metadata.get("routing", {}),
+        },
+    )
+
     stages: list[Stage] = [
         LayoutStage(),
         ExtractionStage(RegexRulesExtractor(), active_schema),
     ]
     context, run = PipelineRunner(stages).run(PipelineContext(document=document))
+    run = run.model_copy(
+        update={
+            "stages": [parse_stage, *run.stages],
+            "started_at": parse_started_at,
+        }
+    )
     return ParseOutcome(context=context, run=run)
 
 
@@ -120,7 +144,7 @@ def process_pdf(
     parser: DocumentParser | None = None,
     schema: dict[str, Any] | None = None,
 ) -> ParseOutcome:
-    """Ingest and process a PDF file through the full M1 pipeline."""
+    """Ingest and process a PDF file through the full pipeline."""
 
     source = ingest_document(
         pdf_path,

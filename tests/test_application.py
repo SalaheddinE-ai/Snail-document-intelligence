@@ -80,8 +80,15 @@ def test_process_pdf_runs_full_pipeline_with_evidence(tmp_path: Path) -> None:
     outcome = process_pdf(pdf_path, blob_store=store, max_upload_bytes=1_000_000)
 
     assert outcome.run.status == "succeeded"
-    assert [stage.name for stage in outcome.run.stages] == ["layout", "extract"]
+    assert [stage.name for stage in outcome.run.stages] == [
+        "parse",
+        "layout",
+        "extract",
+    ]
     assert all(stage.status == "succeeded" for stage in outcome.run.stages)
+    parse_stage = outcome.run.stages[0]
+    assert parse_stage.engine == "parser-router"
+    assert parse_stage.details["routing"]["fallback_count"] == 0
     document = outcome.context.document
     assert document.page_count == 1
     fields = outcome.context.extracted_fields
@@ -175,7 +182,12 @@ def test_write_export_is_schema_shaped_valid_json(tmp_path: Path) -> None:
     assert payload["document"]["filename"] == "spec.pdf"
     assert len(payload["document"]["pages"][0]["blocks"]) >= 4
     assert payload["run"]["status"] == "succeeded"
-    assert payload["run"]["stages"][0]["name"] == "layout"
+    assert [stage["name"] for stage in payload["run"]["stages"]] == [
+        "parse",
+        "layout",
+        "extract",
+    ]
+    assert payload["run"]["stages"][0]["engine"] == "parser-router"
     assert [field["name"] for field in payload["fields"]] == [
         "reference",
         "title",
