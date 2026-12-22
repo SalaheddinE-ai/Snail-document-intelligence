@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "snail-document-intelligence"
+version = "0.1.0"
+description = "Evidence-first document intelligence: multi-engine parsing, layout reconstruction, grounded VLM extraction, and human-in-the-loop review."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+  { name = "SALAHEDDINE" },
+  { name = "Rajae Elkamili" },
+]
+dependencies = [
+  "pydantic>=2.7,<3",
+  "pydantic-settings>=2.2,<3",
+  "typer>=0.12",
+]
+
+[project.optional-dependencies]
+api = [
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+]
+dev = [
+  "httpx>=0.27",
+  "mypy>=1.10",
+  "pytest>=8",
+  "pytest-cov",
+  "ruff>=0.6",
+]
+
+[project.scripts]
+snail = "snail.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true

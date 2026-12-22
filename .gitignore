@@ -218,3 +218,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Snail local state and secrets
+.env
+.env.*
+!.env.example
+.snail/
+data/
