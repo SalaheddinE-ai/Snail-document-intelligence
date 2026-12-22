@@ -10,17 +10,29 @@ contract. Adapters must:
   scripts);
 - fail loudly rather than return an empty document as if parsing succeeded.
 
-Candidate engines (to be benchmarked before adoption, with license review):
-pypdfium2/pdfplumber for digital PDFs, Docling for layout/tables, PaddleOCR or
-equivalent for scanned pages, and a VLM page adapter for hard layouts.
+Candidate engines (benchmarked before adoption, with license review):
+pypdfium2 for digital PDFs, Docling for layout/tables, PaddleOCR or equivalent
+for scanned pages, and a VLM page adapter for hard layouts.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol, runtime_checkable
 
 from snail.domain.models import Document
+
+
+@dataclass(frozen=True, slots=True)
+class SourceBlob:
+    """Immutable local source file plus its verified identity metadata."""
+
+    path: Path
+    sha256: str
+    filename: str
+    media_type: str
+    size_bytes: int
 
 
 @runtime_checkable
@@ -36,6 +48,6 @@ class DocumentParser(Protocol):
         """Return whether the adapter can parse the given MIME type."""
         ...
 
-    def parse(self, source: Path) -> Document:
+    def parse(self, source: SourceBlob) -> Document:
         """Parse ``source`` into a canonical document with block provenance."""
         ...

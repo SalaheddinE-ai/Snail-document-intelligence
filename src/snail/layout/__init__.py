@@ -1,7 +1,20 @@
 """Layout reconstruction package.
 
-Planned responsibilities (see ``docs/architecture.md``): reading-order repair,
-section hierarchy, table/figure structures, cross-page stitching, and stable
-mapping from logical elements back to page blocks. No implementation is wired
-in the foundation scaffold.
+M1 provides a deterministic baseline reading-order pass for position-aware
+blocks. Section hierarchy, table/figure structures, and cross-page stitching
+remain planned for later milestones.
 """
+
+from snail.layout.ordering import (
+    LayoutStage,
+    order_blocks,
+    order_page_blocks,
+    reconstruct_layout,
+)
+
+__all__ = [
+    "LayoutStage",
+    "order_blocks",
+    "order_page_blocks",
+    "reconstruct_layout",
+]

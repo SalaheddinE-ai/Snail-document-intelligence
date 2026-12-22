@@ -4,11 +4,17 @@ from __future__ import annotations
 
 import json
 import platform
+from pathlib import Path
 
 import typer
 
 from snail import __version__
+from snail.application import process_pdf, write_export
 from snail.config import Settings
+from snail.errors import SnailError
+from snail.extraction import load_schema
+from snail.storage.artifacts import LocalArtifactStore
+from snail.storage.repository import SnailRepository
 
 app = typer.Typer(
     help="Snail — evidence-first document intelligence.",
@@ -40,6 +46,102 @@ def doctor() -> None:
         "max_upload_mb": settings.max_upload_mb,
     }
     typer.echo(json.dumps(payload, indent=2, sort_keys=True))
+
+
+@app.command()
+def parse(
+    pdf: Path = typer.Argument(
+        ...,
+        exists=True,
+        dir_okay=False,
+        readable=True,
+        help="PDF file to parse.",
+    ),
+    out: Path = typer.Option(
+        ...,
+        "--out",
+        "-o",
+        help="Path for the exported JSON result.",
+    ),
+    schema: Path | None = typer.Option(
+        None,
+        "--schema",
+        exists=True,
+        dir_okay=False,
+        readable=True,
+        help="Optional JSON Schema containing x-snail-extract rules.",
+    ),
+    data_dir: Path | None = typer.Option(
+        None,
+        "--data-dir",
+        help="Override SNAIL_DATA_DIR for this invocation.",
+    ),
+) -> None:
+    """Parse a PDF, extract fields, persist the run, and export JSON."""
+
+    settings = Settings(data_dir=data_dir) if data_dir is not None else Settings()
+    try:
+        extraction_schema = load_schema(schema)
+        blob_store = LocalArtifactStore(settings.data_dir / "blobs")
+        outcome = process_pdf(
+            pdf,
+            blob_store=blob_store,
+            max_upload_bytes=settings.max_upload_mb * 1024 * 1024,
+            schema=extraction_schema,
+        )
+        repository = SnailRepository(settings.data_dir / "snail.sqlite3")
+        try:
+            repository.save_execution(context=outcome.context, run=outcome.run)
+        finally:
+            repository.close()
+
+        if outcome.run.status != "succeeded":
+            failed = next(
+                (stage for stage in outcome.run.stages if stage.status == "failed"),
+                None,
+            )
+            detail = failed.error if failed is not None else "unknown pipeline error"
+            typer.echo(f"Pipeline failed: {detail}", err=True)
+            raise typer.Exit(code=1)
+
+        write_export(out, outcome)
+    except (SnailError, OSError) as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    needs_review = sum(
+        1 for field in outcome.context.extracted_fields if field.status == "needs_review"
+    )
+    summary = {
+        "output": str(out),
+        "document_id": outcome.context.document.id,
+        "run_id": outcome.run.id,
+        "status": outcome.run.status,
+        "fields": len(outcome.context.extracted_fields),
+        "needs_review": needs_review,
+        "document_path": str(settings.data_dir / "snail.sqlite3"),
+    }
+    typer.echo(json.dumps(summary, sort_keys=True))
+
+
+@app.command()
+def evaluate(
+    out: Path | None = typer.Option(
+        None,
+        "--out",
+        help="Optional path to write the full JSON report.",
+    ),
+) -> None:
+    """Run the built-in synthetic golden corpus and print quality metrics."""
+
+    from snail.evaluation.harness import run_evaluation
+
+    report = run_evaluation().to_dict()
+    rendered = json.dumps(report, indent=2, sort_keys=True)
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(rendered + "\n", encoding="utf-8")
+    typer.echo(rendered)
 
 
 if __name__ == "__main__":
