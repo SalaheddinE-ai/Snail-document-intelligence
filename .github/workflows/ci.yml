@@ -18,6 +18,6 @@ jobs:
         with:
           python-version: "${{ matrix.python }}"
       - run: pip install -e ".[dev,api,ocr]"
-      - run: ruff check src tests
+      - run: ruff check src tests scripts
       - run: mypy src
       - run: pytest -q
