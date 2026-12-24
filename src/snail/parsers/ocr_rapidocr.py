@@ -15,9 +15,10 @@ without per-line language identification).
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Collection, Iterator
+from contextlib import contextmanager
 from importlib.metadata import PackageNotFoundError, version
-from typing import Any
+from typing import Any, Literal
 
 import pypdfium2 as pdfium
 
@@ -105,6 +106,36 @@ def _blocks_from_result(
     return blocks
 
 
+def _is_sideways(blocks: list[Block], size: tuple[int, int]) -> bool:
+    """Whether most lines are higher than wide."""
+
+    width, height = size
+    lines = [block.bbox for block in blocks if block.bbox is not None]
+    vertical = sum(
+        (box.y1 - box.y0) * height > 2 * (box.x1 - box.x0) * width for box in lines
+    )
+    return len(lines) >= 3 and vertical > 0.6 * len(lines)
+
+
+@contextmanager
+def _without_line_turning(ocr: Any) -> Iterator[None]:
+    """Stop RapidOCR from turning lines; the switch changed its name in 1.3."""
+
+    switch = "use_cls" if hasattr(ocr, "use_cls") else "use_angle_cls"
+    before = getattr(ocr, switch, True)
+    setattr(ocr, switch, False)
+    try:
+        yield
+    finally:
+        setattr(ocr, switch, before)
+
+
+def _legible(blocks: list[Block]) -> float:
+    """Letters read, counted by confidence: text upside down is read badly."""
+
+    return sum(len(block.text) * (block.confidence or 0.0) ** 4 for block in blocks)
+
+
 class RapidOcrParser:
     """Parse PDF pages with local OCR via RapidOCR ONNX Runtime."""
 
@@ -179,7 +210,7 @@ class RapidOcrParser:
                             f"PDF {source.filename!r} page {page_index + 1} "
                             f"has invalid size"
                         )
-                    blocks = self._ocr_page(
+                    blocks, turned = self._ocr_page(
                         ocr,
                         page,
                         filename=source.filename,
@@ -190,8 +221,9 @@ class RapidOcrParser:
                 pages.append(
                     Page(
                         number=page_index + 1,
-                        width=width,
-                        height=height,
+                        width=height if turned else width,
+                        height=width if turned else height,
+                        turned=turned,
                         blocks=blocks,
                     )
                 )
@@ -227,7 +259,9 @@ class RapidOcrParser:
         *,
         filename: str,
         page_number: int,
-    ) -> list[Block]:
+    ) -> tuple[list[Block], Literal[0, 90, 270]]:
+        """Read one page, turning it upright when its lines are vertical."""
+
         try:
             import numpy as np
         except ImportError as exc:  # pragma: no cover - pulled in by rapidocr
@@ -240,19 +274,32 @@ class RapidOcrParser:
             image = bitmap.to_pil().convert("RGB")
         finally:
             bitmap.close()
-        image_width, image_height = (float(value) for value in image.size)
-        try:
+
+        def read(picture: Any) -> list[Block]:
             try:
-                result, _elapsed = ocr(np.asarray(image))
+                result, _elapsed = ocr(np.asarray(picture))
             except Exception as exc:
                 raise DocumentParseError(
                     f"OCR engine failed on page {page_number} of {filename!r}: {exc}"
                 ) from exc
+            return _blocks_from_result(
+                result,
+                page_number=page_number,
+                image_width=float(picture.size[0]),
+                image_height=float(picture.size[1]),
+            )
+
+        try:
+            blocks = read(image)
+            if not _is_sideways(blocks, image.size):
+                return blocks, 0
+            quarter: tuple[Literal[90, 270], ...] = (90, 270)
+            # RapidOCR straightens each line by itself, which hides the way up:
+            # without that help, only the upright page gives readable text.
+            with _without_line_turning(ocr):
+                angle = max(
+                    quarter, key=lambda turn: _legible(read(image.rotate(turn, expand=True)))
+                )
+            return read(image.rotate(angle, expand=True)), angle
         finally:
             image.close()
-        return _blocks_from_result(
-            result,
-            page_number=page_number,
-            image_width=image_width,
-            image_height=image_height,
-        )

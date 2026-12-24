@@ -97,6 +97,11 @@ class Page(SnailModel):
     number: int = Field(ge=1)
     width: float = Field(gt=0)
     height: float = Field(gt=0)
+    turned: Literal[0, 90, 270] = 0
+    """Quarter turn, counterclockwise, that makes a sideways scan upright.
+
+    ``width``, ``height`` and the boxes describe the page once it is upright.
+    """
     blocks: list[Block] = Field(default_factory=list)
 
 
