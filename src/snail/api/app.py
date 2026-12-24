@@ -105,7 +105,7 @@ class _Service:
             finally:
                 pdf.close()
         buffer = io.BytesIO()
-        image.save(buffer, "WEBP", quality=80)
+        image.save(buffer, "WEBP", quality=80, method=1)  # three times faster than by default
         return buffer.getvalue()
 
 
