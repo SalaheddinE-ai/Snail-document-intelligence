@@ -9,7 +9,7 @@ The PDFs are committed: running the evaluation needs no browser. Rebuild with:
 
 ``dev`` documents may be looked at while working on the extractor. ``held_out``
 documents were written before the extractor was changed and are only for
-measuring. A field expected as ``null`` must not be proposed: it is absent,
+measuring; ``test-01`` to ``test-10`` moved to ``dev`` after their first run. A field expected as ``null`` must not be proposed: it is absent,
 impossible or ambiguous.
 """
 
@@ -207,6 +207,76 @@ HELD_OUT: dict[str, Doc] = {
 }
 
 
+# Written after the first measurement, before fixing what it had shown.
+HELD_OUT_2: dict[str, Doc] = {
+    "test-11": (
+        "drawing title block at the bottom right of the page",
+        "<div style='height:760px'></div><div style='width:330px;margin-left:auto;font-size:10px'>"
+        + table(["Title", "Shaft seal assembly"], ["Drawing No.", "DRW-4410-C2"], ["Drawn by", "K. Smith"],
+                ["Rev", "B"], ["Date", "2026-04-22"]) + "</div>", None, 0,
+        gold("DRW-4410-C2", "Shaft seal assembly", "B", "2026-04-22"),
+    ),
+    "test-12": (
+        "labels and values in two columns without lines",
+        "".join(f"<div style='display:flex;margin:5px 0'><b style='width:170px'>{a}</b><span>{b}</span></div>"
+                for a, b in (("Document number", "SOP-0093"), ("Document title", "Cleaning of storage tanks"),
+                             ("Revision", "12"), ("Date of issue", "18 Aug 2026"), ("Owner", "Quality department")))
+        + f"<p>{TEXT * 6}</p>", None, 0,
+        gold("SOP-0093", "Cleaning of storage tanks", "12", "2026-08-18"),
+    ),
+    "test-13": (
+        "French letter head with tight lines",
+        "<div class='tight serif'>" + lines("Réf. : NT/2026/118", "Objet : Mise à jour du plan de graissage",
+        "Version : 1.3", "Émis le : 3 septembre 2026", "Rédacteur : service maintenance") + f"</div><p>{TEXTE * 6}</p>",
+        None, 0, gold("NT/2026/118", "Mise à jour du plan de graissage", "1.3", "2026-09-03"),
+    ),
+    "test-14": (
+        "scanned French title block, whole page",
+        "{picture}", "<div style='font-size:18px'>" + table(["Titre", "Plan de maintenance du convoyeur"],
+        ["Référence", "PLM-2026-031"], ["Indice", "A"], ["Date d'édition", "12/10/2026"]) + f"<p>{TEXTE * 3}</p></div>", 0,
+        gold("PLM-2026-031", "Plan de maintenance du convoyeur", "A", "2026-10-12"),
+    ),
+    "test-15": (
+        "tight table with people and approval rows",
+        "<style>td{padding:1px 5px}</style>" + table(["Subject", "Crane load test"], ["Approved by", "J. Doe"],
+        ["Document ID", "TST-77-2026"], ["Revision", "3"], ["Issued on", "2026-07-02"]) + f"<p>{TEXT * 6}</p>", None, 0,
+        gold("TST-77-2026", "Crane load test", "3", "2026-07-02"),
+    ),
+    "test-16": (
+        "several dates",
+        lines("Document ID: SPC-2026-640", "Title: Flange torque table", "Revision: 2.0", "Print date: 2026-12-01",
+              "Issue date: 2026-11-12", "Next review date: 2027-11-12") + f"<p>{TEXT * 6}</p>", None, 0,
+        gold("SPC-2026-640", "Flange torque table", "2.0", "2026-11-12"),
+    ),
+    "test-17": (
+        "title on three lines in a narrow cell, other rows under it",
+        "<div style='width:300px'>" + table(["Reference", "GDE-2026-009"],
+        ["Title", "Guide for the safe isolation of electrical and hydraulic energy sources before maintenance"],
+        ["Revision", "1.1"], ["Issue date", "2026-03-30"]) + f"</div><p>{TEXT * 6}</p>", None, 0,
+        gold("GDE-2026-009", "Guide for the safe isolation of electrical and hydraulic energy sources before maintenance",
+             "1.1", "2026-03-30"),
+    ),
+    "test-18": (
+        "bilingual labels",
+        table(["Document No. / N° de document", "BIL-2026-012"], ["Title / Titre", "Boiler start-up checklist"],
+              ["Rev. / Rév.", "E"], ["Issue date / Date d'émission", "2026-06-08"]) + f"<p>{TEXT * 6}</p>", None, 0,
+        gold("BIL-2026-012", "Boiler start-up checklist", "E", "2026-06-08"),
+    ),
+    "test-19": (
+        "a letter without any of the fields",
+        lines("Dear colleagues,", "The title of the next meeting will be sent on Monday. The revision of the budget "
+              "is not finished, and the date is still open.", "Reference values are given for information only.",
+              "Best regards,") + f"<p>{TEXT * 4}</p>", None, 0, gold(None, None, None, None),
+    ),
+    "test-20": (
+        "a replaced document named on its own line",
+        lines("Document ID: SPC-2026-702", "Supersedes document no: SPC-2021-115", "Title: Coupling alignment",
+              "Previous title: Alignment of couplings", "Revision: 4", "Issue date: 2026-01-19") + f"<p>{TEXT * 6}</p>",
+        None, 0, gold("SPC-2026-702", "Coupling alignment", "4", "2026-01-19"),
+    ),
+}
+
+
 def main() -> None:
     from playwright.sync_api import sync_playwright
 
@@ -218,7 +288,7 @@ def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch(channel=channel)
         page = browser.new_page(viewport={"width": 760, "height": 900}, device_scale_factor=2)
-        for split, docs in (("dev", DEV), ("held_out", HELD_OUT)):
+        for split, docs in (("dev", {**DEV, **HELD_OUT}), ("held_out", HELD_OUT_2)):
             for name, (checks, html, picture, angle, expected) in docs.items():
                 if picture is not None:
                     page.set_content(CSS + f"<div id='p' style='padding:24px;background:#fff'>{picture}</div>")

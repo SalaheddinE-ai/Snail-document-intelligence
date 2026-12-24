@@ -1,0 +1,321 @@
+{
+ "documents": 10,
+ "fields": 40,
+ "correct": 32,
+ "correct_in_review": 1,
+ "abstained": 7,
+ "silent_error": 0,
+ "per_document": [
+  {
+   "id": "test-01",
+   "split": "held_out",
+   "checks": "French title block, title on two lines inside its cell",
+   "fields": {
+    "reference": {
+     "outcome": "abstained",
+     "expected": "PRC-0042-LAM",
+     "found": "PRC￾",
+     "status": "needs_review"
+    },
+    "title": {
+     "outcome": "abstained",
+     "expected": "Procédure de contrôle des échangeurs thermiques de la ligne de laminage 3",
+     "found": null,
+     "status": "needs_review"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": "C",
+     "found": "C",
+     "status": "proposed"
+    },
+    "issue_date": {
+     "outcome": "abstained",
+     "expected": "2026-11-05",
+     "found": "05/11/2026",
+     "status": "needs_review"
+    }
+   }
+  },
+  {
+   "id": "test-02",
+   "split": "held_out",
+   "checks": "French title block, label above the value",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "ELE-2026-207",
+     "found": "ELE-2026-207",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Schéma électrique armoire A2",
+     "found": "Schéma électrique armoire A2",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": "4",
+     "found": "4",
+     "status": "proposed"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-01-21",
+     "found": "2026-01-21",
+     "status": "proposed"
+    }
+   }
+  },
+  {
+   "id": "test-03",
+   "split": "held_out",
+   "checks": "short English labels, serif font",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "QA-118-R",
+     "found": "QA-118-R",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Weld inspection plan",
+     "found": "Weld inspection plan",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": "07",
+     "found": "07",
+     "status": "proposed"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-07-09",
+     "found": "2026-07-09",
+     "status": "proposed"
+    }
+   }
+  },
+  {
+   "id": "test-04",
+   "split": "held_out",
+   "checks": "scanned title block pasted under a digital heading",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "VAL-3300-08",
+     "found": "VAL-3300-08",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "abstained",
+     "expected": "Butterfly valve data sheet",
+     "found": "Butterfly valve data sheet 1.4",
+     "status": "needs_review"
+    },
+    "revision": {
+     "outcome": "correct_in_review",
+     "expected": "1.4",
+     "found": "1.4",
+     "status": "needs_review"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-06-30",
+     "found": "2026-06-30",
+     "status": "proposed"
+    }
+   }
+  },
+  {
+   "id": "test-05",
+   "split": "held_out",
+   "checks": "scanned page, tilted by one degree",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "RPT-2026-055",
+     "found": "RPT-2026-055",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Vibration survey of compressor K2",
+     "found": "Vibration survey of compressor K2",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": "3",
+     "found": "3",
+     "status": "proposed"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-08-19",
+     "found": "2026-08-19",
+     "status": "proposed"
+    }
+   }
+  },
+  {
+   "id": "test-06",
+   "split": "held_out",
+   "checks": "three pages with the reference repeated in the header",
+   "fields": {
+    "reference": {
+     "outcome": "abstained",
+     "expected": "STD-0815-02",
+     "found": "STD-0815-02 Rev. 5",
+     "status": "needs_review"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Lubrication standard",
+     "found": "Lubrication standard",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "abstained",
+     "expected": "5",
+     "found": null,
+     "status": "needs_review"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-02-11",
+     "found": "2026-02-11",
+     "status": "proposed"
+    }
+   }
+  },
+  {
+   "id": "test-07",
+   "split": "held_out",
+   "checks": "ambiguous date: 3 April or 4 March",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "SPC-2026-310",
+     "found": "SPC-2026-310",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Gasket specification",
+     "found": "Gasket specification",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": "1",
+     "found": "1",
+     "status": "proposed"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": null,
+     "found": "03/04/2026",
+     "status": "needs_review"
+    }
+   }
+  },
+  {
+   "id": "test-08",
+   "split": "held_out",
+   "checks": "title only as a heading, no revision",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "WIR-2026-019",
+     "found": "WIR-2026-019",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "abstained",
+     "expected": "Emergency stop wiring guide",
+     "found": null,
+     "status": "needs_review"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": null,
+     "found": null,
+     "status": "needs_review"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-05-27",
+     "found": "2026-05-27",
+     "status": "proposed"
+    }
+   }
+  },
+  {
+   "id": "test-09",
+   "split": "held_out",
+   "checks": "another document quoted in the text",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "SPC-2026-411",
+     "found": "SPC-2026-411",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Bearing replacement procedure",
+     "found": "Bearing replacement procedure",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": "2",
+     "found": "2",
+     "status": "proposed"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-09-01",
+     "found": "2026-09-01",
+     "status": "proposed"
+    }
+   }
+  },
+  {
+   "id": "test-10",
+   "split": "held_out",
+   "checks": "tight lines, title on two lines followed at once by the next label",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "SPC-2026-520",
+     "found": "SPC-2026-520",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Hydraulic press safety checks before every production shift",
+     "found": "Hydraulic press safety checks before every production shift",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": "6.0",
+     "found": "6.0",
+     "status": "proposed"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-10-15",
+     "found": "2026-10-15",
+     "status": "proposed"
+    }
+   }
+  }
+ ],
+ "note": "First run on held-out documents never used while writing this version (commit a8b3105)."
+}
