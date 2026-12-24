@@ -31,6 +31,7 @@ from snail.extraction.values import RULE_SECONDS, Reading, RuleClock, ValueReade
 from snail.verification.evidence import join_lines, verify_evidence
 
 MIN_CONFIDENCE = 0.75
+_GLUED_WORDS = regex.compile(r"[^\W\d_]{18,}")
 _FLAGS: dict[str, int] = {
     "i": regex.IGNORECASE,
     "m": regex.MULTILINE,
@@ -281,6 +282,16 @@ def _evidence(candidates: list[_Candidate]) -> list[EvidenceSpan]:
     return spans
 
 
+def _loses_spaces(document: Document) -> bool:
+    """Whether OCR glued words together, as some models do in Latin scripts."""
+
+    return any(
+        block.confidence is not None and _GLUED_WORDS.search(block.text)
+        for page in document.pages
+        for block in page.blocks
+    )
+
+
 @dataclass(frozen=True)
 class RegexRulesExtractor:
     """Extract fields using deterministic rules and evidence spans."""
@@ -380,6 +391,13 @@ class RegexRulesExtractor:
                 "reason": "low_confidence",
                 "detail": f"the characters were read with confidence {confidence:.2f}",
             }
+        elif (
+            confidence is not None
+            and isinstance(first.reading.value, str)
+            and regex.search(r"[^\W\d_]{8,}", first.reading.value)
+            and _loses_spaces(document)
+        ):
+            metadata |= {"reason": "low_confidence", "detail": "OCR lost spaces between words"}
 
         field = ExtractedField(
             name=rule.name,

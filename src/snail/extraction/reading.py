@@ -18,8 +18,12 @@ from snail.verification.evidence import join_lines
 
 MAX_EXTRA_LINES = 4
 _ALIGNED = 0.012
+# Largest space between two lines of one value, in line heights. OCR boxes are
+# drawn around the line and leave less space than the boxes of the letters.
+_LINE_GAP = 0.75
+_OCR_LINE_GAP = 0.25
 _CELL_BREAK = re.compile(r"\s{2,}|\t|\s\|\s")
-_LABEL_LIKE = re.compile(r"[^\W\d][\w .°'’/()-]{0,34}\s?:(?:\s|$)")
+_LABEL_LIKE = re.compile(r"[^\W\d][\w .°'’/()-]{0,34}\s?:(?!//)")
 _SEPARATOR = r"(?P<sep>\s*[:=]\s*|\s+[-–—]\s+)"
 
 Place = Literal["line", "right", "below", "history", "sentence", "heading"]
@@ -130,7 +134,8 @@ class PageReader:
             assert box is not None and last is not None
             size = max(_height(last), _height(box))
             same_size = min(_height(last), _height(box)) > 0.6 * size
-            if box.y0 - last.y1 > 0.75 * size or not same_size:
+            gap = _LINE_GAP if following.confidence is None else _OCR_LINE_GAP
+            if box.y0 - last.y1 > gap * size or not same_size:
                 break
             if self.is_label(following.text) or following.metadata.get("ruled_above"):
                 break
@@ -196,7 +201,10 @@ class PageReader:
             return Found((piece,), place)
         lines, certain = self.continuation(piece.block)
         tails = [trimmed(line, 0, len(line.text)) for line in lines]
-        return Found((piece, *(tail for tail in tails if tail)), place, cut=not certain)
+        # The spacing read by OCR is too rough to be sure that a line goes on.
+        rough = bool(lines) and piece.block.confidence is not None
+        cut = rough or not certain
+        return Found((piece, *(tail for tail in tails if tail)), place, cut=cut)
 
     def _short(self, piece: Piece, place: Place) -> Found:
         """A value of one word: it only goes on after a hyphen."""

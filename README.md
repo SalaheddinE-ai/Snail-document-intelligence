@@ -359,7 +359,10 @@ A wrong value that is *proposed* is counted apart, because nobody will check it.
 
 A field that is absent or ambiguous counts as correct when no value is proposed.
 Each set was written before the code it measures and run once; the first one then
-joined the working documents. The same person wrote the documents and the rules,
+joined the working documents. Those runs used `rapidocr-onnxruntime` 1.2.3.
+Version 1.4.4, installed with Python 3.11, then showed three silent errors on
+scans (words glued together, lines joined), since fixed: with both versions the
+30 documents now give none. The same person wrote the documents and the rules,
 and all are fictional, so real documents will do worse. Raw results:
 [first run](docs/benchmarks/2026-12-24-realistic-first-run.json),
 [second run](docs/benchmarks/2026-12-24-realistic-second-run.json).
