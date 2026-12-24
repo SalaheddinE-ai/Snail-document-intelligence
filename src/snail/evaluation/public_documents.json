@@ -1,0 +1,714 @@
+[
+ {
+  "id": "anssi-pa-084",
+  "split": "dev",
+  "source": "ANSSI",
+  "url": "https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-doctrine_de_detection_pour_les_systemes_industriels.pdf",
+  "sha256": "7a0bd0c77ce35ae1c7768416242fcd95c751073c6ccdb79c25abc4129d93257d",
+  "expected": {
+   "reference": [
+    "ANSSI-PA-084"
+   ],
+   "title": [
+    "DOCTRINE DE DÉTECTION POUR LES SYSTÈMES INDUSTRIELS"
+   ],
+   "revision": [
+    "1.0"
+   ],
+   "issue_date": [
+    "2020-12-03"
+   ]
+  }
+ },
+ {
+  "id": "anssi-pa-108",
+  "split": "dev",
+  "source": "ANSSI",
+  "url": "https://messervices.cyber.gouv.fr/documents-guides/Guide_Systemes_industriels__Mesures_detaillees_v2.pdf",
+  "sha256": "acb496d313ad364b85ab8a50132a45d097f8094166b1b94fba43c57dad1d0710",
+  "expected": {
+   "reference": [
+    "ANSSI-PA-108"
+   ],
+   "title": [
+    "LA CYBERSÉCURITÉ DES SYSTÈMES INDUSTRIELS – MESURES DÉTAILLÉES"
+   ],
+   "revision": [
+    "2.0"
+   ],
+   "issue_date": [
+    "2025-11-27"
+   ]
+  }
+ },
+ {
+  "id": "bnl-80184",
+  "split": "dev",
+  "source": "Brookhaven",
+  "url": "https://www.bnl.gov/isd/documents/80184.pdf",
+  "sha256": "721c981e3198a442190da474ac8449dec335cf259132dbda9b42546c75070357",
+  "expected": {
+   "reference": [
+    "BNL-90924-2010-IR",
+    "C-A/AP/#370"
+   ],
+   "title": [
+    "R&D ERL: Cryogenic System"
+   ],
+   "revision": null,
+   "issue_date": null
+  }
+ },
+ {
+  "id": "edf-655",
+  "split": "dev",
+  "source": "EDF",
+  "url": "https://reglementation-controle.asnr.fr/content/download/158173/file/D458517061655%20[CP]%20[%20].pdf",
+  "sha256": "1279bfede73bccf9faf4d9c1b351968c1686163556696d5a3bc81f22cadf0271",
+  "expected": {
+   "reference": [
+    "D458517061655"
+   ],
+   "title": [
+    "Règles générales d'exploitation applicables au dossier de mise en service partielle référencé D458517058244"
+   ],
+   "revision": [
+    "CP"
+   ],
+   "issue_date": null
+  }
+ },
+ {
+  "id": "edf-h30575713",
+  "split": "dev",
+  "source": "EDF",
+  "url": "https://www.occitanie.developpement-durable.gouv.fr/IMG/pdf/h-30575713-2022-000215.pdf",
+  "sha256": "752550e845e2a26459208e2a26aac94f29163485e70a9f21cca525def9773dc9",
+  "expected": {
+   "reference": [
+    "H-30575713-2022-000215"
+   ],
+   "title": [
+    "DOSSIER D'EXÉCUTION - AMÉNAGEMENT D'ARTIGUES - TRAVAUX 2023-2024"
+   ],
+   "revision": [
+    "A"
+   ],
+   "issue_date": [
+    "2022-10-21"
+   ]
+  }
+ },
+ {
+  "id": "edf-rge0",
+  "split": "dev",
+  "source": "EDF",
+  "url": "https://reglementation-controle.asnr.fr/content/download/189850/file/R%C3%A8gles%20g%C3%A9n%C3%A9rales%20d'exploitation.pdf",
+  "sha256": "adb4313453a79a57f15aaae3703a4f787cfe715dc724daf9d9ff73637104be6a",
+  "expected": {
+   "reference": [
+    "D455112000264"
+   ],
+   "title": [
+    "REGLES GENERALES D'EXPLOITATION (RGE) CNPE DE FLAMANVILLE 3 CHAPITRE 0 DES RGE - ARCHITECTURE ET REGLES D'UTILISATION",
+    "CHAPITRE 0 DES RGE - ARCHITECTURE ET REGLES D'UTILISATION"
+   ],
+   "revision": [
+    "9P"
+   ],
+   "issue_date": null
+  }
+ },
+ {
+  "id": "faa-120-16e",
+  "split": "dev",
+  "source": "FAA",
+  "url": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-16E_CHG_1.pdf",
+  "sha256": "6ead23428e43aa2396bc1bd9c474b7a68e5c6f1c2dd2706adabc9edde14b9d6a",
+  "expected": {
+   "reference": [
+    "120-16E"
+   ],
+   "title": [
+    "Air Carrier Maintenance Programs"
+   ],
+   "revision": null,
+   "issue_date": [
+    "2011-06-07"
+   ]
+  }
+ },
+ {
+  "id": "faa-120-77",
+  "split": "dev",
+  "source": "FAA",
+  "url": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-77.pdf",
+  "sha256": "3fbaab25c7e6d5ad3434965326f5d9007fe6b1c85c5b9a2642e2b48df0938267",
+  "expected": {
+   "reference": [
+    "120-77"
+   ],
+   "title": [
+    "MAINTENANCE AND ALTERATION DATA"
+   ],
+   "revision": null,
+   "issue_date": [
+    "2002-10-07"
+   ]
+  }
+ },
+ {
+  "id": "faa-121-22d",
+  "split": "dev",
+  "source": "FAA",
+  "url": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_121-22D.pdf",
+  "sha256": "ae67d561b546adabf6d0304be253c654b289a0a0922a4729018811be2373348d",
+  "expected": {
+   "reference": [
+    "121-22D"
+   ],
+   "title": [
+    "Maintenance Review Boards, Maintenance Type Boards, and Original Equipment Manufacturer/Type Certificate Holder Recommended Maintenance Procedures"
+   ],
+   "revision": null,
+   "issue_date": [
+    "2024-05-31"
+   ]
+  }
+ },
+ {
+  "id": "nasa-std-5001b",
+  "split": "dev",
+  "source": "NASA",
+  "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/B-w/CHANGE-2/2/Historical/nasa-std-5001b.pdf",
+  "sha256": "0dbe03cd934021f92ef9a00435e75bb62a57c9677781a31a3fb7448ac71dc4e2",
+  "expected": {
+   "reference": [
+    "NASA-STD-5001B"
+   ],
+   "title": [
+    "STRUCTURAL DESIGN AND TEST FACTORS OF SAFETY FOR SPACEFLIGHT HARDWARE"
+   ],
+   "revision": [
+    "B"
+   ],
+   "issue_date": [
+    "2014-08-06"
+   ]
+  }
+ },
+ {
+  "id": "nasa-std-7009b",
+  "split": "dev",
+  "source": "NASA",
+  "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/B/1/NASA-STD-7009B-Final-3-5-2024.pdf",
+  "sha256": "7b95a2065325dc3035c35ce110557d817555d3f22210ce5f6ce0bb2fb4ccd8b4",
+  "expected": {
+   "reference": [
+    "NASA-STD-7009B"
+   ],
+   "title": [
+    "STANDARD FOR MODELS AND SIMULATIONS"
+   ],
+   "revision": [
+    "B"
+   ],
+   "issue_date": [
+    "2024-03-05"
+   ]
+  }
+ },
+ {
+  "id": "ntrs-1965-atp",
+  "split": "dev",
+  "source": "NASA archive",
+  "url": "https://ntrs.nasa.gov/api/citations/19660019784/downloads/19660019784.pdf",
+  "sha256": "140d7320b0aed779a2812258e65a062e35af9763e76db455646bee5c7d1f8b11",
+  "expected": {
+   "reference": null,
+   "title": [
+    "ACCEPTANCE TEST PROCEDURE for FIFTH DIMENSION MULTICODER",
+    "ACCEPTANCE TEST PROCEDURE for FIFTH DIMENSION MULTICODER Model HDA4M-839"
+   ],
+   "revision": null,
+   "issue_date": [
+    "1965-09-26"
+   ]
+  }
+ },
+ {
+  "id": "ntrs-1973-etp",
+  "split": "dev",
+  "source": "NASA archive",
+  "url": "https://ntrs.nasa.gov/api/citations/19740003883/downloads/19740003883.pdf",
+  "sha256": "8e7aa17915c0d1a817857e81908db57b30e8a3a1513eb03a52d0b61d6bb00aba",
+  "expected": {
+   "reference": [
+    "ETP-1",
+    "NASA-CR-134125"
+   ],
+   "title": [
+    "ENGINEERING TEST PROCEDURE FOR THE PATIENT ASSIST DEVICE"
+   ],
+   "revision": null,
+   "issue_date": null
+  }
+ },
+ {
+  "id": "ntrs-1976-atp",
+  "split": "dev",
+  "source": "NASA archive",
+  "url": "https://ntrs.nasa.gov/api/citations/19760021152/downloads/19760021152.pdf",
+  "sha256": "25f32cc069ecb2c8ebb2dd5f0ea80e17832d6d4216ef829dcb5cdb8e54dbb865",
+  "expected": {
+   "reference": [
+    "LEC-8124",
+    "NASA-CR-147830"
+   ],
+   "title": [
+    "ACCEPTANCE TEST PROCEDURE FOR SHUTTLE ACTUATORS SIMULATOR (ELEVON SUBSYSTEM)"
+   ],
+   "revision": null,
+   "issue_date": null
+  }
+ },
+ {
+  "id": "ntrs-1981-parcls",
+  "split": "dev",
+  "source": "NASA archive",
+  "url": "https://ntrs.nasa.gov/api/citations/19820013768/downloads/19820013768.pdf",
+  "sha256": "cfd9f324972c172b7c8895a70a280f86f044c4c09244f2214216cf571b700c3a",
+  "expected": {
+   "reference": [
+    "SR-L1-00302",
+    "JSC-17390",
+    "LEMSCO-16677",
+    "E82-10090"
+   ],
+   "title": [
+    "\"AS-BUILT\" DESIGN SPECIFICATION FOR PARCLS",
+    "AS-BUILT DESIGN SPECIFICATION FOR PARCLS"
+   ],
+   "revision": null,
+   "issue_date": null
+  }
+ },
+ {
+  "id": "ntrs-1998-amsu",
+  "split": "dev",
+  "source": "NASA archive",
+  "url": "https://ntrs.nasa.gov/api/citations/19990068740/downloads/19990068740.pdf",
+  "sha256": "359aac4e9cceea82a29b0a77fc795846b0e28946f897c444c568565357d3005a",
+  "expected": {
+   "reference": [
+    "AE-26156/10B"
+   ],
+   "title": [
+    "EOS/AMSU-A2, SYSTEM COMPREHENSIVE AND LIMITED PERFORMANCE TESTS TEST PROCEDURE",
+    "PROCESS SPECIFICATION EOS/AMSU-A2, SYSTEM COMPREHENSIVE AND LIMITED PERFORMANCE TESTS TEST PROCEDURE"
+   ],
+   "revision": null,
+   "issue_date": [
+    "1998-08-27"
+   ]
+  }
+ },
+ {
+  "id": "prc-0005",
+  "split": "dev",
+  "source": "NASA",
+  "url": "https://www.nasa.gov/wp-content/uploads/2026/07/prc-0005-rev-i.pdf",
+  "sha256": "ba0bf73e9f0b55dd408f42e8d50895ca197e85506fdd131537750910af9d9dd2",
+  "expected": {
+   "reference": [
+    "PRC-0005"
+   ],
+   "title": [
+    "Process Specification for the Manual Arc Welding of Carbon Steel and Nickel Alloy Hardware"
+   ],
+   "revision": [
+    "I"
+   ],
+   "issue_date": null
+  }
+ },
+ {
+  "id": "prc-0007",
+  "split": "dev",
+  "source": "NASA",
+  "url": "https://www.nasa.gov/wp-content/uploads/2023/03/prc-0007-current.pdf",
+  "sha256": "efdfd307d9a78fdad3208e66394a86e78d409ed2c59c8bcf474561a4faaef070",
+  "expected": {
+   "reference": [
+    "PRC-0007"
+   ],
+   "title": [
+    "Process Specification for the Manual ARC Welding of Developmental and Experimental Hardware"
+   ],
+   "revision": [
+    "D"
+   ],
+   "issue_date": null
+  }
+ },
+ {
+  "id": "anssi-pa-087",
+  "split": "held_out",
+  "source": "ANSSI",
+  "url": "https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-securite_des_systemes_objets_connectes_iot-v1.0.pdf",
+  "sha256": "e102043f4cebc3e21ae8ee938979a40b5863df8b4225cee984c184b32e43114d",
+  "expected": {
+   "reference": [
+    "ANSSI-PA-087"
+   ],
+   "title": [
+    "RECOMMANDATIONS RELATIVES À LA SÉCURITÉ DES (SYSTÈMES D') OBJETS CONNECTÉS"
+   ],
+   "revision": [
+    "1.0"
+   ],
+   "issue_date": [
+    "2021-08-27"
+   ]
+  }
+ },
+ {
+  "id": "anssi-pa-72",
+  "split": "held_out",
+  "source": "ANSSI",
+  "url": "https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-recommandations_securisation_systemes_controle_acces_physique_et_videoprotection-v2.0.pdf",
+  "sha256": "e4ea0f126a1a12f4350c5cdc921a8b10146ceb71cd81ab504f7f8a63adb5c638",
+  "expected": {
+   "reference": [
+    "ANSSI-PA-72"
+   ],
+   "title": [
+    "RECOMMANDATIONS SUR LA SÉCURISATION DES SYSTÈMES DE CONTRÔLE D'ACCÈS PHYSIQUE ET DE VIDÉOPROTECTION"
+   ],
+   "revision": [
+    "2.0"
+   ],
+   "issue_date": [
+    "2020-03-04"
+   ]
+  }
+ },
+ {
+  "id": "edf-244",
+  "split": "held_out",
+  "source": "EDF",
+  "url": "https://reglementation-controle.asnr.fr/content/download/158172/file/D458517058244%20[CP]%20[%20].pdf",
+  "sha256": "3dbe510495efa7c1c15683a1dc1d036bd6d549aa6606a1de7f32a4e29a5a3f8e",
+  "expected": {
+   "reference": [
+    "D458517058244"
+   ],
+   "title": [
+    "Dossier de mise en service partielle de l'EPR Flamanville 3 – Activités liées à l'utilisation de vapeur issue de Flamanville 1-2 dans le cadre des essais à chaud (EAC) du circuit secondaire"
+   ],
+   "revision": [
+    "CP"
+   ],
+   "issue_date": null
+  }
+ },
+ {
+  "id": "edf-dossier3",
+  "split": "held_out",
+  "source": "EDF",
+  "url": "https://www.occitanie.developpement-durable.gouv.fr/IMG/pdf/dossier_execution-3.pdf",
+  "sha256": "6144ce0dd24aec75c9db0298ead13bbfefe9acaed9def7c93822624c83a735a9",
+  "expected": {
+   "reference": [
+    "H-30575713-2021-000075"
+   ],
+   "title": [
+    "DOSSIER D'EXECUTION POUR LES TRAVAUX ET L'ABAISSEMENT DE LA RETENUE DE THURIES"
+   ],
+   "revision": [
+    "A"
+   ],
+   "issue_date": [
+    "2021-11-19"
+   ]
+  }
+ },
+ {
+  "id": "edf-pres",
+  "split": "held_out",
+  "source": "EDF",
+  "url": "https://reglementation-controle.asnr.fr/content/download/171939/file/1-Note%20de%20pr%C3%A9sentation%20du%20dossier.pdf",
+  "sha256": "b2f13eba82b44401da1e4d5324a9633239770ce7046cd6aa2660a7daf5870604",
+  "expected": {
+   "reference": [
+    "D305115025828"
+   ],
+   "title": [
+    "DOSSIER DE DEMANDE DE MISE EN SERVICE PARTIELLE DE L'EPR FLAMANVILLE 3 – NOTE DE PRESENTATION DU DOSSIER"
+   ],
+   "revision": [
+    "HP"
+   ],
+   "issue_date": null
+  }
+ },
+ {
+  "id": "faa-129-4a",
+  "split": "held_out",
+  "source": "FAA",
+  "url": "https://www.faa.gov/documentlibrary/media/advisory_circular/ac129-4a.pdf",
+  "sha256": "69a5ca7ce4bfd3e9559831532f802a37f5315d96ef01643742b5c826ad465d69",
+  "expected": {
+   "reference": [
+    "129-4A"
+   ],
+   "title": [
+    "Maintenance Programs for U.S.-Registered Aircraft Operated Under 14 CFR Part 129"
+   ],
+   "revision": null,
+   "issue_date": [
+    "2009-09-30"
+   ]
+  }
+ },
+ {
+  "id": "faa-20-77a",
+  "split": "held_out",
+  "source": "FAA",
+  "url": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC20-77A.pdf",
+  "sha256": "7e3e9226957c6e93bbb78fd9f93b63820e2dd250d1a83f281ca73998f15dece6",
+  "expected": {
+   "reference": [
+    "20-77A"
+   ],
+   "title": [
+    "Use of Manufacturers' Maintenance Manuals"
+   ],
+   "revision": null,
+   "issue_date": [
+    "2007-04-06"
+   ]
+  }
+ },
+ {
+  "id": "faa-43-9d",
+  "split": "held_out",
+  "source": "FAA",
+  "url": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_43-9D_Ed_Upd.pdf",
+  "sha256": "9fe26941dda2f5bd8781ff3c6e477f7dcb0eab272de09fa4a96302979a09aae2",
+  "expected": {
+   "reference": [
+    "43-9D"
+   ],
+   "title": [
+    "Maintenance Records and FAA Form 8130-3 Return to Service"
+   ],
+   "revision": null,
+   "issue_date": [
+    "2025-09-22"
+   ]
+  }
+ },
+ {
+  "id": "fnal-en-416",
+  "split": "held_out",
+  "source": "Fermilab",
+  "url": "https://lss.fnal.gov/archive_notes/d0-en/fermilab-d0-en-416.pdf",
+  "sha256": "d2052ab1abae93421b4f1e0fe867dd0f47531746721a078abf4814c4266c0ee0",
+  "expected": {
+   "reference": [
+    "3823.115-EN-416",
+    "3823.115- EN-416",
+    "EN-416"
+   ],
+   "title": [
+    "PIPE SIZING: FOR SOLENOID/VLPC CRYOGENIC SYSTEMS"
+   ],
+   "revision": null,
+   "issue_date": [
+    "1995-02-20"
+   ]
+  }
+ },
+ {
+  "id": "nasa-std-6016b",
+  "split": "held_out",
+  "source": "NASA",
+  "url": "https://www.nasa.gov/wp-content/uploads/2018/01/nasa_std_6016b_nasa_materials_and_processes_standard.pdf",
+  "sha256": "de2f209bffcd1a8922a571fd2b154cfbcfe0d6f6bef7dc9d0c11e54a9a34f343",
+  "expected": {
+   "reference": [
+    "NASA-STD-6016B"
+   ],
+   "title": [
+    "STANDARD MATERIALS AND PROCESSES REQUIREMENTS FOR SPACECRAFT"
+   ],
+   "revision": [
+    "B"
+   ],
+   "issue_date": [
+    "2020-05-14"
+   ]
+  }
+ },
+ {
+  "id": "ntrs-1975-hassel",
+  "split": "held_out",
+  "source": "NASA archive",
+  "url": "https://ntrs.nasa.gov/api/citations/19750014613/downloads/19750014613.pdf",
+  "sha256": "0a877ce5c2ebe08025abcb3f162e6bf69c0a520ea1102d7e39d4c6e7b7bd5ed4",
+  "expected": {
+   "reference": [
+    "LEC-5968",
+    "JSC-09629",
+    "NASA-CR-141776"
+   ],
+   "title": [
+    "TEST PROCEDURE FOR HASSELBLAD FIELD IRRADIANCE"
+   ],
+   "revision": null,
+   "issue_date": null
+  }
+ },
+ {
+  "id": "ntrs-1975-tp005",
+  "split": "held_out",
+  "source": "NASA archive",
+  "url": "https://ntrs.nasa.gov/api/citations/19750006992/downloads/19750006992.pdf",
+  "sha256": "53656bc55750146918803fb3765ced7c0ca8225e7c39388873206a6344b83c44",
+  "expected": {
+   "reference": [
+    "TP-005-TF",
+    "NASA-CR-120590"
+   ],
+   "title": [
+    "TRACK/TRAIN DYNAMICS TEST PROCEDURE TRANSFER FUNCTION TEST"
+   ],
+   "revision": null,
+   "issue_date": [
+    "1975-01-06"
+   ]
+  }
+ },
+ {
+  "id": "ntrs-1978-fm",
+  "split": "held_out",
+  "source": "NASA archive",
+  "url": "https://ntrs.nasa.gov/api/citations/19780013395/downloads/19780013395.pdf",
+  "sha256": "2a565ea44d1ef99ac9f9e3ae4d57bd8c03ae2e98301e34e59e66f7252d92e908",
+  "expected": {
+   "reference": [
+    "LEC-11783",
+    "NASA-CR-151694"
+   ],
+   "title": [
+    "ORBITER S-BAND FM SYSTEM CONSOLE TEST PROCEDURE"
+   ],
+   "revision": null,
+   "issue_date": null
+  }
+ },
+ {
+  "id": "ntrs-1999-amsu",
+  "split": "held_out",
+  "source": "NASA archive",
+  "url": "https://ntrs.nasa.gov/api/citations/20000025212/downloads/20000025212.pdf",
+  "sha256": "a9ca0c3e53f2424810f21d67184735a9bce001f88d319ebf2cfaec3c1e3495c2",
+  "expected": {
+   "reference": [
+    "11409",
+    "CR-1999-209497",
+    "NASA/CR-1999-209497"
+   ],
+   "title": [
+    "Integrated Advanced Microwave Sounding Unit-A (AMSU-A)",
+    "Integrated Advanced Microwave Sounding Unit-A (AMSU-A) Performance Verification Report Initial Comprehensive Performance Test Report",
+    "Integrated Advanced Microwave Sounding Unit-A (AMSU-A) Performance Verification Report"
+   ],
+   "revision": null,
+   "issue_date": [
+    "1998-02-24"
+   ]
+  }
+ },
+ {
+  "id": "prc-0001",
+  "split": "held_out",
+  "source": "NASA",
+  "url": "https://www.nasa.gov/wp-content/uploads/2026/07/prc-0001-rev-j.pdf",
+  "sha256": "532598c0b20c967f20b3c0c8f4619dcf7f39de8dcbb9e4eaa7b44e3762d23738",
+  "expected": {
+   "reference": [
+    "PRC-0001"
+   ],
+   "title": [
+    "Process Specification for the Manual Arc Welding of Aluminum Alloy Hardware"
+   ],
+   "revision": [
+    "J"
+   ],
+   "issue_date": null
+  }
+ },
+ {
+  "id": "prc-0002",
+  "split": "held_out",
+  "source": "NASA",
+  "url": "https://www.nasa.gov/wp-content/uploads/2026/07/prc-0002-rev-e.pdf",
+  "sha256": "e0110126ab8d3c6db918ffda85500d5718f74045e0124870c62137e8c6963bcc",
+  "expected": {
+   "reference": [
+    "PRC-0002"
+   ],
+   "title": [
+    "Process Specification for the Manual Arc Welding of Titanium Alloy Hardware"
+   ],
+   "revision": [
+    "E"
+   ],
+   "issue_date": null
+  }
+ },
+ {
+  "id": "prc-0009",
+  "split": "held_out",
+  "source": "NASA",
+  "url": "https://www.nasa.gov/wp-content/uploads/2023/03/prc-0009-current.pdf",
+  "sha256": "703067262a6217a7ced1a630e520c8add0a331c61fc524d96b700ae425143b42",
+  "expected": {
+   "reference": [
+    "PRC-0009"
+   ],
+   "title": [
+    "Process Specification for the Resistance Spot Welding of Battery and Electronic Assemblies"
+   ],
+   "revision": [
+    "E"
+   ],
+   "issue_date": null
+  }
+ },
+ {
+  "id": "slac-cryo",
+  "split": "held_out",
+  "source": "SLAC",
+  "url": "https://www-group.slac.stanford.edu/esh/eshmanual/references/cryogenicsReqCryogenic.pdf",
+  "sha256": "c666098547d75aadd419066874d3aa32c2459b5dd330413587ef2b7fc1639915",
+  "expected": {
+   "reference": [
+    "SLAC-I-730-0A06S-008-R002",
+    "668"
+   ],
+   "title": [
+    "Cryogenic Requirements"
+   ],
+   "revision": [
+    "2476",
+    "R002"
+   ],
+   "issue_date": [
+    "2022-02-07"
+   ]
+  }
+ }
+]

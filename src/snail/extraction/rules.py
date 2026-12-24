@@ -18,6 +18,7 @@ import regex
 
 from snail.domain.models import Document, EvidenceSpan, ExtractedField
 from snail.errors import SchemaError
+from snail.extraction import cover
 from snail.extraction.reading import (
     Found,
     Label,
@@ -27,16 +28,29 @@ from snail.extraction.reading import (
     page_readers,
     trimmed,
 )
-from snail.extraction.values import RULE_SECONDS, Reading, RuleClock, ValueReader
+from snail.extraction.values import (
+    RULE_SECONDS,
+    Reading,
+    RuleClock,
+    ValueReader,
+    month_comes_first,
+)
 from snail.verification.evidence import join_lines, verify_evidence
 
 MIN_CONFIDENCE = 0.75
+FRONT_PAGES = 5
+"""A document says what it is on its first pages; later ones quote other documents."""
 _GLUED_WORDS = regex.compile(r"[^\W\d_]{18,}")
 _FLAGS: dict[str, int] = {
     "i": regex.IGNORECASE,
     "m": regex.MULTILINE,
     "s": regex.DOTALL,
 }
+
+
+_NO_LABEL = "printed without a label"
+_FAR = f"only found after page {FRONT_PAGES}"
+_FALLBACKS = {"heading": cover.titles, "code": cover.codes, "date": cover.dates}
 
 
 @dataclass(frozen=True)
@@ -47,7 +61,8 @@ class _Rule:
     labels: tuple[Label, ...]
     required: bool
     values: ValueReader
-    heading: bool = False
+    weak_labels: tuple[Label, ...] = ()
+    fallback: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,8 +91,10 @@ def _compile_pattern(name: str, extract: Mapping[str, Any]) -> Any:
         raise SchemaError(f"Invalid regex for property {name!r}: {exc}") from exc
 
 
-def _compile_label_rule(name: str, extract: Mapping[str, Any]) -> tuple[Label, ...]:
-    labels = extract.get("labels")
+def _compile_label_rule(
+    name: str, extract: Mapping[str, Any], key: str = "labels"
+) -> tuple[Label, ...]:
+    labels = extract.get(key)
     if isinstance(labels, list):
         labels = {"": labels}
     if not isinstance(labels, Mapping) or not labels:
@@ -120,7 +137,7 @@ def _compile_rules(schema: Mapping[str, Any]) -> list[_Rule]:
             raise SchemaError(
                 f"Unsupported extraction strategy {strategy!r} for property {name!r}"
             )
-        if extract.get("fallback") not in (None, "heading"):
+        if extract.get("fallback") not in (None, *_FALLBACKS):
             raise SchemaError(f"Unknown fallback for property {name!r}")
         rules.append(
             _Rule(
@@ -130,7 +147,12 @@ def _compile_rules(schema: Mapping[str, Any]) -> list[_Rule]:
                 labels=_compile_label_rule(name, extract) if strategy == "label" else (),
                 required=name in required,
                 values=ValueReader(spec),
-                heading=extract.get("fallback") == "heading",
+                weak_labels=(
+                    _compile_label_rule(name, extract, "weak_labels")
+                    if "weak_labels" in extract
+                    else ()
+                ),
+                fallback=extract.get("fallback"),
             )
         )
     if not rules:
@@ -217,8 +239,53 @@ def _one_line(rule: _Rule) -> bool:
     )
 
 
+def _in_order(candidates: list[_Candidate]) -> list[_Candidate]:
+    """Put the latest revision of a history first: B after A, 2.0 after 1.0."""
+
+    def key(candidate: _Candidate) -> tuple[int, ...]:
+        text = str(candidate.reading.value)
+        return tuple(int(part) for part in regex.findall(r"\d+", text)) or tuple(map(ord, text))
+
+    return sorted(candidates, key=key, reverse=True)
+
+
+@dataclass(frozen=True, slots=True)
+class _Habits:
+    """How a document writes its dates."""
+
+    day_first: bool = False
+    month_first: bool = False
+
+
+def _habits(language: str, readers: list[PageReader]) -> _Habits:
+    if language == "fr":
+        return _Habits(day_first=True)
+    texts = (block.text for reader in readers for block in reader.blocks)
+    return _Habits(month_first=month_comes_first(texts))
+
+
+def _read(rule: _Rule, text: str, habits: _Habits) -> Reading:
+    return rule.values.read(text, day_first=habits.day_first, month_first=habits.month_first)
+
+
+def _suggest(rule: _Rule, readers: list[PageReader], habits: _Habits) -> list[_Candidate]:
+    """Values without a label, best first; complete ones before the others."""
+
+    if rule.fallback is None:
+        return []
+    found = [
+        _Candidate(item, _read(rule, item.text, habits))
+        for item in _FALLBACKS[rule.fallback](readers)
+    ]
+    return sorted(found, key=lambda item: item.reading.problem == "schema_violation")
+
+
 def _by_label(
-    rule: _Rule, readers: list[PageReader], clock: RuleClock, language: str
+    rule: _Rule,
+    labels: tuple[Label, ...],
+    readers: list[PageReader],
+    clock: RuleClock,
+    habits: _Habits,
 ) -> tuple[list[_Candidate], str | None]:
     """Return the candidates of the most reliable place, and a doubt if any."""
 
@@ -231,7 +298,7 @@ def _by_label(
     good: dict[str, list[_Candidate]] = {}
     refused: list[_Candidate] = []
     for reader in readers:
-        for found, _ in reader.after_labels(rule.labels, one_line=one_line, accepts=accepts):
+        for found, _ in reader.after_labels(labels, one_line=one_line, accepts=accepts):
             clock.left()
             if found.place == "sentence" and not one_line:
                 continue
@@ -239,28 +306,40 @@ def _by_label(
                 detail = f"{found.text!r} does not look like {rule.name!r}"
                 reading = Reading(found.text, "schema_violation", detail)
             else:
-                reading = rule.values.read(found.text, day_first=language == "fr")
+                reading = _read(rule, found.text, habits)
             candidate = _Candidate(found, reading)
             if reading.problem == "schema_violation":
-                if found.place in ("line", "right"):
+                near = found.pieces[0].block.page_number <= FRONT_PAGES
+                if near and found.place in ("line", "right"):
                     refused.append(candidate)
                 continue
-            place = found.place if found.place in ("history", "sentence") else "block"
+            place = found.place if found.place in ("history", "signature", "sentence") else "block"
             good.setdefault(place, []).append(candidate)
     if "block" in good:
-        return good["block"], None
+        first = min(item.found.pieces[0].block.page_number for item in good["block"])
+        return good["block"], None if first <= FRONT_PAGES else _FAR
     for place, doubt in (
         ("history", "only found in a table with several rows"),
+        ("signature", "date of a signature"),
         ("sentence", "only quoted inside a sentence"),
     ):
         if place in good:
-            return good[place], doubt
-    if not refused and rule.heading and readers:
-        heading = readers[0].heading()
-        if heading is not None:
-            reading = rule.values.read(heading.text)
-            return [_Candidate(heading, reading)], "no label: taken from the largest text"
+            found_there = good[place]
+            return _in_order(found_there) if place == "history" else found_there, doubt
     return refused, None
+
+
+def _running(
+    rule: _Rule, readers: list[PageReader], labels: list[Label], habits: _Habits
+) -> list[_Candidate]:
+    """Values of a line such as ``PRC-0005 Rev. I`` repeated on the pages."""
+
+    found: list[_Candidate] = []
+    for label, code, value in cover.running_codes(readers, labels):
+        chosen = value if label.field == rule.name else code if rule.fallback == "code" else None
+        if chosen is not None:
+            found.append(_Candidate(chosen, _read(rule, chosen.text, habits)))
+    return [item for item in found if item.reading.problem is None]
 
 
 def _evidence(candidates: list[_Candidate]) -> list[EvidenceSpan]:
@@ -306,8 +385,9 @@ class RegexRulesExtractor:
     def extract(self, document: Document, schema: dict[str, Any]) -> list[ExtractedField]:
         rules = _compile_rules(schema)
         readers = page_readers(document, [label for rule in rules for label in rule.labels])
-        language = _language(rules, readers)
-        fields = (self._field(document, rule, readers, language) for rule in rules)
+        habits = _habits(_language(rules, readers), readers)
+        labels = [label for rule in rules for label in rule.labels]
+        fields = (self._field(document, rule, readers, labels, habits) for rule in rules)
         return [field for field in fields if field is not None]
 
     def read_line(
@@ -341,23 +421,53 @@ class RegexRulesExtractor:
                     block.text, "schema_violation", f"{block.text!r} does not look like {name!r}"
                 )
                 return reading, [], block.text
-            reading = rule.values.read(
-                found.text, day_first=_language(rules, readers) == "fr"
-            )
+            reading = _read(rule, found.text, _habits(_language(rules, readers), readers))
             return reading, _evidence([_Candidate(found, reading)]), found.text
         raise SchemaError(f"The document has no line {block_id!r}")
 
+    def _labelled(
+        self,
+        rule: _Rule,
+        readers: list[PageReader],
+        labels: list[Label],
+        clock: RuleClock,
+        habits: _Habits,
+    ) -> tuple[list[_Candidate], str | None]:
+        """Look next to the labels, then for what is printed without one."""
+
+        candidates, doubt = _by_label(rule, rule.labels, readers, clock, habits)
+        if candidates and doubt is None and candidates[0].reading.problem != "schema_violation":
+            return candidates, None
+        if running := _running(rule, readers, labels, habits):
+            return running, None
+        if not candidates and rule.weak_labels:
+            approved, _ = _by_label(rule, rule.weak_labels, readers, clock, habits)
+            if approved and approved[0].reading.problem != "schema_violation":
+                return approved, "only an approval or effective date is printed"
+        weak = doubt in ("date of a signature", "only quoted inside a sentence", _FAR)
+        suggested = _suggest(rule, readers, habits) if weak or not candidates else []
+        return (suggested, _NO_LABEL) if suggested else (candidates, doubt)
+
     def _field(
-        self, document: Document, rule: _Rule, readers: list[PageReader], language: str
+        self,
+        document: Document,
+        rule: _Rule,
+        readers: list[PageReader],
+        labels: list[Label],
+        habits: _Habits,
     ) -> ExtractedField | None:
         extractor = f"{self.name}:{rule.strategy}"
         clock = RuleClock(self.rule_seconds)
         metadata: dict[str, Any] = {"strategy": rule.strategy}
         cut = False
         doubt: str | None = None
+        choices: list[Any] = []
         try:
             if rule.strategy == "label":
-                candidates, doubt = _by_label(rule, readers, clock, language)
+                candidates, doubt = self._labelled(rule, readers, labels, clock, habits)
+                if doubt == _NO_LABEL:
+                    choices = [item.reading.value for item in candidates]
+                    candidates = candidates[:1]
                 cut = any(item.found.cut for item in candidates)
             else:
                 pairs = _by_regex(rule, readers, clock)
@@ -410,6 +520,9 @@ class RegexRulesExtractor:
         problem = next(
             (item.reading for item in candidates if item.reading.problem is not None), None
         )
+        problem_free = [
+            item for item in choices if rule.values.read(str(item)).problem is None
+        ]
         if len(values) > 1:
             metadata |= {
                 "conflict": True,
@@ -427,6 +540,8 @@ class RegexRulesExtractor:
             }
         elif doubt is not None:
             metadata |= {"reason": "ambiguous", "detail": doubt}
+            if len(problem_free) > 1:
+                metadata["candidates"] = problem_free
         elif confidence is not None and confidence < MIN_CONFIDENCE:
             metadata |= {
                 "reason": "low_confidence",

@@ -163,12 +163,13 @@ class ReviewWorkspace:
             log[decision.field_name].append(decision)
         return document, self._repository.get_fields(run_id), log
 
-    def document_hash(self, run_id: str) -> str | None:
-        """The digest of the PDF that a run read."""
+    def page_source(self, run_id: str, number: int) -> tuple[str, int] | None:
+        """Fingerprint of the file, and the turn that makes the page upright."""
 
         run = self._repository.get_run(run_id)
         document = self._repository.get_document(run.document_id) if run else None
-        return document.sha256 if document else None
+        page = next((p for p in document.pages if p.number == number), None) if document else None
+        return (document.sha256, page.turned) if document and page else None
 
     def detail(self, run_id: str) -> dict[str, Any] | None:
         """Everything needed to review one document, or ``None``."""

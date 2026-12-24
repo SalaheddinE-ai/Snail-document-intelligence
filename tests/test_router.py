@@ -233,21 +233,41 @@ def test_router_caches_fallback_document_across_weak_pages(tmp_path: Path) -> No
     )
 
 
-def test_router_raises_instead_of_returning_unusable_pages(tmp_path: Path) -> None:
+def test_a_page_without_text_does_not_reject_the_document(tmp_path: Path) -> None:
     source = _source(tmp_path)
     digital = FakeParser("digital:test", "digital", [[_LONG_TEXT], []])
     ocr = FakeParser("ocr:test", "ocr", [[_LONG_TEXT], []])
-    vlm = FakeParser("vlm:test", "vlm", [[_LONG_TEXT], []])
-    router = ParserRouter(engines=(digital, ocr, vlm))
+
+    document = ParserRouter(engines=(digital, ocr)).parse(source)
+
+    assert [page.number for page in document.pages] == [1, 2]
+    assert document.metadata["pages_without_text"] == [2]
+    assert document.metadata["unread_pages"] == []
+
+
+def test_a_page_that_no_engine_could_read_is_reported(tmp_path: Path) -> None:
+    source = _source(tmp_path)
+    digital = FakeParser("digital:test", "digital", [[_LONG_TEXT], []])
+    ocr = FakeParser("ocr:test", "ocr", RuntimeError("no OCR runtime"))
+
+    document = ParserRouter(engines=(digital, ocr)).parse(source)
+
+    assert document.metadata["unread_pages"] == [2]
+    assert document.metadata["pages_without_text"] == []
+
+
+def test_router_raises_when_no_page_has_text(tmp_path: Path) -> None:
+    source = _source(tmp_path)
+    digital = FakeParser("digital:test", "digital", [[], []])
+    ocr = FakeParser("ocr:test", "ocr", [[], []])
 
     with pytest.raises(ParserRoutingError) as exc_info:
-        router.parse(source)
+        ParserRouter(engines=(digital, ocr)).parse(source)
 
     message = str(exc_info.value)
-    assert "Page 2" in message
+    assert "Page 1" in message
     assert "insufficient text" in message
     assert "ocr:test=insufficient_text" in message
-    assert "vlm:test=insufficient_text" in message
 
 
 def test_router_raises_when_all_full_document_parses_fail(tmp_path: Path) -> None:

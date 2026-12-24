@@ -42,6 +42,7 @@ extract schema-validated fields with source citations, and keep humans in contro
 - [CLI](#cli)
 - [Schemas and evidence](#schemas-and-evidence)
 - [Output format](#output-format)
+- [Real public documents](#real-public-documents)
 - [Realistic documents](#realistic-documents)
 - [Parser benchmark](#parser-benchmark)
 - [Storage and privacy](#storage-and-privacy)
@@ -89,7 +90,7 @@ That contract drives the architecture:
 | Per-page parser router with recorded fallback | Implemented and tested |
 | Local OCR adapter (`rapidocr-onnxruntime`, optional `ocr` extra) | Implemented; synthetic scanned-PDF tests |
 | Baseline reading order (top-to-bottom, simple columns, full-width spanners) | Implemented and tested |
-| Schema-driven extractor: labels (English and French), title blocks, values on several lines, regex | Implemented; measured on realistic documents |
+| Schema-driven extractor: labels (English and French), title blocks, values on several lines, regex | Implemented; measured on 36 real public documents |
 | Values checked against the JSON Schema (type, date, range, pattern), with a time limit per rule | Implemented and tested |
 | Scanned pictures inside digital pages | Read by OCR, or reported as unread |
 | Review queue filled with a reason for every uncertain field (`snail review`) | Implemented and tested |
@@ -370,6 +371,37 @@ The `parse` stage details and `document.metadata["routing"]` record every
 attempt and the selected engine per page, including fallback counts. This makes
 OCR routing observable instead of implicit.
 
+## Real public documents
+
+36 documents published by the FAA, NASA, ANSSI, EDF, Brookhaven, Fermilab and
+SLAC, from a typewritten procedure of 1965 to a specification of 2026. A person
+read the four fields on the pages before the first run. Half of the documents
+were set aside and measured once, after the corrections made on the other half.
+
+| 18 documents set aside, 72 fields | Before | First run |
+|:--|--:|--:|
+| Proposed and right | 22 | 37 |
+| Right value offered, one click to accept | 2 | 23 |
+| Left to the person | 45 | 10 |
+| Wrong value proposed as certain | 3 | 2 |
+| Documents refused | 3 | 0 |
+
+The two wrong values were then corrected; the same documents now give none, but
+they can no longer count as unseen. The working half went from 25 to 36 right
+fields, and from 2 to 32 offered. These figures cover the first five pages.
+
+```bash
+python -m snail.evaluation.public FOLDER             # downloads what is missing
+python -m snail.evaluation.public FOLDER --pages 0   # whole documents, slower
+```
+
+The files stay with their publishers: the repository keeps their address, their
+fingerprint and the expected values. Limits: the person who read the values also
+wrote the rules and saw all the first pages; several documents share a publisher;
+some covers print only a month, which is never completed into a date.
+[Raw results](docs/benchmarks/2026-12-24-public-documents.json),
+[decision](docs/adr/0011-real-public-documents.md).
+
 ## Realistic documents
 
 The synthetic corpus writes the exact labels the rules look for, so its perfect
@@ -388,7 +420,7 @@ joined the working documents. Those runs used `rapidocr-onnxruntime` 1.2.3.
 Version 1.4.4, installed with Python 3.11, then showed three silent errors on
 scans (words glued together, lines joined), since fixed: with both versions the
 30 documents now give none. The same person wrote the documents and the rules,
-and all are fictional, so real documents will do worse. Raw results:
+and all are fictional: see the real documents above. Raw results:
 [first run](docs/benchmarks/2026-12-24-realistic-first-run.json),
 [second run](docs/benchmarks/2026-12-24-realistic-second-run.json).
 
@@ -495,8 +527,12 @@ The full task list and acceptance criteria live in
 - Layout reconstruction handles simple columns and full-width spanners; it does
   not reconstruct tables, figures, or complex multi-section layouts.
 - Extraction is deterministic rules over one small schema; there is no VLM
-  extractor yet. Bilingual labels such as `Title / Titre` are not recognised.
-- Pages scanned at 90° are not turned, so their fields go to review.
+  extractor yet.
+- Covers without labels only give suggestions, which a person must accept.
+- Old scans that carry a poor text layer are read from that layer, mistakes
+  included. Pages scanned upside down (180°) are not turned.
+- Long scanned documents are slow: up to seven minutes each on a laptop, with
+  three read at the same time.
 - Text drawn as vector outlines is neither read nor reported.
 - The workspace is for one person on one computer. There is no
   authentication or multi-user deployment yet.

@@ -89,7 +89,11 @@ class _Service:
             raise SnailError("The document was read but its fields could not be extracted")
         return {"run_id": outcome.run.id, "already_known": False}
 
-    def page_image(self, digest: str, number: int, width: int) -> bytes | None:
+    def page_image(
+        self, digest: str, number: int, width: int, turned: int = 0
+    ) -> bytes | None:
+        """Picture of a page, upright: ``width`` is the width once it is turned."""
+
         data = self.blobs.get_bytes(digest)
         with self._pdf:
             pdf = pdfium.PdfDocument(data)
@@ -98,10 +102,13 @@ class _Service:
                     return None
                 page = pdf[number - 1]
                 page_width, page_height = page.get_size()
+                across = page_height if turned else page_width
                 scale = min(
-                    width / page_width, (_MAX_PIXELS / (page_width * page_height)) ** 0.5
+                    width / across, (_MAX_PIXELS / (page_width * page_height)) ** 0.5
                 )
                 image = page.render(scale=scale).to_pil().convert("RGB")
+                if turned:
+                    image = image.rotate(turned, expand=True)
             finally:
                 pdf.close()
         buffer = io.BytesIO()
@@ -226,10 +233,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     ) -> Response:
         """The picture of a page."""
 
-        digest = _found(service.workspace.document_hash(run_id))
-        if number < 1:
-            raise HTTPException(404, "Not found")
-        image = _found(service.page_image(digest, number, width))
+        digest, turned = _found(service.workspace.page_source(run_id, number))
+        image = _found(service.page_image(digest, number, width, turned))
         return Response(
             image, media_type="image/webp", headers={"Cache-Control": "private, max-age=86400"}
         )

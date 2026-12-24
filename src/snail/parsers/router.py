@@ -10,8 +10,10 @@ Safety rules:
 
 - Total failure raises ``ParserRoutingError``; an empty document is never
   returned as success.
-- A page that no engine can produce usable text for fails the document unless
-  ``allow_empty_pages`` is explicitly enabled for a blank primary page.
+- A page without text (blank, or only a drawing) does not reject the document:
+  it is listed in ``metadata["pages_without_text"]``. When an engine failed on
+  it, it is listed in ``metadata["unread_pages"]`` instead. A document without
+  any usable page is still an error, unless ``allow_empty_pages`` is set.
 - A page with usable text can still hold a scanned picture. The picture is read
   by the fallback engines and its lines are added to the page; when none can
   read it, the page is listed in ``metadata["unread_pages"]`` so that missing
@@ -184,6 +186,8 @@ class ParserRouter:
         selected_pages: list[Page] = []
         fallback_count = 0
         unread_pages: list[int] = []
+        without_text: list[int] = []
+        problems: list[str] = []
 
         def read_pictures(page: Page) -> tuple[Page, dict[str, Any]]:
             """Add the text of the pictures of ``page``, if an engine can read it."""
@@ -274,15 +278,20 @@ class ParserRouter:
                 selected_source = "empty_allowed"
 
             if selected_page is None:
+                selected_page = page
+                selected_source = "without_text"
                 summary = "; ".join(
-                    f"{attempt['name']}={attempt['outcome']}"
-                    for attempt in attempts
+                    f"{attempt['name']}={attempt['outcome']}" for attempt in attempts
                 )
-                raise ParserRoutingError(
+                problems.append(
                     f"Page {page.number} of {source.filename!r} has insufficient "
                     f"text ({primary_chars} < {self.min_page_chars} chars) and no "
                     f"fallback produced usable text ({summary})"
                 )
+                read_by_all = len(attempts) > 1 and all(
+                    attempt["outcome"] == "insufficient_text" for attempt in attempts
+                )
+                (without_text if read_by_all else unread_pages).append(page.number)
 
             if selected_source == "fallback":
                 fallback_count += 1
@@ -301,6 +310,9 @@ class ParserRouter:
                     **picture_report,
                 }
             )
+
+        if len(problems) == len(base_document.pages):
+            raise ParserRoutingError(problems[0])
 
         engine_infos = [_engine_info(engine) for engine in candidates]
         routing: dict[str, Any] = {
@@ -323,7 +335,8 @@ class ParserRouter:
                     "strategy": self.strategy,
                     "engines": engine_infos,
                     "routing": routing,
-                    "unread_pages": unread_pages,
+                    "unread_pages": sorted(unread_pages),
+                    "pages_without_text": without_text,
                 },
             }
         )

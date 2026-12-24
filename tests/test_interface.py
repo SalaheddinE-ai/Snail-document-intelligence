@@ -23,6 +23,7 @@ import pytest
 pytest.importorskip("playwright")
 import uvicorn  # noqa: E402
 from playwright.sync_api import Browser, Page, expect, sync_playwright  # noqa: E402
+from test_public_documents import write_pdf  # noqa: E402
 
 from snail.api import create_app  # noqa: E402
 from snail.config import Settings  # noqa: E402
@@ -101,15 +102,24 @@ def test_from_the_shell_to_a_decision_and_back(page: Page, server: str) -> None:
     assert state(server, sure)["title"][0] == "proposed"
 
 
-def test_pointing_at_the_page_then_undoing_everything(page: Page, server: str) -> None:
-    (run,) = add(server, "test-18")
+def test_pointing_at_the_page_then_undoing_everything(
+    page: Page, server: str, tmp_path: Path
+) -> None:
+    lines = ("BIL-2026-012", "Boiler start-up checklist", "E", "2026-06-08")  # no label
+    drawn = (f"BT /F 14 Tf 80 {700 - 60 * n} Td ({text}) Tj ET" for n, text in enumerate(lines))
+    page.goto("/")
+    page.set_input_files("input[type=file]", write_pdf(tmp_path / "bare.pdf", " ".join(drawn)))
+    expect(page.locator("h1")).to_have_text("4 doubts to settle", timeout=30_000)
+    (run,) = [item["run_id"] for item in httpx.get(f"{server}/api/documents").json()["documents"]]
     page.goto(f"/#/document/{run}")
-    for text in ("BIL-2026-012", "Boiler start-up checklist", "E", "2026-06-08"):
+    for left, text in zip(("3 doubts", "2 doubts", "1 doubt", "Nothing left"), lines, strict=True):
         page.get_by_role("button", name=f"Use: {text}", exact=True).click()
+        expect(page.locator(".sum")).to_contain_text(left)
         expect(page.locator(".mark", has_text="")).not_to_have_count(0)
         expect(page.locator(".fld b", has_text=re.compile(f"^{text}$"))).to_be_visible()
-    assert [value for _, value in state(server, run).values()] == [
-        "BIL-2026-012", "Boiler start-up checklist", "E", "2026-06-08"]
+    settled = state(server, run)
+    names = ("reference", "title", "revision", "issue_date")
+    assert tuple(settled[name][1] for name in names) == lines
     for left in (1, 2, 3, 4):
         page.keyboard.press("Control+z")
         expect(page.locator(".sum")).to_contain_text(f"{left} doubt")

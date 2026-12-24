@@ -16,7 +16,7 @@ from snail.domain.models import BBox, Block, Document
 from snail.extraction.values import fold
 from snail.verification.evidence import join_lines
 
-MAX_EXTRA_LINES = 4
+MAX_EXTRA_LINES = 5
 _ALIGNED = 0.012
 # Largest space between two lines of one value, in line heights. OCR boxes are
 # drawn around the line and leave less space than the boxes of the letters.
@@ -26,7 +26,20 @@ _CELL_BREAK = re.compile(r"\s{2,}|\t|\s\|\s")
 _LABEL_LIKE = re.compile(r"[^\W\d][\w .°'’/()-]{0,34}\s?:(?!//)")
 _SEPARATOR = r"(?P<sep>\s*[:=]\s*|\s+[-–—]\s+)"
 
-Place = Literal["line", "right", "below", "history", "sentence", "heading"]
+# A cell that holds one of these words is the header of a table, not a value.
+_HEADERS = frozenset(
+    [
+        "change", "changes", "changed", "date", "dates", "description", "motif", "nature",
+        "page", "pages", "reason", "remarks", "status", "title", "titre", "version",
+        "revision", "indice", "modifications", "objet",
+    ]
+)
+_SIGNATURE = re.compile(
+    r"\b(prepared|approved|reviewed|checked|verified|written|signed|signature|issued) ?(by|:|$)"
+    r"|\b(redacteur|redige|verificateur|verifie|approbateur|approuve|controleur|visa)"
+)
+
+Place = Literal["line", "right", "below", "history", "signature", "sentence", "cover"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,6 +115,9 @@ class PageReader:
         if _LABEL_LIKE.match(text):
             return True
         folded = fold(text).strip()
+        parts = re.split(r"\s/\s", folded)
+        if len(parts) > 1:
+            return all(self.is_label(part) for part in parts)
         return any(
             re.fullmatch(label.pattern.pattern + r"\s*:?", folded) for label in self._labels
         )
@@ -122,14 +138,50 @@ class PageReader:
         ]
         return min(below, key=lambda item: item[0])[1] if below else None
 
-    def continuation(self, block: Block) -> tuple[list[Block], bool]:
-        """Lines that go on after ``block``, and whether the end is certain."""
+    def follows_label(self, block: Block) -> bool:
+        """Whether the text on the left names ``block``, as in ``Contract No. | X``."""
+
+        left = self._beside(block, left=True)
+        return left is not None and bool(re.search(r"(?:\bno\.?|n°|:|#)\s*$", fold(left.text)))
+
+    def _hanging(self, block: Block, start: int) -> Block | None:
+        """The next line, when it is aligned with the value and not with its label."""
+
+        box = block.bbox
+        if box is None or not start:
+            return None
+        value_x = box.x0 + (box.x1 - box.x0) * start / len(block.text)
+        below = [
+            other
+            for other in self.blocks
+            if other.bbox is not None
+            and box.x0 + _ALIGNED < other.bbox.x0
+            and abs(other.bbox.x0 - value_x) <= 0.035
+            and other.bbox.y0 > box.y0 + 0.5 * _height(box)
+        ]
+        return min(below, key=lambda other: other.bbox.y0 if other.bbox else 1.0, default=None)
+
+    def continuation(self, block: Block, start: int = 0) -> tuple[list[Block], bool]:
+        """Lines that go on after ``block``, and whether the end is certain.
+
+        ``start`` is where the value begins when its label is in the same line.
+        """
 
         if block.bbox is None:
             return [], True
         lines = [block]
         next_row = False
-        while (following := self._next_line(lines[-1])) is not None:
+        while True:
+            hanging = self._hanging(block, start) if len(lines) == 1 else None
+            following = self._next_line(lines[-1])
+            if hanging is not None and hanging.bbox is not None and (
+                following is None
+                or following.bbox is None
+                or hanging.bbox.y0 < following.bbox.y0
+            ):
+                following = hanging
+            if following is None:
+                break
             box, last = following.bbox, lines[-1].bbox
             assert box is not None and last is not None
             size = max(_height(last), _height(box))
@@ -156,7 +208,9 @@ class PageReader:
             assert box is not None and last is not None
             word = line.text.split()[0] if line.text.split() else ""
             room = (len(word) + 1) * (box.x1 - box.x0) / max(1, len(line.text))
-            if last.x1 + 0.9 * room < right:
+            # A line under the value, further right than the label, always goes on.
+            hangs = start > 0 and box.x0 > lines[0].bbox.x0 + _ALIGNED if lines[0].bbox else False
+            if last.x1 + 0.9 * room < right and not hangs:
                 break
             kept.append(line)
         if len(kept) > MAX_EXTRA_LINES + 1:
@@ -196,10 +250,62 @@ class PageReader:
             current = following
         return column
 
+    def _same_phrase(self, label: Block, right: Block) -> bool:
+        """Whether a scan only spread out the words, as in ``SUBJECT  TERMS``."""
+
+        box, cell = label.bbox, right.bbox
+        if box is None or cell is None or label.confidence is not None:
+            return False
+        close = cell.x0 - box.x1 < max(0.015, 1.2 * _height(box))
+        return (
+            close
+            and not label.text.rstrip().endswith((":", ".", "°"))
+            and not right.metadata.get("ruled_above")
+            and len(right.text) > 3
+            and right.text.isalpha()
+            and label.text.isupper() == right.text.isupper()
+        )
+
+    def _lists_changes(self, header: Block) -> bool:
+        """Whether a header row is the one of a history of changes."""
+
+        box = header.bbox
+        assert box is not None
+        return any(
+            re.match(r"(description|nature|motif|changes?|modifications?)\b", fold(other.text))
+            for other in self.blocks
+            if other.bbox is not None and abs(other.bbox.y0 - box.y0) < 0.5 * _height(box)
+        )
+
+    def _in_column(self, header: Block) -> list[Block]:
+        """Lines under the header of a table, whose text is centred."""
+
+        column: list[Block] = []
+        above = header.bbox
+        assert above is not None
+        middle, bottom, height = (above.x0 + above.x1) / 2, above.y1, _height(above)
+        for block in sorted(self.blocks, key=lambda item: item.bbox.y0 if item.bbox else 1.0):
+            box = block.bbox
+            if box is None or box.y0 < bottom or abs((box.x0 + box.x1) / 2 - middle) > 0.02:
+                continue
+            if box.y0 - bottom > 4 * height or self.is_label(block.text):
+                break
+            column.append(block)
+            bottom = box.y1
+        return column
+
     def _whole(self, piece: Piece, place: Place) -> Found:
         if piece.end != len(piece.block.text.rstrip()):
-            return Found((piece,), place)
-        lines, certain = self.continuation(piece.block)
+            # Another label follows on the same line: the rest may be below.
+            under = self._next_line(piece.block)
+            rest = trimmed(under, 0, len(under.text)) if under is not None else None
+            if under is None or rest is None or self.is_label(rest.text):
+                return Found((piece,), place, cut=True)
+            box, last = under.bbox, piece.block.bbox
+            assert box is not None and last is not None
+            near = box.y0 - last.y1 <= _LINE_GAP * max(_height(box), _height(last))
+            return Found((piece, rest) if near else (piece,), place, cut=True)
+        lines, certain = self.continuation(piece.block, piece.start)
         tails = [trimmed(line, 0, len(line.text)) for line in lines]
         # The spacing read by OCR is too rough to be sure that a line goes on.
         rough = bool(lines) and piece.block.confidence is not None
@@ -217,19 +323,6 @@ class PageReader:
                     break
                 pieces.append(tail)
         return Found(tuple(pieces), place)
-
-    def heading(self) -> Found | None:
-        """The largest text of the page, when it is clearly larger."""
-
-        sized = [(_height(block.bbox), block) for block in self.blocks if block.bbox]
-        if len(sized) < 3:
-            return None
-        usual = sorted(height for height, _ in sized)[len(sized) // 2]
-        height, block = max(sized, key=lambda item: item[0])
-        piece = trimmed(block, 0, len(block.text))
-        if height < 1.3 * usual or piece is None or len(piece.text) < 5:
-            return None
-        return self._whole(piece, "heading")
 
     def pointed(
         self, block: Block, *, one_line: bool, accepts: Callable[[str], bool] | None
@@ -289,16 +382,23 @@ class PageReader:
             if match is None:
                 continue
             separator = re.compile(_SEPARATOR).match(folded, match.end(), last)
-            value = trimmed(block, separator.end() if separator else match.end(), last)
+            after = self._translated(label, folded, match.end(), last)
+            if after != match.end():
+                separator = re.compile(_SEPARATOR).match(folded, after, last)
+            start = separator.end() if separator else after
+            end = self._next_label(folded, start, last)
+            value = trimmed(block, start, end)
             if value is None or not value.text.strip(" :=-"):
-                if whole_block:
+                if whole_block and end == last:
                     for found in self._from_cells(block, one_line, accepts):
-                        yield found, label
+                        if fold(found.text) not in _HEADERS:
+                            yield self._signed(found, block), label
                 return
             # Without a separator, "Rev. C" is a value and "Title page" is not.
             if separator or (accepts is not None and accepts(value.text)):
                 found = self._short(value, "line") if one_line else self._whole(value, "line")
-                yield found, label
+                if fold(found.text) not in _HEADERS:
+                    yield self._signed(found, block), label
             return
         for label in labels:
             for match in label.pattern.finditer(folded, first, last):
@@ -310,16 +410,59 @@ class PageReader:
                     piece = Piece(block, word.start(), word.end())
                     yield Found((piece,), "sentence"), label
 
+    def _translated(self, label: Label, folded: str, end: int, last: int) -> int:
+        """Skip the same label in another language: ``Title / Titre``."""
+
+        slash = re.compile(r"\s*/\s*").match(folded, end, last)
+        if slash is None:
+            return end
+        for other in self._labels:
+            if other.field == label.field and other.language != label.language:
+                match = other.pattern.match(folded, slash.end(), last)
+                if match is not None:
+                    return match.end()
+        return end
+
+    def _next_label(self, folded: str, start: int, last: int) -> int:
+        """Where the next ``Label:`` of the same line starts, or ``last``."""
+
+        starts = [
+            match.start()
+            for label in self._labels
+            for match in re.finditer(
+                r"(?<=\s)" + label.pattern.pattern + r"\s*:", folded[start:last]
+            )
+        ]
+        return start + min(starts) if starts else last
+
+    def _signed(self, found: Found, label: Block) -> Found:
+        """Mark a value whose row is a signature: ``Approved by … Date …``."""
+
+        left = self._beside(label, left=True)
+        while left is not None:
+            if _SIGNATURE.search(fold(left.text)):
+                return Found(found.pieces, "signature", found.cut)
+            left = self._beside(left, left=True)
+        return found
+
     def _from_cells(
         self, block: Block, one_line: bool, accepts: Callable[[str], bool] | None
     ) -> Iterator[Found]:
         right = self._beside(block)
-        if right is not None and not self.is_label(right.text):
+        header_row = (
+            one_line
+            and right is not None
+            and fold(right.text).split(" ")[0].strip(" :") in _HEADERS
+            and ":" not in block.text + right.text
+        )
+        if right is not None and self._same_phrase(block, right):
+            return
+        if right is not None and not header_row and not self.is_label(right.text):
             piece = trimmed(right, 0, len(right.text))
             if piece is not None:
                 yield self._short(piece, "right") if one_line else self._whole(piece, "right")
             return
-        column = self._under(block)
+        column = self._in_column(block) if header_row else self._under(block)
         if not column or self.is_label(column[0].text):
             return
         piece = trimmed(column[0], 0, len(column[0].text))
@@ -329,8 +472,13 @@ class PageReader:
             yield self._whole(piece, "below")
             return
         rows = [line for line in column if accepts is None or accepts(line.text.strip())]
-        place: Place = "history" if len(rows) > 1 else "below"
-        yield self._short(piece, place)
+        if len(rows) < 2 and not self._lists_changes(block):
+            yield self._short(piece, "below")
+            return
+        for row in rows:
+            piece = trimmed(row, 0, len(row.text))
+            if piece is not None:
+                yield self._short(piece, "history")
 
 
 def page_readers(document: Document, labels: Sequence[Label]) -> list[PageReader]:

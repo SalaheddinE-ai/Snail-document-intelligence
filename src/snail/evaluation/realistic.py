@@ -24,6 +24,7 @@ from snail.storage.artifacts import LocalArtifactStore
 REALISTIC_DIR = Path(__file__).with_name("realistic")
 Split = Literal["dev", "held_out"]
 Outcome = Literal["correct", "correct_in_review", "abstained", "silent_error"]
+OUTCOMES: tuple[Outcome, ...] = ("correct", "correct_in_review", "abstained", "silent_error")
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,10 +83,9 @@ def run_realistic(split: Split | None = None) -> dict[str, Any]:
             documents.append(
                 {"id": item.id, "split": item.split, "checks": item.checks, "fields": fields}
             )
-    outcomes: tuple[Outcome, ...] = ("correct", "correct_in_review", "abstained", "silent_error")
     return {
         "documents": len(documents),
         "fields": sum(totals.values()),
-        **{name: totals[name] for name in outcomes},
+        **{name: totals[name] for name in OUTCOMES},
         "per_document": documents,
     }

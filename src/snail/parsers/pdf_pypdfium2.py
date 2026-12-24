@@ -11,7 +11,8 @@ top-left origin.
 
 from __future__ import annotations
 
-from bisect import bisect_left
+import math
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
@@ -33,6 +34,7 @@ _HORIZONTAL_GAP_TOLERANCE = 0.03
 _GAP_PER_HEIGHT = 1.35
 _MIN_GAP_POINTS = 7.0
 _RULE_POINTS = 2.0
+_MAX_BORDER_SEGMENTS = 16
 _LINE_BREAK_HYPHEN = "\ufffe"
 _MIN_PICTURE_AREA = 0.05
 _MIN_TEXT_OVER_PICTURE = 20
@@ -88,6 +90,8 @@ class _SegmentBuilder:
 
     parts: list[str] = field(default_factory=list)
     boxes: list[BBox] = field(default_factory=list)
+    turned: bool = False
+    """Whether the text runs up or down the page."""
 
     def add(self, text: str, box: BBox | None) -> None:
         self.parts.append(text)
@@ -121,6 +125,8 @@ class _Rules:
         self._vertical: list[tuple[float, float, float]] = []
         self._horizontal: list[tuple[float, float, float]] = []
         for item in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_PATH]):
+            if pdfium_c.FPDFPath_CountSegments(item.raw) > _MAX_BORDER_SEGMENTS:
+                continue  # a drawing: its outline is not the border of a cell
             left, bottom, right, top = _bounds(item)
             x0, x1 = left / page_width, right / page_width
             y0, y1 = 1 - top / page_height, 1 - bottom / page_height
@@ -149,13 +155,28 @@ class _Rules:
     def between(self, left: BBox, right: BBox) -> bool:
         """Whether a vertical line separates two boxes of the same row."""
 
-        return self._crossed(self._vertical, left.x1, right.x0, (right.y0 + right.y1) / 2)
+        # A border runs along the whole text; short strokes are a decoration.
+        return any(
+            start <= right.y0 and end >= right.y1
+            for place, start, end in self._vertical[
+                bisect_left(self._vertical, (left.x1,)) : bisect_right(
+                    self._vertical, (right.x0, 1.0, 1.0)
+                )
+            ]
+        )
 
     def above(self, box: BBox) -> bool:
         """Whether a horizontal line runs just above ``box``."""
 
         reach = box.y1 - box.y0
         return self._crossed(self._horizontal, box.y0 - reach, box.y0, (box.x0 + box.x1) / 2)
+
+
+def _is_turned(textpage: Any, index: int) -> bool:
+    """Whether a character is written sideways, a quarter turn either way."""
+
+    angle = float(pdfium_c.FPDFText_GetCharAngle(textpage.raw, index))
+    return abs(math.sin(angle)) > 0.9
 
 
 def _bounds(item: Any) -> tuple[float, ...]:
@@ -187,7 +208,11 @@ class _PageExtractor:
                     bbox=bbox,
                     engine=ENGINE_NAME,
                     metadata=(
-                        {"ruled_above": True} if bbox and self._rules.above(bbox) else {}
+                        {"turned": True}
+                        if self._segment.turned
+                        else {"ruled_above": True}
+                        if bbox and self._rules.above(bbox)
+                        else {}
                     ),
                 )
             )
@@ -223,7 +248,15 @@ class _PageExtractor:
                 self._page_height,
             )
 
-            if self._should_start_new_block(text, box):
+            turned = _is_turned(textpage, index)
+            if turned != self._segment.turned:
+                self.flush()
+                self._segment.turned = turned
+            elif turned:
+                if self._leaves_turned_line(box):
+                    self.flush()
+                    self._segment.turned = True
+            elif self._should_start_new_block(text, box):
                 self.flush()
             self._segment.add(text, box)
             if box is not None and text.strip():
@@ -231,6 +264,16 @@ class _PageExtractor:
 
         self.flush()
         return self._blocks
+
+    def _leaves_turned_line(self, box: BBox | None) -> bool:
+        """Whether ``box`` is out of the vertical line being read."""
+
+        last = self._last_visible_box
+        if box is None or last is None:
+            return False
+        width = max(box.x1 - box.x0, last.x1 - last.x0)
+        apart = max(box.y0 - last.y1, last.y0 - box.y1)
+        return min(box.x1, last.x1) <= max(box.x0, last.x0) or apart > 2 * width
 
     def _should_start_new_block(self, text: str, box: BBox | None) -> bool:
         if box is None or self._last_visible_box is None:
