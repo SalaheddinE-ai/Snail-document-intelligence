@@ -150,6 +150,14 @@ def test_pages_that_disagree_on_the_revision_are_not_trusted() -> None:
     assert {fields[name].status for name in ("reference", "revision")} == {"needs_review"}
 
 
+def test_a_revision_found_only_far_in_the_document_is_not_trusted() -> None:
+    far = [(0.1, 0.1, "Revision: C"), *BODY]
+    revision = extract(pages(*[BODY] * 5, far))["revision"]
+    assert (revision.value, revision.status) == ("C", "needs_review")
+    assert revision.metadata["detail"] == "only found after page 5"
+    assert extract(pages(*[BODY] * 4, far))["revision"].status == "proposed"
+
+
 # Pages -----------------------------------------------------------------------------------
 
 

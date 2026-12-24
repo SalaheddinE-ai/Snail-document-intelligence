@@ -38,6 +38,8 @@ from snail.extraction.values import (
 from snail.verification.evidence import join_lines, verify_evidence
 
 MIN_CONFIDENCE = 0.75
+FRONT_PAGES = 5
+"""A document says what it is on its first pages; later ones quote other documents."""
 _GLUED_WORDS = regex.compile(r"[^\W\d_]{18,}")
 _FLAGS: dict[str, int] = {
     "i": regex.IGNORECASE,
@@ -47,6 +49,7 @@ _FLAGS: dict[str, int] = {
 
 
 _NO_LABEL = "printed without a label"
+_FAR = f"only found after page {FRONT_PAGES}"
 _FALLBACKS = {"heading": cover.titles, "code": cover.codes, "date": cover.dates}
 
 
@@ -312,7 +315,8 @@ def _by_label(
             place = found.place if found.place in ("history", "signature", "sentence") else "block"
             good.setdefault(place, []).append(candidate)
     if "block" in good:
-        return good["block"], None
+        first = min(item.found.pieces[0].block.page_number for item in good["block"])
+        return good["block"], None if first <= FRONT_PAGES else _FAR
     for place, doubt in (
         ("history", "only found in a table with several rows"),
         ("signature", "date of a signature"),
@@ -439,7 +443,7 @@ class RegexRulesExtractor:
             approved, _ = _by_label(rule, rule.weak_labels, readers, clock, habits)
             if approved and approved[0].reading.problem != "schema_violation":
                 return approved, "only an approval or effective date is printed"
-        weak = doubt in ("date of a signature", "only quoted inside a sentence")
+        weak = doubt in ("date of a signature", "only quoted inside a sentence", _FAR)
         suggested = _suggest(rule, readers, habits) if weak or not candidates else []
         return (suggested, _NO_LABEL) if suggested else (candidates, doubt)
 
