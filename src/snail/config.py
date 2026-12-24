@@ -24,4 +24,5 @@ class Settings(BaseSettings):
     data_dir: Path = Field(default=Path(".snail"))
     environment: str = "local"
     log_level: str = "INFO"
+    reviewer: str | None = Field(default=None, max_length=256)
     max_upload_mb: int = Field(default=200, ge=1, le=10240)

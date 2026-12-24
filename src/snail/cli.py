@@ -119,9 +119,57 @@ def parse(
         "status": outcome.run.status,
         "fields": len(outcome.context.extracted_fields),
         "needs_review": needs_review,
+        "unread_pages": outcome.context.document.metadata.get("unread_pages", []),
         "document_path": str(settings.data_dir / "snail.sqlite3"),
     }
     typer.echo(json.dumps(summary, sort_keys=True))
+
+
+@app.command()
+def review(
+    data_dir: Path | None = typer.Option(
+        None,
+        "--data-dir",
+        help="Override SNAIL_DATA_DIR for this invocation.",
+    ),
+) -> None:
+    """List the open review items as JSON, newest document first."""
+
+    settings = Settings(data_dir=data_dir) if data_dir is not None else Settings()
+    database = settings.data_dir / "snail.sqlite3"
+    if not database.is_file():
+        typer.echo(f"Error: no document was parsed in {settings.data_dir}", err=True)
+        raise typer.Exit(code=1)
+    repository = SnailRepository(database)
+    try:
+        items = repository.list_open_reviews()
+    finally:
+        repository.close()
+    typer.echo(json.dumps(items, indent=2, ensure_ascii=False))
+
+
+@app.command()
+def serve(
+    port: int = typer.Option(8000, min=1, max=65535, help="Port on this computer."),
+    data_dir: Path | None = typer.Option(
+        None,
+        "--data-dir",
+        help="Override SNAIL_DATA_DIR for this invocation.",
+    ),
+) -> None:
+    """Open the review workspace on this computer only (needs the 'api' extra)."""
+
+    try:
+        import uvicorn
+
+        from snail.api import create_app
+    except ImportError as exc:
+        typer.echo('Error: install the review workspace with pip install -e ".[api]"', err=True)
+        raise typer.Exit(code=1) from exc
+    settings = Settings(data_dir=data_dir) if data_dir is not None else Settings()
+    typer.echo(f"Snail is open on http://127.0.0.1:{port}")
+    # There is no login yet, so the server never listens on the network.
+    uvicorn.run(create_app(settings), host="127.0.0.1", port=port, log_level="warning")
 
 
 @app.command()
@@ -131,12 +179,18 @@ def evaluate(
         "--out",
         help="Optional path to write the full JSON report.",
     ),
+    realistic: bool = typer.Option(
+        False,
+        "--realistic",
+        help="Use the realistic held-out documents (needs the 'ocr' extra).",
+    ),
 ) -> None:
-    """Run the built-in synthetic golden corpus and print quality metrics."""
+    """Run a golden corpus (synthetic by default) and print quality metrics."""
 
     from snail.evaluation.harness import run_evaluation
+    from snail.evaluation.realistic import run_realistic
 
-    report = run_evaluation().to_dict()
+    report = run_realistic("held_out") if realistic else run_evaluation().to_dict()
     rendered = json.dumps(report, indent=2, sort_keys=True)
     if out is not None:
         out.parent.mkdir(parents=True, exist_ok=True)

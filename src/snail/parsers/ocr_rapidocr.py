@@ -15,6 +15,7 @@ without per-line language identification).
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
@@ -146,6 +147,14 @@ class RapidOcrParser:
         return self._ocr
 
     def parse(self, source: SourceBlob) -> Document:
+        document = self.parse_pages(source, None)
+        if not any(page.blocks for page in document.pages):
+            raise DocumentParseError(f"OCR produced no text for PDF {source.filename!r}")
+        return document
+
+    def parse_pages(self, source: SourceBlob, numbers: Collection[int] | None) -> Document:
+        """Read only the pages in ``numbers`` (all of them for ``None``)."""
+
         ocr = self._load_engine()
         try:
             pdf = pdfium.PdfDocument(str(source.path))
@@ -160,6 +169,8 @@ class RapidOcrParser:
                 raise DocumentParseError(f"PDF {source.filename!r} has no pages")
             pages: list[Page] = []
             for page_index in range(page_count):
+                if numbers is not None and page_index + 1 not in numbers:
+                    continue
                 page = pdf[page_index]
                 try:
                     width, height = (float(value) for value in page.get_size())
@@ -192,11 +203,6 @@ class RapidOcrParser:
             ) from exc
         finally:
             pdf.close()
-
-        if not any(page.blocks for page in pages):
-            raise DocumentParseError(
-                f"OCR produced no text for PDF {source.filename!r}"
-            )
 
         return Document(
             source_uri=source.path.resolve().as_uri(),

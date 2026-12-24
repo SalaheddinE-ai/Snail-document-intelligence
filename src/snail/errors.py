@@ -29,5 +29,18 @@ class ArtifactIntegrityError(SnailError):
     """Raised when a stored blob does not match its SHA-256 digest."""
 
 
+class DecisionError(SnailError):
+    """Raised when a review decision cannot be recorded as it is."""
+
+    def __init__(self, message: str, *, code: str, candidates: tuple[object, ...] = ()) -> None:
+        super().__init__(message)
+        self.code = code
+        self.candidates = candidates
+
+
+class DecisionConflictError(SnailError):
+    """Raised when somebody else decided on the same field first."""
+
+
 class FileTooLargeError(SnailError):
     """Raised when an input exceeds the configured upload limit."""

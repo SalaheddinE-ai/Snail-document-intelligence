@@ -1,0 +1,321 @@
+{
+ "documents": 10,
+ "fields": 40,
+ "correct": 35,
+ "correct_in_review": 0,
+ "abstained": 5,
+ "silent_error": 0,
+ "per_document": [
+  {
+   "id": "test-11",
+   "split": "held_out",
+   "checks": "drawing title block at the bottom right of the page",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "DRW-4410-C2",
+     "found": "DRW-4410-C2",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Shaft seal assembly",
+     "found": "Shaft seal assembly",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": "B",
+     "found": "B",
+     "status": "proposed"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-04-22",
+     "found": "2026-04-22",
+     "status": "proposed"
+    }
+   }
+  },
+  {
+   "id": "test-12",
+   "split": "held_out",
+   "checks": "labels and values in two columns without lines",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "SOP-0093",
+     "found": "SOP-0093",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Cleaning of storage tanks",
+     "found": "Cleaning of storage tanks",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": "12",
+     "found": "12",
+     "status": "proposed"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-08-18",
+     "found": "2026-08-18",
+     "status": "proposed"
+    }
+   }
+  },
+  {
+   "id": "test-13",
+   "split": "held_out",
+   "checks": "French letter head with tight lines",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "NT/2026/118",
+     "found": "NT/2026/118",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Mise à jour du plan de graissage",
+     "found": "Mise à jour du plan de graissage",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": "1.3",
+     "found": "1.3",
+     "status": "proposed"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-09-03",
+     "found": "2026-09-03",
+     "status": "proposed"
+    }
+   }
+  },
+  {
+   "id": "test-14",
+   "split": "held_out",
+   "checks": "scanned French title block, whole page",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "PLM-2026-031",
+     "found": "PLM-2026-031",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Plan de maintenance du convoyeur",
+     "found": "Plan de maintenance du convoyeur",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "abstained",
+     "expected": "A",
+     "found": null,
+     "status": "needs_review"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-10-12",
+     "found": "2026-10-12",
+     "status": "proposed"
+    }
+   }
+  },
+  {
+   "id": "test-15",
+   "split": "held_out",
+   "checks": "tight table with people and approval rows",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "TST-77-2026",
+     "found": "TST-77-2026",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Crane load test",
+     "found": "Crane load test",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": "3",
+     "found": "3",
+     "status": "proposed"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-07-02",
+     "found": "2026-07-02",
+     "status": "proposed"
+    }
+   }
+  },
+  {
+   "id": "test-16",
+   "split": "held_out",
+   "checks": "several dates",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "SPC-2026-640",
+     "found": "SPC-2026-640",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Flange torque table",
+     "found": "Flange torque table",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": "2.0",
+     "found": "2.0",
+     "status": "proposed"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-11-12",
+     "found": "2026-11-12",
+     "status": "proposed"
+    }
+   }
+  },
+  {
+   "id": "test-17",
+   "split": "held_out",
+   "checks": "title on three lines in a narrow cell, other rows under it",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "GDE-2026-009",
+     "found": "GDE-2026-009",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Guide for the safe isolation of electrical and hydraulic energy sources before maintenance",
+     "found": "Guide for the safe isolation of electrical and hydraulic energy sources before maintenance",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": "1.1",
+     "found": "1.1",
+     "status": "proposed"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-03-30",
+     "found": "2026-03-30",
+     "status": "proposed"
+    }
+   }
+  },
+  {
+   "id": "test-18",
+   "split": "held_out",
+   "checks": "bilingual labels",
+   "fields": {
+    "reference": {
+     "outcome": "abstained",
+     "expected": "BIL-2026-012",
+     "found": null,
+     "status": "needs_review"
+    },
+    "title": {
+     "outcome": "abstained",
+     "expected": "Boiler start-up checklist",
+     "found": null,
+     "status": "needs_review"
+    },
+    "revision": {
+     "outcome": "abstained",
+     "expected": "E",
+     "found": null,
+     "status": "needs_review"
+    },
+    "issue_date": {
+     "outcome": "abstained",
+     "expected": "2026-06-08",
+     "found": null,
+     "status": "needs_review"
+    }
+   }
+  },
+  {
+   "id": "test-19",
+   "split": "held_out",
+   "checks": "a letter without any of the fields",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": null,
+     "found": null,
+     "status": "needs_review"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": null,
+     "found": null,
+     "status": "needs_review"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": null,
+     "found": null,
+     "status": "needs_review"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": null,
+     "found": null,
+     "status": "needs_review"
+    }
+   }
+  },
+  {
+   "id": "test-20",
+   "split": "held_out",
+   "checks": "a replaced document named on its own line",
+   "fields": {
+    "reference": {
+     "outcome": "correct",
+     "expected": "SPC-2026-702",
+     "found": "SPC-2026-702",
+     "status": "proposed"
+    },
+    "title": {
+     "outcome": "correct",
+     "expected": "Coupling alignment",
+     "found": "Coupling alignment",
+     "status": "proposed"
+    },
+    "revision": {
+     "outcome": "correct",
+     "expected": "4",
+     "found": "4",
+     "status": "proposed"
+    },
+    "issue_date": {
+     "outcome": "correct",
+     "expected": "2026-01-19",
+     "found": "2026-01-19",
+     "status": "proposed"
+    }
+   }
+  }
+ ],
+ "note": "First run on test-11 to test-20 (commit 0483523)."
+}

@@ -2,8 +2,9 @@
 
 The repository persists the canonical ``Document`` payload, pipeline runs,
 stage records, extracted fields, and review items. Schema initialization uses
-``metadata.create_all`` and stamps ``PRAGMA user_version = 1``; migrations will
-replace this when a schema change ships (SNL-102 follow-up).
+``metadata.create_all`` and stamps ``PRAGMA user_version``. Version 2 only adds the
+``review_decisions`` table, so a version 1 database opens as it is; migrations
+will replace this when an existing table changes (SNL-102 follow-up).
 """
 
 from __future__ import annotations
@@ -22,24 +23,28 @@ from sqlalchemy import (
     String,
     Table,
     Text,
+    UniqueConstraint,
     create_engine,
     insert,
     select,
     update,
 )
 from sqlalchemy.engine import URL, Connection, Engine
+from sqlalchemy.exc import IntegrityError
 
 from snail.domain.models import (
     Document,
     EvidenceSpan,
     ExtractedField,
     PipelineRun,
+    ReviewDecision,
     ReviewItem,
     StageRecord,
 )
+from snail.errors import DecisionConflictError
 from snail.pipeline.base import PipelineContext
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 metadata = MetaData()
 
@@ -114,6 +119,19 @@ review_items = Table(
     Column("reviewer", String(256), nullable=True),
     Column("decision_note", Text, nullable=True),
     Column("resolved_at", String(40), nullable=True),
+)
+
+review_decisions = Table(
+    "review_decisions",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("run_id", String(64), ForeignKey("runs.id"), nullable=False),
+    Column("document_id", String(64), ForeignKey("documents.id"), nullable=False),
+    Column("field_name", String(256), nullable=False),
+    Column("revision", Integer, nullable=False),
+    Column("created_at", String(40), nullable=False),
+    Column("payload_json", Text, nullable=False),
+    UniqueConstraint("run_id", "field_name", "revision"),
 )
 
 
@@ -356,5 +374,102 @@ class SnailRepository:
                     else None
                 ),
             )
+            for row in rows
+        ]
+
+    def get_run_metadata(self, run_id: str) -> dict[str, Any]:
+        """Load the metadata of a run, such as the schema it used."""
+
+        with self._engine.connect() as connection:
+            payload = connection.execute(
+                select(runs.c.metadata_json).where(runs.c.id == run_id)
+            ).scalar_one_or_none()
+        return dict(json.loads(payload)) if payload else {}
+
+    def list_runs(self) -> list[dict[str, Any]]:
+        """Return the successful runs, newest first, without the page contents."""
+
+        with self._engine.connect() as connection:
+            rows = connection.execute(
+                select(
+                    runs.c.id,
+                    runs.c.document_id,
+                    runs.c.finished_at,
+                    documents.c.sha256,
+                    documents.c.filename,
+                    documents.c.page_count,
+                )
+                .join(documents, documents.c.id == runs.c.document_id)
+                .where(runs.c.status == "succeeded")
+                .order_by(runs.c.finished_at.desc())
+            ).all()
+        return [dict(row._mapping) for row in rows]
+
+    def add_decisions(self, decisions: list[ReviewDecision]) -> None:
+        """Append decisions, all or none, and update the matching review items."""
+
+        try:
+            with self._engine.begin() as connection:
+                for item in decisions:
+                    connection.execute(
+                        insert(review_decisions).values(
+                            run_id=item.run_id,
+                            document_id=item.document_id,
+                            field_name=item.field_name,
+                            revision=item.revision,
+                            created_at=_iso(item.created_at),
+                            payload_json=item.model_dump_json(),
+                        )
+                    )
+                    is_open = item.status not in ("accepted", "edited", "rejected")
+                    connection.execute(
+                        update(review_items)
+                        .where(
+                            review_items.c.run_id == item.run_id,
+                            review_items.c.field_name == item.field_name,
+                        )
+                        .values(
+                            status="open" if is_open else item.status,
+                            reviewer=None if is_open else item.reviewer,
+                            decision_note=None if is_open else item.note,
+                            resolved_at=None if is_open else _iso(item.created_at),
+                        )
+                    )
+        except IntegrityError as exc:
+            raise DecisionConflictError("This field was changed in the meantime") from exc
+
+    def get_decisions(self, run_id: str | None = None) -> list[ReviewDecision]:
+        """Load the decision log of one run, or of all of them, oldest first."""
+
+        query = select(review_decisions.c.payload_json).order_by(review_decisions.c.id)
+        if run_id is not None:
+            query = query.where(review_decisions.c.run_id == run_id)
+        with self._engine.connect() as connection:
+            rows = connection.execute(query).scalars().all()
+        return [ReviewDecision.model_validate_json(row) for row in rows]
+
+    def list_open_reviews(self) -> list[dict[str, Any]]:
+        """Return the open review items with their document, newest first."""
+
+        with self._engine.connect() as connection:
+            rows = connection.execute(
+                select(review_items, documents.c.filename)
+                .join(documents, documents.c.id == review_items.c.document_id)
+                .where(review_items.c.status == "open")
+                .order_by(review_items.c.created_at.desc())
+            ).all()
+        return [
+            {
+                "id": row.id,
+                "document": row.filename,
+                "run_id": row.run_id,
+                "field": row.field_name,
+                "reason": row.reason,
+                "proposed_value": json.loads(row.proposed_value_json),
+                "quotes": [
+                    {"page": span["page_number"], "quote": span["quote"]}
+                    for span in json.loads(row.evidence_json)
+                ],
+            }
             for row in rows
         ]

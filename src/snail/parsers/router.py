@@ -12,6 +12,10 @@ Safety rules:
   returned as success.
 - A page that no engine can produce usable text for fails the document unless
   ``allow_empty_pages`` is explicitly enabled for a blank primary page.
+- A page with usable text can still hold a scanned picture. The picture is read
+  by the fallback engines and its lines are added to the page; when none can
+  read it, the page is listed in ``metadata["unread_pages"]`` so that missing
+  fields say why.
 - Fallback engine parses are cached per document so a multi-page scan does not
   re-render the whole PDF once per weak page.
 """
@@ -22,7 +26,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from snail.domain.models import Document, Page
+from snail.domain.models import BBox, Block, Document, Page
 from snail.errors import ParserRoutingError, UnsupportedMediaTypeError
 from snail.parsers.base import DocumentParser, SourceBlob
 from snail.parsers.ocr_rapidocr import RapidOcrParser
@@ -47,6 +51,20 @@ def _engine_info(engine: DocumentParser) -> dict[str, str]:
 
 def _error_text(exc: Exception) -> str:
     return f"{type(exc).__name__}: {exc}"
+
+
+def _picture_blocks(read: Page, page: Page, regions: list[BBox]) -> list[Block]:
+    """Keep the lines inside ``regions`` that the page does not already have."""
+
+    return [
+        block
+        for block in read.blocks
+        if block.bbox is not None
+        and any(region.holds(block.bbox) for region in regions)
+        and not any(
+            known.bbox is not None and known.bbox.holds(block.bbox) for known in page.blocks
+        )
+    ]
 
 
 @dataclass(frozen=True)
@@ -136,14 +154,25 @@ class ParserRouter:
                 f"{len(base_document.pages)} for {source.filename!r}"
             )
 
+        pictures: dict[int, list[BBox]] = {
+            int(number): [BBox(**box) for box in boxes]
+            for number, boxes in base_document.metadata.get("unread_pictures", {}).items()
+        }
+        wanted = {
+            page.number
+            for page in base_document.pages
+            if page.number in pictures or _text_chars(page) < self.min_page_chars
+        }
+
         def load_fallback(index: int) -> tuple[Document | None, str | None]:
             if index in results:
                 return results[index], None
             if index in failures:
                 return None, failures[index]
             engine = candidates[index]
+            only_pages = getattr(engine, "parse_pages", None)
             try:
-                parsed = engine.parse(source)
+                parsed = only_pages(source, wanted) if only_pages else engine.parse(source)
             except Exception as exc:
                 error = _error_text(exc)
                 failures[index] = error
@@ -154,6 +183,28 @@ class ParserRouter:
         decisions: list[dict[str, Any]] = []
         selected_pages: list[Page] = []
         fallback_count = 0
+        unread_pages: list[int] = []
+
+        def read_pictures(page: Page) -> tuple[Page, dict[str, Any]]:
+            """Add the text of the pictures of ``page``, if an engine can read it."""
+
+            regions = pictures[page.number]
+            report: dict[str, Any] = {"count": len(regions), "added_blocks": 0}
+            for index in range(base_index + 1, len(candidates)):
+                parsed, error = load_fallback(index)
+                read = next(
+                    (item for item in parsed.pages if item.number == page.number), None
+                ) if parsed is not None else None
+                if read is None:
+                    report["error"] = error or "the page was not returned"
+                    continue
+                added = _picture_blocks(read, page, regions)
+                report.pop("error", None)
+                report |= {"read_by": candidates[index].name, "added_blocks": len(added)}
+                return page.model_copy(update={"blocks": [*page.blocks, *added]}), report
+            unread_pages.append(page.number)
+            return page, report
+
         base_engine = candidates[base_index]
 
         for page in base_document.pages:
@@ -235,6 +286,10 @@ class ParserRouter:
 
             if selected_source == "fallback":
                 fallback_count += 1
+            picture_report: dict[str, Any] = {}
+            if selected_source == "primary" and page.number in pictures:
+                selected_page, report = read_pictures(selected_page)
+                picture_report = {"pictures": report}
             selected_pages.append(selected_page)
             decisions.append(
                 {
@@ -243,6 +298,7 @@ class ParserRouter:
                     "source": selected_source,
                     "text_chars": _text_chars(selected_page),
                     "attempts": attempts,
+                    **picture_report,
                 }
             )
 
@@ -267,6 +323,7 @@ class ParserRouter:
                     "strategy": self.strategy,
                     "engines": engine_infos,
                     "routing": routing,
+                    "unread_pages": unread_pages,
                 },
             }
         )

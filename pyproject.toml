@@ -14,9 +14,11 @@ authors = [
   { name = "Rajae Elkamili" },
 ]
 dependencies = [
+  "jsonschema>=4.21",
   "pydantic>=2.7,<3",
   "pydantic-settings>=2.2,<3",
   "pypdfium2>=4.30",
+  "regex>=2024.4",
   "SQLAlchemy>=2.0,<3",
   "typer>=0.12",
 ]
@@ -24,7 +26,11 @@ dependencies = [
 [project.optional-dependencies]
 api = [
   "fastapi>=0.110",
+  "pillow>=10.1",
   "uvicorn>=0.29",
+]
+e2e = [
+  "playwright>=1.45",
 ]
 ocr = [
   "pillow>=10.1",
@@ -37,6 +43,8 @@ dev = [
   "pytest>=8",
   "pytest-cov",
   "ruff>=0.6",
+  "types-jsonschema",
+  "types-regex",
 ]
 
 [project.scripts]
@@ -45,8 +53,13 @@ snail = "snail.cli:app"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+"snail.api" = ["static/*"]
+"snail.evaluation" = ["realistic/*.pdf", "realistic/*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["e2e: needs a browser (playwright)"]
 addopts = "-ra"
 
 [tool.ruff]

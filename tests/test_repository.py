@@ -199,7 +199,7 @@ def test_schema_version_and_no_plaintext_secrets(tmp_path) -> None:
     try:
         with repository._engine.connect() as connection:  # noqa: SLF001
             version = connection.execute(text("PRAGMA user_version")).scalar_one()
-        assert version == 1
+        assert version == 2
         tables = {
             row[0]
             for row in repository._engine.connect().exec_driver_sql(  # noqa: SLF001

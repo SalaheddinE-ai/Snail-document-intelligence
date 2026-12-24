@@ -1,8 +1,10 @@
 """Human-in-the-loop review package.
 
-Planned responsibilities: review-queue policy (low confidence, missing
-evidence, conflicts, schema violations), append-only decision history, and
-reviewer assignment. Domain records live in ``snail.domain.models`` and persist
-via ``snail.storage.repository``. The review policy engine and UI are not
-implemented in M1.
+``ReviewStage`` opens an item, with its reason, for every uncertain field.
+``snail.review.workspace`` shows the fields with their source and records the
+decisions of a person in an append-only log.
 """
+
+from snail.review.policy import ReviewStage, review_reason
+
+__all__ = ["ReviewStage", "review_reason"]

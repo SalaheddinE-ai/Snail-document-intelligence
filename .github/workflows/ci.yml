@@ -18,6 +18,17 @@ jobs:
         with:
           python-version: "${{ matrix.python }}"
       - run: pip install -e ".[dev,api,ocr]"
-      - run: ruff check src tests
+      - run: ruff check src tests scripts
       - run: mypy src
-      - run: pytest -q
+      - run: pytest -q -m "not e2e"
+
+  interface:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev,api,ocr,e2e]"
+      - run: playwright install --with-deps chromium
+      - run: pytest -q -m e2e

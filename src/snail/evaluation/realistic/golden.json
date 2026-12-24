@@ -1,0 +1,362 @@
+[
+ {
+  "id": "dev-01",
+  "split": "dev",
+  "checks": "plain labelled lines",
+  "scanned": false,
+  "expected": {
+   "reference": "SPC-2026-101",
+   "title": "Pump maintenance manual",
+   "revision": "2.1",
+   "issue_date": "2026-03-14"
+  }
+ },
+ {
+  "id": "dev-02",
+  "split": "dev",
+  "checks": "title block: label and value in neighbouring cells",
+  "scanned": false,
+  "expected": {
+   "reference": "SPC-2026-101",
+   "title": "Pump maintenance manual",
+   "revision": "2.1",
+   "issue_date": "2026-03-14"
+  }
+ },
+ {
+  "id": "dev-03",
+  "split": "dev",
+  "checks": "French labels and date",
+  "scanned": false,
+  "expected": {
+   "reference": "MNT-2026-014",
+   "title": "Manuel de maintenance de la pompe",
+   "revision": "B",
+   "issue_date": "2026-03-14"
+  }
+ },
+ {
+  "id": "dev-04",
+  "split": "dev",
+  "checks": "other usual wordings",
+  "scanned": false,
+  "expected": {
+   "reference": "SPC-2026-101",
+   "title": "Pump maintenance manual",
+   "revision": "C",
+   "issue_date": "2026-03-14"
+  }
+ },
+ {
+  "id": "dev-05",
+  "split": "dev",
+  "checks": "title on several lines",
+  "scanned": false,
+  "expected": {
+   "reference": "SPC-2026-101",
+   "title": "Pump maintenance manual for high pressure cooling circuits of rolling mill number four",
+   "revision": "2.1",
+   "issue_date": "2026-03-14"
+  }
+ },
+ {
+  "id": "dev-06",
+  "split": "dev",
+  "checks": "revision history under the current revision",
+  "scanned": false,
+  "expected": {
+   "reference": "SPC-2026-101",
+   "title": "Pump maintenance manual",
+   "revision": "2.1",
+   "issue_date": "2026-03-14"
+  }
+ },
+ {
+  "id": "dev-07",
+  "split": "dev",
+  "checks": "a little text above a scanned page",
+  "scanned": true,
+  "expected": {
+   "reference": "SPC-2026-101",
+   "title": "Pump maintenance manual",
+   "revision": "2.1",
+   "issue_date": "2026-03-14"
+  }
+ },
+ {
+  "id": "dev-08",
+  "split": "dev",
+  "checks": "title block: label above the value in the same cell",
+  "scanned": false,
+  "expected": {
+   "reference": "DWG-7710-15",
+   "title": "Cooling circuit diagram",
+   "revision": "D",
+   "issue_date": "2026-02-02"
+  }
+ },
+ {
+  "id": "dev-09",
+  "split": "dev",
+  "checks": "two columns",
+  "scanned": false,
+  "expected": {
+   "reference": "SPC-2026-101",
+   "title": "Pump maintenance manual",
+   "revision": "2.1",
+   "issue_date": "2026-03-14"
+  }
+ },
+ {
+  "id": "dev-10",
+  "split": "dev",
+  "checks": "impossible date, no revision",
+  "scanned": false,
+  "expected": {
+   "reference": "SPC-2026-101",
+   "title": "Pump maintenance manual",
+   "revision": null,
+   "issue_date": null
+  }
+ },
+ {
+  "id": "test-01",
+  "split": "dev",
+  "checks": "French title block, title on two lines inside its cell",
+  "scanned": false,
+  "expected": {
+   "reference": "PRC-0042-LAM",
+   "title": "Procédure de contrôle des échangeurs thermiques de la ligne de laminage 3",
+   "revision": "C",
+   "issue_date": "2026-11-05"
+  }
+ },
+ {
+  "id": "test-02",
+  "split": "dev",
+  "checks": "French title block, label above the value",
+  "scanned": false,
+  "expected": {
+   "reference": "ELE-2026-207",
+   "title": "Schéma électrique armoire A2",
+   "revision": "4",
+   "issue_date": "2026-01-21"
+  }
+ },
+ {
+  "id": "test-03",
+  "split": "dev",
+  "checks": "short English labels, serif font",
+  "scanned": false,
+  "expected": {
+   "reference": "QA-118-R",
+   "title": "Weld inspection plan",
+   "revision": "07",
+   "issue_date": "2026-07-09"
+  }
+ },
+ {
+  "id": "test-04",
+  "split": "dev",
+  "checks": "scanned title block pasted under a digital heading",
+  "scanned": true,
+  "expected": {
+   "reference": "VAL-3300-08",
+   "title": "Butterfly valve data sheet",
+   "revision": "1.4",
+   "issue_date": "2026-06-30"
+  }
+ },
+ {
+  "id": "test-05",
+  "split": "dev",
+  "checks": "scanned page, tilted by one degree",
+  "scanned": true,
+  "expected": {
+   "reference": "RPT-2026-055",
+   "title": "Vibration survey of compressor K2",
+   "revision": "3",
+   "issue_date": "2026-08-19"
+  }
+ },
+ {
+  "id": "test-06",
+  "split": "dev",
+  "checks": "three pages with the reference repeated in the header",
+  "scanned": false,
+  "expected": {
+   "reference": "STD-0815-02",
+   "title": "Lubrication standard",
+   "revision": "5",
+   "issue_date": "2026-02-11"
+  }
+ },
+ {
+  "id": "test-07",
+  "split": "dev",
+  "checks": "ambiguous date: 3 April or 4 March",
+  "scanned": false,
+  "expected": {
+   "reference": "SPC-2026-310",
+   "title": "Gasket specification",
+   "revision": "1",
+   "issue_date": null
+  }
+ },
+ {
+  "id": "test-08",
+  "split": "dev",
+  "checks": "title only as a heading, no revision",
+  "scanned": false,
+  "expected": {
+   "reference": "WIR-2026-019",
+   "title": "Emergency stop wiring guide",
+   "revision": null,
+   "issue_date": "2026-05-27"
+  }
+ },
+ {
+  "id": "test-09",
+  "split": "dev",
+  "checks": "another document quoted in the text",
+  "scanned": false,
+  "expected": {
+   "reference": "SPC-2026-411",
+   "title": "Bearing replacement procedure",
+   "revision": "2",
+   "issue_date": "2026-09-01"
+  }
+ },
+ {
+  "id": "test-10",
+  "split": "dev",
+  "checks": "tight lines, title on two lines followed at once by the next label",
+  "scanned": false,
+  "expected": {
+   "reference": "SPC-2026-520",
+   "title": "Hydraulic press safety checks before every production shift",
+   "revision": "6.0",
+   "issue_date": "2026-10-15"
+  }
+ },
+ {
+  "id": "test-11",
+  "split": "held_out",
+  "checks": "drawing title block at the bottom right of the page",
+  "scanned": false,
+  "expected": {
+   "reference": "DRW-4410-C2",
+   "title": "Shaft seal assembly",
+   "revision": "B",
+   "issue_date": "2026-04-22"
+  }
+ },
+ {
+  "id": "test-12",
+  "split": "held_out",
+  "checks": "labels and values in two columns without lines",
+  "scanned": false,
+  "expected": {
+   "reference": "SOP-0093",
+   "title": "Cleaning of storage tanks",
+   "revision": "12",
+   "issue_date": "2026-08-18"
+  }
+ },
+ {
+  "id": "test-13",
+  "split": "held_out",
+  "checks": "French letter head with tight lines",
+  "scanned": false,
+  "expected": {
+   "reference": "NT/2026/118",
+   "title": "Mise à jour du plan de graissage",
+   "revision": "1.3",
+   "issue_date": "2026-09-03"
+  }
+ },
+ {
+  "id": "test-14",
+  "split": "held_out",
+  "checks": "scanned French title block, whole page",
+  "scanned": true,
+  "expected": {
+   "reference": "PLM-2026-031",
+   "title": "Plan de maintenance du convoyeur",
+   "revision": "A",
+   "issue_date": "2026-10-12"
+  }
+ },
+ {
+  "id": "test-15",
+  "split": "held_out",
+  "checks": "tight table with people and approval rows",
+  "scanned": false,
+  "expected": {
+   "reference": "TST-77-2026",
+   "title": "Crane load test",
+   "revision": "3",
+   "issue_date": "2026-07-02"
+  }
+ },
+ {
+  "id": "test-16",
+  "split": "held_out",
+  "checks": "several dates",
+  "scanned": false,
+  "expected": {
+   "reference": "SPC-2026-640",
+   "title": "Flange torque table",
+   "revision": "2.0",
+   "issue_date": "2026-11-12"
+  }
+ },
+ {
+  "id": "test-17",
+  "split": "held_out",
+  "checks": "title on three lines in a narrow cell, other rows under it",
+  "scanned": false,
+  "expected": {
+   "reference": "GDE-2026-009",
+   "title": "Guide for the safe isolation of electrical and hydraulic energy sources before maintenance",
+   "revision": "1.1",
+   "issue_date": "2026-03-30"
+  }
+ },
+ {
+  "id": "test-18",
+  "split": "held_out",
+  "checks": "bilingual labels",
+  "scanned": false,
+  "expected": {
+   "reference": "BIL-2026-012",
+   "title": "Boiler start-up checklist",
+   "revision": "E",
+   "issue_date": "2026-06-08"
+  }
+ },
+ {
+  "id": "test-19",
+  "split": "held_out",
+  "checks": "a letter without any of the fields",
+  "scanned": false,
+  "expected": {
+   "reference": null,
+   "title": null,
+   "revision": null,
+   "issue_date": null
+  }
+ },
+ {
+  "id": "test-20",
+  "split": "held_out",
+  "checks": "a replaced document named on its own line",
+  "scanned": false,
+  "expected": {
+   "reference": "SPC-2026-702",
+   "title": "Coupling alignment",
+   "revision": "4",
+   "issue_date": "2026-01-19"
+  }
+ }
+]

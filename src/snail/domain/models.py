@@ -51,6 +51,12 @@ class BBox(SnailModel):
             raise ValueError("bbox must satisfy x1 >= x0 and y1 >= y0")
         return self
 
+    def holds(self, other: BBox) -> bool:
+        """Whether the centre of ``other`` is inside this box."""
+
+        x, y = (other.x0 + other.x1) / 2, (other.y0 + other.y1) / 2
+        return self.x0 <= x <= self.x1 and self.y0 <= y <= self.y1
+
 
 BlockKind = Literal[
     "paragraph",
@@ -120,6 +126,9 @@ class EvidenceSpan(SnailModel):
     ``[start_char, end_char)``). ``quote`` is a denormalized copy for display
     and audit exports; consumers should still resolve ``block_id`` against the
     stored document when validating evidence.
+
+    A value written on several lines has one span per line: ``part`` counts them
+    from 0, and a span with ``part == 0`` starts a new occurrence.
     """
 
     block_id: str
@@ -127,6 +136,7 @@ class EvidenceSpan(SnailModel):
     start_char: int = Field(ge=0)
     end_char: int = Field(ge=0)
     quote: str
+    part: int = Field(default=0, ge=0)
 
     @model_validator(mode="after")
     def _ordered(self) -> EvidenceSpan:
@@ -161,6 +171,10 @@ ReviewReason = Literal[
     "missing_evidence",
     "conflict",
     "schema_violation",
+    "ambiguous",
+    "possibly_truncated",
+    "unread_content",
+    "rule_timeout",
     "reviewer_requested",
 ]
 
@@ -187,6 +201,31 @@ class ReviewItem(SnailModel):
         if self.status != "open" and (self.reviewer is None or self.resolved_at is None):
             raise ValueError("resolved review items require reviewer and resolved_at")
         return self
+
+
+DecisionAction = Literal["accept", "edit", "reject", "restore"]
+
+
+class ReviewDecision(SnailModel):
+    """One entry of the append-only decision log of a field.
+
+    Revision 0 is what the extractor proposed; every decision adds a revision
+    that holds the whole state of the field, so nothing is ever overwritten.
+    ``rejected`` means that a person confirmed the value is not in the document.
+    """
+
+    run_id: str
+    document_id: str
+    field_name: str = Field(min_length=1)
+    revision: int = Field(ge=1)
+    action: DecisionAction
+    status: FieldStatus
+    value: Any = None
+    raw_value: str | None = None
+    evidence: list[EvidenceSpan] = Field(default_factory=list)
+    reviewer: str = Field(min_length=1)
+    note: str | None = None
+    created_at: datetime = Field(default_factory=utc_now)
 
 
 StageStatus = Literal["succeeded", "failed", "skipped"]

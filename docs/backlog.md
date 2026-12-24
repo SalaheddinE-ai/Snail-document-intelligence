@@ -120,11 +120,11 @@ and export schema-validated results for downstream use.
 
 | ID | Pri | Size | Task | Acceptance criteria |
 |:--|:--|:--|:--|:--|
-| SNL-501 | P1 | S | Review policy engine | Opens review items for low confidence, missing evidence, conflicts, schema violations, and manual requests; thresholds configurable and tested |
-| SNL-502 | P1 | M | Review queue + append-only audit | Accept/edit/reject persist reviewer, time, note, and revision; history never overwritten; concurrency-safe enough for single-team use |
-| SNL-503 | P1 | M | Review workspace UI | Lists open items with proposed value, source quote/page, and evidence; supports accept/edit/reject; built on API not embedded business logic |
-| SNL-504 | P1 | M | API document, run, review, export endpoints | Typed request/response schemas; pagination for queues; explicit status/error contracts; auth enforced before non-loopback use |
-| SNL-505 | P1 | S | Exports: JSON, JSONL, Markdown preview | Schema validation before export; unresolved fields clearly marked; includes provenance/version metadata; no secrets |
+| SNL-501 (items opened, thresholds fixed) | P1 | S | Review policy engine | Opens review items for low confidence, missing evidence, conflicts, schema violations, and manual requests; thresholds configurable and tested |
+| SNL-502 (done for one reviewer) | P1 | M | Review queue + append-only audit | Accept/edit/reject persist reviewer, time, note, and revision; history never overwritten; concurrency-safe enough for single-team use |
+| SNL-503 (done) | P1 | M | Review workspace UI | Lists open items with proposed value, source quote/page, and evidence; supports accept/edit/reject; built on API not embedded business logic |
+| SNL-504 (done for local use, without login) | P1 | M | API document, run, review, export endpoints | Typed request/response schemas; pagination for queues; explicit status/error contracts; auth enforced before non-loopback use |
+| SNL-505 (reviewed JSON only) | P1 | S | Exports: JSON, JSONL, Markdown preview | Schema validation before export; unresolved fields clearly marked; includes provenance/version metadata; no secrets |
 | SNL-506 | P1 | M | Basic authentication and reviewer identity | Local login or configured identity for audit records; API tokens/roles documented; default local mode cannot accidentally bind publicly without warning |
 | SNL-507 | P2 | M | Audit export and retention controls | Audit log export; retention/deletion policy for blobs, runs, and reviews implemented and documented |
 

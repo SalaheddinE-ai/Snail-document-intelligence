@@ -58,6 +58,7 @@ def test_parse_writes_json_export_and_persists_run(tmp_path: Path) -> None:
         "parse",
         "layout",
         "extract",
+        "review",
     ]
     assert payload["run"]["stages"][0]["engine"] == "parser-router"
     assert payload["run"]["stages"][0]["details"]["routing"]["fallback_count"] == 0

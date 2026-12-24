@@ -11,11 +11,13 @@ top-left origin.
 
 from __future__ import annotations
 
+from bisect import bisect_left
 from dataclasses import dataclass, field
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
 import pypdfium2 as pdfium
+import pypdfium2.raw as pdfium_c
 
 from snail.domain.models import BBox, Block, Document, Page
 from snail.errors import DocumentParseError
@@ -27,6 +29,13 @@ ENGINE_NAME = "pypdfium2:text"
 _BASELINE_TOLERANCE = 0.004
 _BASELINE_HEIGHT_FACTOR = 0.35
 _HORIZONTAL_GAP_TOLERANCE = 0.03
+# A gap as wide as a letter is high separates two cells, a space never is.
+_GAP_PER_HEIGHT = 1.35
+_MIN_GAP_POINTS = 7.0
+_RULE_POINTS = 2.0
+_LINE_BREAK_HYPHEN = "\ufffe"
+_MIN_PICTURE_AREA = 0.05
+_MIN_TEXT_OVER_PICTURE = 20
 
 
 def _package_version(distribution: str) -> str:
@@ -105,10 +114,60 @@ class _SegmentBuilder:
         return text, _union_box(self.boxes)
 
 
+class _Rules:
+    """Ruled lines of a page: a table border always separates two texts."""
+
+    def __init__(self, page: Any, page_width: float, page_height: float) -> None:
+        self._vertical: list[tuple[float, float, float]] = []
+        self._horizontal: list[tuple[float, float, float]] = []
+        for item in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_PATH]):
+            left, bottom, right, top = _bounds(item)
+            x0, x1 = left / page_width, right / page_width
+            y0, y1 = 1 - top / page_height, 1 - bottom / page_height
+            if right - left > _RULE_POINTS and top - bottom > _RULE_POINTS:
+                self._vertical += [(x0, y0, y1), (x1, y0, y1)]
+                self._horizontal += [(y0, x0, x1), (y1, x0, x1)]
+            elif top - bottom > _RULE_POINTS:
+                self._vertical.append(((x0 + x1) / 2, y0, y1))
+            elif right - left > _RULE_POINTS:
+                self._horizontal.append(((y0 + y1) / 2, x0, x1))
+        self._vertical.sort()
+        self._horizontal.sort()
+
+    @staticmethod
+    def _crossed(
+        rules: list[tuple[float, float, float]], low: float, high: float, at: float
+    ) -> bool:
+        for index in range(bisect_left(rules, (low,)), len(rules)):
+            place, start, end = rules[index]
+            if place > high:
+                return False
+            if start <= at <= end:
+                return True
+        return False
+
+    def between(self, left: BBox, right: BBox) -> bool:
+        """Whether a vertical line separates two boxes of the same row."""
+
+        return self._crossed(self._vertical, left.x1, right.x0, (right.y0 + right.y1) / 2)
+
+    def above(self, box: BBox) -> bool:
+        """Whether a horizontal line runs just above ``box``."""
+
+        reach = box.y1 - box.y0
+        return self._crossed(self._horizontal, box.y0 - reach, box.y0, (box.x0 + box.x1) / 2)
+
+
+def _bounds(item: Any) -> tuple[float, ...]:
+    get_bounds = getattr(item, "get_bounds", None) or item.get_pos
+    return tuple(float(value) for value in get_bounds())
+
+
 class _PageExtractor:
     """Convert PDFium characters into normalized text blocks for one page."""
 
-    def __init__(self, page_width: float, page_height: float) -> None:
+    def __init__(self, page_width: float, page_height: float, rules: _Rules) -> None:
+        self._rules = rules
         self._page_width = page_width
         self._page_height = page_height
         self._page_number = 1
@@ -127,6 +186,9 @@ class _PageExtractor:
                     text=text,
                     bbox=bbox,
                     engine=ENGINE_NAME,
+                    metadata=(
+                        {"ruled_above": True} if bbox and self._rules.above(bbox) else {}
+                    ),
                 )
             )
         self._segment = _SegmentBuilder()
@@ -139,6 +201,8 @@ class _PageExtractor:
             text = str(textpage.get_text_range(index, 1))
             if not text:
                 continue
+            if text == _LINE_BREAK_HYPHEN:
+                text = "-"
             if text in ("\r", "\n"):
                 self.flush()
                 continue
@@ -181,11 +245,36 @@ class _PageExtractor:
                 _BASELINE_TOLERANCE,
                 _BASELINE_HEIGHT_FACTOR * segment_height,
             )
-            if abs(box.y1 - baseline) > tolerance:
+            # An apostrophe or a quote hangs high but stays inside the line.
+            inside = box.y1 <= baseline and box.y0 >= baseline - 1.3 * segment_height
+            if abs(box.y1 - baseline) > tolerance and not inside:
                 return True
 
         horizontal_gap = box.x0 - self._last_visible_box.x1
-        return bool(horizontal_gap > _HORIZONTAL_GAP_TOLERANCE and text.strip())
+        letter = _GAP_PER_HEIGHT * segment_height * self._page_height
+        limit = min(
+            _HORIZONTAL_GAP_TOLERANCE, max(_MIN_GAP_POINTS, letter) / self._page_width
+        )
+        return horizontal_gap > limit or (
+            horizontal_gap > 0 and self._rules.between(self._last_visible_box, box)
+        )
+
+
+def _unread_pictures(
+    page: Any, blocks: list[Block], page_width: float, page_height: float
+) -> list[BBox]:
+    """Return the large pictures that have no text layer over them."""
+
+    regions: list[BBox] = []
+    for item in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_IMAGE]):
+        left, bottom, right, top = _bounds(item)
+        box = _normalize_box(left, bottom, right, top, page_width, page_height)
+        if box is None or (box.x1 - box.x0) * (box.y1 - box.y0) < _MIN_PICTURE_AREA:
+            continue
+        text = "".join(block.text for block in blocks if block.bbox and box.holds(block.bbox))
+        if len("".join(text.split())) < _MIN_TEXT_OVER_PICTURE:
+            regions.append(box)
+    return regions
 
 
 @dataclass(frozen=True)
@@ -216,6 +305,7 @@ class Pypdfium2Parser:
             if page_count <= 0:
                 raise DocumentParseError(f"PDF {source.filename!r} has no pages")
             pages: list[Page] = []
+            pictures: dict[str, list[dict[str, float]]] = {}
             for page_index in range(page_count):
                 page = pdf[page_index]
                 try:
@@ -230,6 +320,9 @@ class Pypdfium2Parser:
                         page_width=width,
                         page_height=height,
                     )
+                    regions = _unread_pictures(page, blocks, width, height)
+                    if regions:
+                        pictures[str(page_index + 1)] = [box.model_dump() for box in regions]
                 finally:
                     page.close()
                 pages.append(
@@ -259,6 +352,7 @@ class Pypdfium2Parser:
             metadata={
                 "parser": ENGINE_NAME,
                 "parser_version": _ENGINE_VERSION,
+                "unread_pictures": pictures,
             },
         )
 
@@ -272,7 +366,8 @@ class Pypdfium2Parser:
     ) -> list[Block]:
         textpage = page.get_textpage()
         try:
-            extractor = _PageExtractor(page_width, page_height)
+            rules = _Rules(page, page_width, page_height)
+            extractor = _PageExtractor(page_width, page_height, rules)
             return extractor.extract(page_number, textpage)
         finally:
             textpage.close()

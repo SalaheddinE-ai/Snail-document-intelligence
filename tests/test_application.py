@@ -84,6 +84,7 @@ def test_process_pdf_runs_full_pipeline_with_evidence(tmp_path: Path) -> None:
         "parse",
         "layout",
         "extract",
+        "review",
     ]
     assert all(stage.status == "succeeded" for stage in outcome.run.stages)
     parse_stage = outcome.run.stages[0]
@@ -186,6 +187,7 @@ def test_write_export_is_schema_shaped_valid_json(tmp_path: Path) -> None:
         "parse",
         "layout",
         "extract",
+        "review",
     ]
     assert payload["run"]["stages"][0]["engine"] == "parser-router"
     assert [field["name"] for field in payload["fields"]] == [

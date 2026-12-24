@@ -31,7 +31,7 @@ def test_default_schema_extracts_all_fields_with_verified_evidence() -> None:
     assert by_name["issue_date"].value == "2026-12-22"
     for field in fields:
         assert field.status == "proposed"
-        assert field.extractor == "rules:regex"
+        assert field.extractor == "rules:label"
         assert field.evidence
         assert verify_evidence(document, field) == []
         span = field.evidence[0]

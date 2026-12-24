@@ -42,6 +42,7 @@ extract schema-validated fields with source citations, and keep humans in contro
 - [CLI](#cli)
 - [Schemas and evidence](#schemas-and-evidence)
 - [Output format](#output-format)
+- [Realistic documents](#realistic-documents)
 - [Parser benchmark](#parser-benchmark)
 - [Storage and privacy](#storage-and-privacy)
 - [Configuration](#configuration)
@@ -88,13 +89,19 @@ That contract drives the architecture:
 | Per-page parser router with recorded fallback | Implemented and tested |
 | Local OCR adapter (`rapidocr-onnxruntime`, optional `ocr` extra) | Implemented; synthetic scanned-PDF tests |
 | Baseline reading order (top-to-bottom, simple columns, full-width spanners) | Implemented and tested |
-| Schema-driven regex extractor + deterministic evidence verifier | Implemented and tested |
+| Schema-driven extractor: labels (English and French), title blocks, values on several lines, regex | Implemented; measured on realistic documents |
+| Values checked against the JSON Schema (type, date, range, pattern), with a time limit per rule | Implemented and tested |
+| Scanned pictures inside digital pages | Read by OCR, or reported as unread |
+| Review queue filled with a reason for every uncertain field (`snail review`) | Implemented and tested |
+| Review workspace (`snail serve`): a shell of documents, a trail from each value to its place on the page | Implemented; tested in a browser |
+| Decisions: accept, correct, confirm an absence, undo; append-only log and export | Implemented and tested |
+| Deterministic evidence verifier (the quotes must say the value) | Implemented and tested |
 | SQLite persistence and JSON export with full provenance | Implemented and tested |
-| CLI (`version`, `doctor`, `parse`, `evaluate`, `benchmark`) | Implemented |
+| CLI (`version`, `doctor`, `parse`, `review`, `serve`, `evaluate`, `benchmark`) | Implemented |
 | Synthetic golden corpus v0 + evaluation harness (10 documents, 40 fields) | Implemented |
 | Parser benchmark (quality, latency, memory, licenses) | Implemented; synthetic fixtures only |
-| FastAPI health endpoint | Implemented |
-| VLM extraction, table reconstruction, cross-page stitching, semantic search, review UI, auth | Designed, not implemented |
+| FastAPI: documents, page pictures, decisions, export | Implemented; this computer only, no login |
+| VLM extraction, table reconstruction, cross-page stitching, semantic search, auth | Designed, not implemented |
 
 ### What Snail is not (yet)
 
@@ -118,7 +125,7 @@ flowchart LR
   G --> H[Deterministic evidence verification]
   H --> I{Uncertain?}
   I -->|no| J[Proposed field with evidence]
-  I -->|yes| K[needs_review / review queue planned]
+  I -->|yes| K[needs_review / review queue]
   J --> L[SQLite + JSON export]
   K --> L
 ```
@@ -159,8 +166,9 @@ PDFs, so no binary documents are committed.
 
 ### Parse a document
 
-The built-in demo schema reads fields labelled `Document ID:`, `Title:`,
-`Revision:`, and `Issue date:`.
+The built-in schema reads the reference, title, revision and issue date of a
+technical document, in English or French, written as `Label: value` lines or in a
+title block.
 
 ```bash
 snail parse path/to/spec.pdf --out result.json --data-dir .snail
@@ -177,10 +185,33 @@ document, run, stages, and fields in `<data-dir>/snail.sqlite3`, and writes a
 JSON export containing the document, fields, evidence spans, review items, and
 run metadata.
 
-### Run the API
+### Review the doubts
 
 ```bash
-uvicorn snail.api.app:app --reload
+snail serve --data-dir .snail
+# then open http://127.0.0.1:8000
+```
+
+![The shell: one chamber per document, one band per field, doubts in red](docs/assets/review-shell.png)
+
+Each document is a chamber of the shell and each field a band. Red means a doubt;
+white means that somebody decided. An empty shell offers the 30 fictional
+documents of the repository.
+
+![The trail goes from the value to the place where it was read](docs/assets/review-trace.png)
+
+Open a chamber to settle its doubts: accept, correct, confirm that the value is
+absent, or click the right line on the page. Snail checks the value, links it to
+its place and records who decided and when. Nothing is overwritten: *Undo* adds a
+revision, and the export holds the proposals, the decisions and what is still
+unresolved. The interface is in English and French.
+
+The server only answers on this computer, because there is no login yet. The
+reviewer is `SNAIL_REVIEWER`, or the name of the computer account.
+
+The JSON API is described at `http://127.0.0.1:8000/openapi.json`:
+
+```bash
 # GET http://127.0.0.1:8000/health
 ```
 
@@ -194,7 +225,8 @@ endpoints are planned behind explicit authentication and size limits.
 | `snail version` | Print the installed version. |
 | `snail doctor` | Print runtime/configuration diagnostics as JSON. |
 | `snail parse <pdf> --out <json>` | Ingest, parse, order, extract, persist, and export one PDF. |
-| `snail evaluate [--out <json>]` | Run the synthetic golden corpus and report extraction/evidence metrics. |
+| `snail review` | List the open review items with their reason, value and quotes. |
+| `snail evaluate [--realistic] [--out <json>]` | Report extraction metrics on the synthetic corpus, or on the realistic held-out documents. |
 | `snail benchmark [--out <json>] [--markdown <md>] [--digital-only]` | Compare parser scenarios on quality, latency, memory, and licenses. |
 
 `snail parse` accepts `--schema <json>` and `--data-dir <dir>`. The command
@@ -203,7 +235,26 @@ returns a compact JSON summary on stdout and writes the full export to `--out`.
 ## Schemas and evidence
 
 Extraction rules are ordinary JSON Schema properties extended with
-`x-snail-extract`. A pattern must expose a named group `value`, otherwise
+`x-snail-extract`. There are two strategies.
+
+**`label`** looks for a wording, then reads the value on the same line, in the
+cell on the right, or in the cell below:
+
+```json
+"pressure": {
+  "type": "number",
+  "maximum": 400,
+  "x-snail-extract": {
+    "strategy": "label",
+    "labels": {"en": ["design pressure"], "fr": ["pression de service"]}
+  }
+}
+```
+
+An optional `pattern` must match the whole value. `"fallback": "heading"`
+suggests the largest text of the first page, always for review.
+
+**`regex`** applies one pattern to every line. A pattern must expose a named group `value`, otherwise
 capturing group 1 or the whole match is used, so the evidence span can target
 the exact value inside the source block.
 
@@ -233,6 +284,11 @@ the exact value inside the source block.
 }
 ```
 
+In both cases the value must satisfy the property itself. Dates with
+`"format": "date"` are written as `YYYY-MM-DD`, and `metadata.raw_value` keeps
+the text of the document. A value on several lines has one evidence span per
+line, numbered by `part`. A rule that takes more than two seconds is stopped.
+
 Rules are intentionally deterministic in M1/M2. The schema and evidence
 contract is the boundary that later VLM extractors must also satisfy.
 
@@ -241,14 +297,15 @@ contract is the boundary that later VLM extractors must also satisfy.
 | Status | Meaning |
 |:--|:--|
 | `proposed` | A value with verified evidence, ready for downstream use or review policy. |
-| `needs_review` | Missing evidence, conflicting matches, or schema violation. |
+| `needs_review` | See `metadata.reason`: `missing_evidence`, `conflict`, `schema_violation`, `ambiguous` (such as 03/04/2026), `possibly_truncated`, `unread_content`, `low_confidence` or `rule_timeout`. |
 | `accepted` / `edited` / `rejected` | Reserved for the human review workflow. |
 
 Missing required fields become `value: null` with
 `metadata.reason = "missing_evidence"`. Conflicting matches keep every
 candidate and span, set `metadata.conflict = true`, and remain `needs_review`.
 The verifier rejects spans whose block is missing, whose page is wrong, whose
-offsets are out of range, or whose quote does not match the source slice.
+offsets are out of range, or whose quote does not match the source slice. It also
+refuses a value that its quotes do not say.
 
 ## Output format
 
@@ -313,6 +370,28 @@ The `parse` stage details and `document.metadata["routing"]` record every
 attempt and the selected engine per page, including fallback counts. This makes
 OCR routing observable instead of implicit.
 
+## Realistic documents
+
+The synthetic corpus writes the exact labels the rules look for, so its perfect
+score only checks the wiring. A second corpus holds 30 fictional documents laid
+out and printed by a browser: title blocks, French labels, wrapped titles, scans.
+A wrong value that is *proposed* is counted apart, because nobody will check it.
+
+| Held-out documents, first run | Before | After | Silent errors before | Silent errors after |
+|:--|--:|--:|--:|--:|
+| `test-01` to `test-10` | 18/40 | 32/40 | 1 | 0 |
+| `test-11` to `test-20`, after more fixes | 11/40 | 35/40 | 0 | 0 |
+
+A field that is absent or ambiguous counts as correct when no value is proposed.
+Each set was written before the code it measures and run once; the first one then
+joined the working documents. Those runs used `rapidocr-onnxruntime` 1.2.3.
+Version 1.4.4, installed with Python 3.11, then showed three silent errors on
+scans (words glued together, lines joined), since fixed: with both versions the
+30 documents now give none. The same person wrote the documents and the rules,
+and all are fictional, so real documents will do worse. Raw results:
+[first run](docs/benchmarks/2026-12-24-realistic-first-run.json),
+[second run](docs/benchmarks/2026-12-24-realistic-second-run.json).
+
 ## Parser benchmark
 
 `snail benchmark` runs the real pipeline over the synthetic golden corpus in
@@ -373,6 +452,7 @@ local `.env` file (ignored by Git).
 | `SNAIL_DATA_DIR` | `.snail` | Root for blobs and the SQLite database. |
 | `SNAIL_ENVIRONMENT` | `local` | Environment label used in diagnostics. |
 | `SNAIL_LOG_LEVEL` | `INFO` | Application log level. |
+| `SNAIL_REVIEWER` | computer account | Name recorded with each decision. |
 | `SNAIL_MAX_UPLOAD_MB` | `200` | Maximum accepted upload size (1–10240 MB). |
 
 `snail doctor` prints the resolved configuration without secrets.
@@ -400,7 +480,7 @@ confidence alone. The definition of done for changes is documented in
 | M2 — Multi-engine parsing | In progress | Router, local OCR, benchmark done; tables, reading order/cross-page stitching, VLM adapter open |
 | M3 — Grounded VLM extraction | Planned | Provider protocol, local/OpenAI-compatible adapters, schema-grounded output, injection tests |
 | M4 — Semantic enrichment | Planned | Block-aligned chunking, embeddings, hybrid retrieval, entities/glossary |
-| M5 — Review and outputs | Planned | Review policy, queue/audit, UI, document/review/export API, auth |
+| M5 — Review and outputs | In progress | Local review workspace, decision log and export done; login and other formats planned |
 | M6 — Hardening and release | Planned | Logging, threat model, limits, packaging, release notes, license gate |
 
 The full task list and acceptance criteria live in
@@ -414,10 +494,12 @@ The full task list and acceptance criteria live in
   not real-world or cross-platform documents.
 - Layout reconstruction handles simple columns and full-width spanners; it does
   not reconstruct tables, figures, or complex multi-section layouts.
-- Extraction is deterministic regex over one small demo schema; there is no VLM
-  extractor yet.
-- There is no review-policy engine, review UI, authentication, or multi-user
-  deployment story yet.
+- Extraction is deterministic rules over one small schema; there is no VLM
+  extractor yet. Bilingual labels such as `Title / Titre` are not recognised.
+- Pages scanned at 90° are not turned, so their fields go to review.
+- Text drawn as vector outlines is neither read nor reported.
+- The workspace is for one person on one computer. There is no
+  authentication or multi-user deployment yet.
 - Exports are JSON only.
 - The 100% digital corpus score reflects synthetic fixtures and is not a claim
   about real documents.
