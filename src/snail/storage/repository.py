@@ -358,3 +358,29 @@ class SnailRepository:
             )
             for row in rows
         ]
+
+    def list_open_reviews(self) -> list[dict[str, Any]]:
+        """Return the open review items with their document, newest first."""
+
+        with self._engine.connect() as connection:
+            rows = connection.execute(
+                select(review_items, documents.c.filename)
+                .join(documents, documents.c.id == review_items.c.document_id)
+                .where(review_items.c.status == "open")
+                .order_by(review_items.c.created_at.desc())
+            ).all()
+        return [
+            {
+                "id": row.id,
+                "document": row.filename,
+                "run_id": row.run_id,
+                "field": row.field_name,
+                "reason": row.reason,
+                "proposed_value": json.loads(row.proposed_value_json),
+                "quotes": [
+                    {"page": span["page_number"], "quote": span["quote"]}
+                    for span in json.loads(row.evidence_json)
+                ],
+            }
+            for row in rows
+        ]

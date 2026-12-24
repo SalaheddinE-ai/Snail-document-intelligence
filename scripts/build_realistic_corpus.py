@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Print the realistic corpus to PDF with a browser.
 
 The documents are fictional and written here as HTML, so their origin is known.

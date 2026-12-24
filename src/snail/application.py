@@ -19,6 +19,7 @@ from snail.extraction import ExtractionStage, RegexRulesExtractor, load_schema
 from snail.layout.ordering import LayoutStage
 from snail.parsers import DocumentParser, ParserRouter, SourceBlob
 from snail.pipeline import PipelineContext, PipelineRunner, Stage
+from snail.review import ReviewStage
 from snail.storage.artifacts import LocalArtifactStore
 
 _PDF_MEDIA_TYPE = "application/pdf"
@@ -125,6 +126,7 @@ def execute_document(
     stages: list[Stage] = [
         LayoutStage(),
         ExtractionStage(RegexRulesExtractor(), active_schema),
+        ReviewStage(),
     ]
     context, run = PipelineRunner(stages).run(PipelineContext(document=document))
     run = run.model_copy(

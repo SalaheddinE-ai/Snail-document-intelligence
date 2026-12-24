@@ -1,28 +1,91 @@
-"""Deterministic regex-based field extractor driven by ``x-snail-extract`` rules."""
+"""Deterministic field extractor driven by ``x-snail-extract`` rules.
+
+Two strategies: ``label`` looks for a value next to its label, in a line or in
+a title block; ``regex`` applies one pattern to every line. Both follow values
+that go on over several lines, check them against the JSON Schema property, and
+send anything uncertain to review with a reason.
+"""
 
 from __future__ import annotations
 
-import re
+import json
+from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any
 
-from snail.domain.models import Block, Document, EvidenceSpan, ExtractedField
+import regex
+
+from snail.domain.models import Document, EvidenceSpan, ExtractedField
 from snail.errors import SchemaError
+from snail.extraction.reading import (
+    Found,
+    Label,
+    PageReader,
+    Piece,
+    compile_labels,
+    page_readers,
+    trimmed,
+)
+from snail.extraction.values import RULE_SECONDS, Reading, RuleClock, ValueReader
 from snail.verification.evidence import verify_evidence
 
+MIN_CONFIDENCE = 0.75
 _FLAGS: dict[str, int] = {
-    "i": re.IGNORECASE,
-    "m": re.MULTILINE,
-    "s": re.DOTALL,
+    "i": regex.IGNORECASE,
+    "m": regex.MULTILINE,
+    "s": regex.DOTALL,
 }
 
 
 @dataclass(frozen=True)
 class _Rule:
     name: str
-    pattern: re.Pattern[str]
+    strategy: str
+    pattern: Any  # compiled ``regex`` pattern, or None for a label without one
+    labels: tuple[Label, ...]
     required: bool
+    values: ValueReader
+
+
+@dataclass(frozen=True, slots=True)
+class _Candidate:
+    found: Found
+    reading: Reading
+
+
+def _compile_pattern(name: str, extract: Mapping[str, Any]) -> Any:
+    flags_raw = extract.get("flags", "")
+    if not isinstance(flags_raw, str):
+        raise SchemaError(f"flags for property {name!r} must be a string")
+    flags = 0
+    for flag in flags_raw:
+        if flag not in _FLAGS:
+            raise SchemaError(f"Unsupported regex flag {flag!r} for property {name!r}")
+        flags |= _FLAGS[flag]
+    if "pattern" not in extract and extract.get("strategy") == "label":
+        return None
+    pattern = extract.get("pattern")
+    if not isinstance(pattern, str) or not pattern:
+        raise SchemaError(f"Property {name!r} must define a non-empty pattern")
+    try:
+        return regex.compile(pattern, flags)
+    except regex.error as exc:
+        raise SchemaError(f"Invalid regex for property {name!r}: {exc}") from exc
+
+
+def _compile_label_rule(name: str, extract: Mapping[str, Any]) -> tuple[Label, ...]:
+    labels = extract.get("labels")
+    if isinstance(labels, list):
+        labels = {"": labels}
+    if not isinstance(labels, Mapping) or not labels:
+        raise SchemaError(f"Property {name!r} must define its labels")
+    for names in labels.values():
+        if not isinstance(names, list) or not names:
+            raise SchemaError(f"Labels of {name!r} must be non-empty lists of texts")
+        if not all(isinstance(text, str) and text.strip(" .") for text in names):
+            raise SchemaError(f"Labels of {name!r} must be non-empty texts")
+    return tuple(compile_labels(name, labels))
 
 
 def _compile_rules(schema: Mapping[str, Any]) -> list[_Rule]:
@@ -46,157 +109,287 @@ def _compile_rules(schema: Mapping[str, Any]) -> list[_Rule]:
         extract = spec.get("x-snail-extract")
         if extract is None:
             if name in required:
-                raise SchemaError(
-                    f"Required property {name!r} has no x-snail-extract rule"
-                )
+                raise SchemaError(f"Required property {name!r} has no x-snail-extract rule")
             continue
         if not isinstance(extract, Mapping):
             raise SchemaError(f"x-snail-extract for {name!r} must be an object")
         strategy = extract.get("strategy", "regex")
-        if strategy != "regex":
+        if strategy not in ("regex", "label"):
             raise SchemaError(
                 f"Unsupported extraction strategy {strategy!r} for property {name!r}"
             )
-        pattern = extract.get("pattern")
-        if not isinstance(pattern, str) or not pattern:
-            raise SchemaError(f"Property {name!r} must define a non-empty pattern")
-        flags_raw = extract.get("flags", "")
-        if not isinstance(flags_raw, str):
-            raise SchemaError(f"flags for property {name!r} must be a string")
-        flags = 0
-        for flag in flags_raw:
-            if flag not in _FLAGS:
-                raise SchemaError(
-                    f"Unsupported regex flag {flag!r} for property {name!r}"
-                )
-            flags |= _FLAGS[flag]
-        try:
-            compiled = re.compile(pattern, flags)
-        except re.error as exc:
-            raise SchemaError(
-                f"Invalid regex for property {name!r}: {exc}"
-            ) from exc
-        rules.append(_Rule(name=name, pattern=compiled, required=name in required))
-
+        rules.append(
+            _Rule(
+                name=name,
+                strategy=strategy,
+                pattern=_compile_pattern(name, extract),
+                labels=_compile_label_rule(name, extract) if strategy == "label" else (),
+                required=name in required,
+                values=ValueReader(spec),
+            )
+        )
     if not rules:
         raise SchemaError("Schema defines no extractable properties")
     return rules
 
 
-def _ordered_blocks(document: Document) -> list[Block]:
-    blocks: list[Block] = []
-    for page in sorted(document.pages, key=lambda item: item.number):
-        blocks.extend(
-            sorted(page.blocks, key=lambda block: block.reading_order)
-        )
-    return blocks
-
-
-def _value_group(match: re.Match[str]) -> int | str:
+def _value_group(match: Any) -> int | str:
     if "value" in match.re.groupindex:
         return "value"
-    if match.re.groups >= 1:
-        return 1
-    return 0
+    return 1 if match.re.groups >= 1 else 0
+
+
+def _split_over_lines(reader: PageReader, piece: Piece, end: int) -> tuple[Piece, ...]:
+    """Cut a value found in joined lines back into one piece per line."""
+
+    pieces = [piece]
+    offset = len(piece.block.text)
+    for line in reader.continuation(piece.block)[0]:
+        offset += 1
+        tail = trimmed(line, 0, max(0, min(len(line.text), end - offset)))
+        if tail is not None:
+            pieces.append(tail)
+        offset += len(line.text)
+    return tuple(pieces)
+
+
+def _by_regex(
+    rule: _Rule, readers: list[PageReader], clock: RuleClock
+) -> list[tuple[_Candidate, bool]]:
+    """Return candidates, and whether the end of each may be missing."""
+
+    found: list[tuple[_Candidate, bool]] = []
+    for reader in readers:
+        for block in reader.blocks:
+            for match in rule.pattern.finditer(block.text, timeout=clock.left()):
+                group = _value_group(match)
+                if match.group(group) is None:
+                    continue
+                piece = trimmed(block, *match.span(group))
+                if piece is None:
+                    continue
+                pieces: tuple[Piece, ...] = (piece,)
+                cut = False
+                if piece.end == len(block.text.rstrip()):
+                    lines, certain = reader.continuation(block)
+                    if lines or not certain:
+                        joined = " ".join([block.text, *(line.text for line in lines)])
+                        joined = joined if certain else joined + " x"
+                        longer = rule.pattern.match(
+                            joined, match.start(), timeout=clock.left()
+                        )
+                        if longer is not None and longer.end(group) > len(block.text):
+                            cut = not certain
+                            if certain:
+                                pieces = _split_over_lines(reader, piece, longer.end(group))
+                value = Found(pieces, "line")
+                found.append((_Candidate(value, rule.values.read(value.text)), cut))
+    return found
+
+
+def _language(rules: list[_Rule], readers: list[PageReader]) -> str:
+    """Language of most labels, counting only wordings of a single language."""
+
+    languages: dict[str, set[str]] = {}
+    for rule in rules:
+        for label in rule.labels:
+            languages.setdefault(label.pattern.pattern, set()).add(label.language)
+    seen: Counter[str] = Counter()
+    for rule in rules:
+        for reader in readers:
+            for _, label in reader.after_labels(rule.labels, one_line=False, accepts=None):
+                if len(languages[label.pattern.pattern]) == 1:
+                    seen[label.language] += 1
+    return seen.most_common(1)[0][0] if seen else ""
+
+
+def _by_label(
+    rule: _Rule, readers: list[PageReader], clock: RuleClock, language: str
+) -> tuple[list[_Candidate], str | None]:
+    """Return the candidates of the most reliable place, and a doubt if any."""
+
+    spec = rule.values.spec
+    one_line = (
+        rule.pattern is not None
+        or "format" in spec
+        or spec.get("type") in ("number", "integer")
+    )
+
+    def fits(text: str) -> bool:
+        return bool(rule.pattern.fullmatch(text, timeout=clock.left()))
+
+    accepts = fits if rule.pattern is not None else None
+    good: dict[str, list[_Candidate]] = {}
+    refused: list[_Candidate] = []
+    for reader in readers:
+        for found, _ in reader.after_labels(rule.labels, one_line=one_line, accepts=accepts):
+            clock.left()
+            if found.place == "sentence" and not one_line:
+                continue
+            if accepts is not None and not accepts(found.text):
+                detail = f"{found.text!r} does not look like {rule.name!r}"
+                reading = Reading(found.text, "schema_violation", detail)
+            else:
+                reading = rule.values.read(found.text, day_first=language == "fr")
+            candidate = _Candidate(found, reading)
+            if reading.problem == "schema_violation":
+                if found.place in ("line", "right"):
+                    refused.append(candidate)
+                continue
+            place = found.place if found.place in ("history", "sentence") else "block"
+            good.setdefault(place, []).append(candidate)
+    if "block" in good:
+        return good["block"], None
+    for place, doubt in (
+        ("history", "only found in a table with several rows"),
+        ("sentence", "only quoted inside a sentence"),
+    ):
+        if place in good:
+            return good[place], doubt
+    return refused, None
+
+
+def _evidence(candidates: list[_Candidate]) -> list[EvidenceSpan]:
+    spans: list[EvidenceSpan] = []
+    seen: set[tuple[tuple[str, int, int], ...]] = set()
+    for candidate in candidates:
+        pieces = candidate.found.pieces
+        key = tuple((piece.block.id, piece.start, piece.end) for piece in pieces)
+        if key in seen:
+            continue
+        seen.add(key)
+        spans.extend(
+            EvidenceSpan(
+                block_id=piece.block.id,
+                page_number=piece.block.page_number,
+                start_char=piece.start,
+                end_char=piece.end,
+                quote=piece.text,
+                part=part,
+            )
+            for part, piece in enumerate(pieces)
+        )
+    return spans
 
 
 @dataclass(frozen=True)
 class RegexRulesExtractor:
-    """Extract fields using deterministic regular expressions and evidence spans."""
+    """Extract fields using deterministic rules and evidence spans."""
 
-    name: str = "rules:regex"
+    name: str = "rules"
+    rule_seconds: float = RULE_SECONDS
 
-    def extract(
-        self,
-        document: Document,
-        schema: dict[str, Any],
-    ) -> list[ExtractedField]:
+    def extract(self, document: Document, schema: dict[str, Any]) -> list[ExtractedField]:
         rules = _compile_rules(schema)
-        blocks = _ordered_blocks(document)
-        fields: list[ExtractedField] = []
+        readers = page_readers(document, [label for rule in rules for label in rule.labels])
+        language = _language(rules, readers)
+        fields = (self._field(document, rule, readers, language) for rule in rules)
+        return [field for field in fields if field is not None]
 
-        for rule in rules:
-            matches: list[tuple[str, Block, int, int]] = []
-            for block in blocks:
-                for match in rule.pattern.finditer(block.text):
-                    raw = match.group(_value_group(match))
-                    if raw is None:
-                        continue
-                    stripped = raw.strip()
-                    if not stripped:
-                        continue
-                    start, end = match.span(_value_group(match))
-                    leading = len(raw) - len(raw.lstrip())
-                    trailing = len(raw) - len(raw.rstrip())
-                    start += leading
-                    end -= trailing
-                    matches.append((block.text[start:end], block, start, end))
-
-            if not matches:
-                if rule.required:
-                    fields.append(
-                        ExtractedField(
-                            name=rule.name,
-                            value=None,
-                            status="needs_review",
-                            evidence=[],
-                            extractor=self.name,
-                            metadata={"strategy": "regex", "reason": "missing_evidence"},
-                        )
-                    )
-                continue
-
-            distinct_values = list(dict.fromkeys(value for value, *_ in matches))
-            evidence: list[EvidenceSpan] = []
-            seen: set[tuple[str, int, int]] = set()
-            for _, block, start, end in matches:
-                key = (block.id, start, end)
-                if key in seen:
-                    continue
-                seen.add(key)
-                evidence.append(
-                    EvidenceSpan(
-                        block_id=block.id,
-                        page_number=block.page_number,
-                        start_char=start,
-                        end_char=end,
-                        quote=block.text[start:end],
-                    )
-                )
-
-            metadata: dict[str, Any] = {
-                "strategy": "regex",
-                "occurrences": len(evidence),
-            }
-            status: Literal["proposed", "needs_review"]
-            if len(distinct_values) == 1:
-                value: Any = distinct_values[0]
-                status = "proposed"
+    def _field(
+        self, document: Document, rule: _Rule, readers: list[PageReader], language: str
+    ) -> ExtractedField | None:
+        extractor = f"{self.name}:{rule.strategy}"
+        clock = RuleClock(self.rule_seconds)
+        metadata: dict[str, Any] = {"strategy": rule.strategy}
+        cut = False
+        doubt: str | None = None
+        try:
+            if rule.strategy == "label":
+                candidates, doubt = _by_label(rule, readers, clock, language)
             else:
-                value = matches[0][0]
-                status = "needs_review"
-                metadata["conflict"] = True
-                metadata["candidates"] = distinct_values
-
-            field = ExtractedField(
+                pairs = _by_regex(rule, readers, clock)
+                candidates, cut = [pair[0] for pair in pairs], any(pair[1] for pair in pairs)
+        except TimeoutError:
+            return ExtractedField(
                 name=rule.name,
-                value=value,
-                status=status,
-                evidence=evidence,
-                extractor=self.name,
-                metadata=metadata,
+                status="needs_review",
+                extractor=extractor,
+                metadata={
+                    **metadata,
+                    "reason": "rule_timeout",
+                    "detail": f"the rule was stopped after {self.rule_seconds:g} s",
+                },
             )
-            issues = verify_evidence(document, field)
-            if issues:
-                field = field.model_copy(
-                    update={
-                        "status": "needs_review",
-                        "metadata": {
-                            **field.metadata,
-                            "verification_errors": issues,
-                        },
-                    }
-                )
-            fields.append(field)
 
-        return fields
+        unread = document.metadata.get("unread_pages") or []
+        if not candidates:
+            if not rule.required and not unread:
+                return None
+            reason: dict[str, Any] = {"reason": "missing_evidence"}
+            if unread:
+                reason = {
+                    "reason": "unread_content",
+                    "detail": f"pictures were not read on page(s) {unread}",
+                }
+            return ExtractedField(
+                name=rule.name,
+                status="needs_review",
+                extractor=extractor,
+                metadata={**metadata, **reason},
+            )
+
+        values: dict[str, Any] = {}
+        for candidate in candidates:
+            reading = candidate.reading
+            values.setdefault(json.dumps(reading.value, sort_keys=True), reading.value)
+        first = candidates[0]
+        spans = _evidence(candidates)
+        metadata["occurrences"] = sum(span.part == 0 for span in spans)
+        if first.found.text != first.reading.value:
+            metadata["raw_value"] = first.found.text
+        confidences = [
+            piece.block.confidence
+            for candidate in candidates
+            for piece in candidate.found.pieces
+            if piece.block.confidence is not None
+        ]
+        confidence = min(confidences) if confidences else None
+        problem = next(
+            (item.reading for item in candidates if item.reading.problem is not None), None
+        )
+        if len(values) > 1:
+            metadata |= {
+                "conflict": True,
+                "reason": "conflict",
+                "candidates": list(values.values()),
+            }
+        elif problem is not None:
+            metadata |= {"reason": problem.problem, "detail": problem.detail}
+            if problem.candidates:
+                metadata["candidates"] = list(problem.candidates)
+        elif cut:
+            metadata |= {
+                "reason": "possibly_truncated",
+                "detail": "the text goes on under the value",
+            }
+        elif doubt is not None:
+            metadata |= {"reason": "ambiguous", "detail": doubt}
+        elif confidence is not None and confidence < MIN_CONFIDENCE:
+            metadata |= {
+                "reason": "low_confidence",
+                "detail": f"the characters were read with confidence {confidence:.2f}",
+            }
+
+        field = ExtractedField(
+            name=rule.name,
+            value=first.reading.value,
+            confidence=confidence,
+            status="needs_review" if "reason" in metadata else "proposed",
+            evidence=spans,
+            extractor=extractor,
+            metadata=metadata,
+        )
+        issues = verify_evidence(document, field)
+        if issues:
+            return field.model_copy(
+                update={
+                    "status": "needs_review",
+                    "metadata": {
+                        "reason": "missing_evidence",
+                        **field.metadata,
+                        "verification_errors": issues,
+                    },
+                }
+            )
+        return field

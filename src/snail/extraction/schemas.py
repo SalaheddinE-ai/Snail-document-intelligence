@@ -1,9 +1,14 @@
 """Built-in extraction schemas and schema loading.
 
-Rules are ordinary JSON Schema properties extended with
-``x-snail-extract.strategy == "regex"``. The pattern must capture a named group
-``value`` (or group 1, or the whole match) so evidence spans can target the
-exact extracted value inside its block.
+Rules are ordinary JSON Schema properties extended with ``x-snail-extract``.
+
+- ``strategy: "label"``: ``labels`` lists the wordings to look for, by language.
+  The value is read on the same line, in the cell on the right or in the cell
+  below. An optional ``pattern`` must match the whole value.
+- ``strategy: "regex"``: ``pattern`` is applied to every line and must capture a
+  named group ``value`` (or group 1, or the whole match).
+
+The value must also satisfy the property itself (``type``, ``format``, ``enum``…).
 """
 
 from __future__ import annotations
@@ -25,24 +30,40 @@ DEFAULT_SCHEMA: dict[str, Any] = {
             "type": "string",
             "description": "Document identifier, for example SPC-2026-101.",
             "x-snail-extract": {
-                "strategy": "regex",
-                "pattern": r"Document ID:\s*(?P<value>[A-Z]{2,5}-\d{4}-\d{3})",
+                "strategy": "label",
+                "labels": {
+                    "en": [
+                        "document id", "document no", "document number", "doc id", "doc no",
+                        "drawing no", "drawing number", "reference", "reference no", "ref",
+                    ],
+                    "fr": [
+                        "référence", "référence du document", "réf", "n° de document",
+                        "n° document", "numéro de document", "n° de plan",
+                    ],
+                },
+                "pattern": r"(?=\S*\d)[A-Z0-9][A-Z0-9._/-]{3,39}",
                 "flags": "i",
             },
         },
         "title": {
             "type": "string",
             "x-snail-extract": {
-                "strategy": "regex",
-                "pattern": r"Title:\s*(?P<value>[^\r\n]+)",
-                "flags": "i",
+                "strategy": "label",
+                "labels": {
+                    "en": ["title", "document title", "subject"],
+                    "fr": ["titre", "titre du document", "objet", "désignation", "intitulé"],
+                },
             },
         },
         "revision": {
             "type": "string",
             "x-snail-extract": {
-                "strategy": "regex",
-                "pattern": r"Revision:\s*(?P<value>\d+(?:\.\d+)*)",
+                "strategy": "label",
+                "labels": {
+                    "en": ["revision", "revision no", "rev", "version"],
+                    "fr": ["révision", "rév", "indice", "indice de révision", "version"],
+                },
+                "pattern": r"[A-Z]{1,2}\d{0,2}|\d{1,3}(?:\.\d{1,3}){0,3}[a-z]?",
                 "flags": "i",
             },
         },
@@ -50,9 +71,12 @@ DEFAULT_SCHEMA: dict[str, Any] = {
             "type": "string",
             "format": "date",
             "x-snail-extract": {
-                "strategy": "regex",
-                "pattern": r"Issue date:\s*(?P<value>\d{4}-\d{2}-\d{2})",
-                "flags": "i",
+                "strategy": "label",
+                "labels": {
+                    "en": ["issue date", "date of issue", "issued", "issued on", "date"],
+                    "fr": ["date d'émission", "date d'édition", "émis le", "date"],
+                },
+                "pattern": r"(?=.*\d)[\w .,/-]{6,22}",
             },
         },
     },

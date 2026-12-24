@@ -16,6 +16,7 @@ from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
 import pypdfium2 as pdfium
+import pypdfium2.raw as pdfium_c
 
 from snail.domain.models import BBox, Block, Document, Page
 from snail.errors import DocumentParseError
@@ -27,6 +28,8 @@ ENGINE_NAME = "pypdfium2:text"
 _BASELINE_TOLERANCE = 0.004
 _BASELINE_HEIGHT_FACTOR = 0.35
 _HORIZONTAL_GAP_TOLERANCE = 0.03
+_MIN_PICTURE_AREA = 0.05
+_MIN_TEXT_OVER_PICTURE = 20
 
 
 def _package_version(distribution: str) -> str:
@@ -181,11 +184,31 @@ class _PageExtractor:
                 _BASELINE_TOLERANCE,
                 _BASELINE_HEIGHT_FACTOR * segment_height,
             )
-            if abs(box.y1 - baseline) > tolerance:
+            # An apostrophe or a quote hangs high but stays inside the line.
+            inside = box.y1 <= baseline and box.y0 >= baseline - 1.3 * segment_height
+            if abs(box.y1 - baseline) > tolerance and not inside:
                 return True
 
         horizontal_gap = box.x0 - self._last_visible_box.x1
         return bool(horizontal_gap > _HORIZONTAL_GAP_TOLERANCE and text.strip())
+
+
+def _unread_pictures(
+    page: Any, blocks: list[Block], page_width: float, page_height: float
+) -> list[BBox]:
+    """Return the large pictures that have no text layer over them."""
+
+    regions: list[BBox] = []
+    for item in page.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_IMAGE]):
+        get_bounds = getattr(item, "get_bounds", None) or item.get_pos
+        left, bottom, right, top = (float(value) for value in get_bounds())
+        box = _normalize_box(left, bottom, right, top, page_width, page_height)
+        if box is None or (box.x1 - box.x0) * (box.y1 - box.y0) < _MIN_PICTURE_AREA:
+            continue
+        text = "".join(block.text for block in blocks if block.bbox and box.holds(block.bbox))
+        if len("".join(text.split())) < _MIN_TEXT_OVER_PICTURE:
+            regions.append(box)
+    return regions
 
 
 @dataclass(frozen=True)
@@ -216,6 +239,7 @@ class Pypdfium2Parser:
             if page_count <= 0:
                 raise DocumentParseError(f"PDF {source.filename!r} has no pages")
             pages: list[Page] = []
+            pictures: dict[str, list[dict[str, float]]] = {}
             for page_index in range(page_count):
                 page = pdf[page_index]
                 try:
@@ -230,6 +254,9 @@ class Pypdfium2Parser:
                         page_width=width,
                         page_height=height,
                     )
+                    regions = _unread_pictures(page, blocks, width, height)
+                    if regions:
+                        pictures[str(page_index + 1)] = [box.model_dump() for box in regions]
                 finally:
                     page.close()
                 pages.append(
@@ -259,6 +286,7 @@ class Pypdfium2Parser:
             metadata={
                 "parser": ENGINE_NAME,
                 "parser_version": _ENGINE_VERSION,
+                "unread_pictures": pictures,
             },
         )
 

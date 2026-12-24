@@ -51,6 +51,12 @@ class BBox(SnailModel):
             raise ValueError("bbox must satisfy x1 >= x0 and y1 >= y0")
         return self
 
+    def holds(self, other: BBox) -> bool:
+        """Whether the centre of ``other`` is inside this box."""
+
+        x, y = (other.x0 + other.x1) / 2, (other.y0 + other.y1) / 2
+        return self.x0 <= x <= self.x1 and self.y0 <= y <= self.y1
+
 
 BlockKind = Literal[
     "paragraph",
@@ -120,6 +126,9 @@ class EvidenceSpan(SnailModel):
     ``[start_char, end_char)``). ``quote`` is a denormalized copy for display
     and audit exports; consumers should still resolve ``block_id`` against the
     stored document when validating evidence.
+
+    A value written on several lines has one span per line: ``part`` counts them
+    from 0, and a span with ``part == 0`` starts a new occurrence.
     """
 
     block_id: str
@@ -127,6 +136,7 @@ class EvidenceSpan(SnailModel):
     start_char: int = Field(ge=0)
     end_char: int = Field(ge=0)
     quote: str
+    part: int = Field(default=0, ge=0)
 
     @model_validator(mode="after")
     def _ordered(self) -> EvidenceSpan:
@@ -161,6 +171,10 @@ ReviewReason = Literal[
     "missing_evidence",
     "conflict",
     "schema_violation",
+    "ambiguous",
+    "possibly_truncated",
+    "unread_content",
+    "rule_timeout",
     "reviewer_requested",
 ]
 
