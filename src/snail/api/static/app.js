@@ -58,6 +58,8 @@ const allDoubts = () => state.documents.reduce((sum, entry) => sum + openFields(
 const fieldNames = () => [...new Set(state.documents.flatMap((entry) => entry.fields.map((field) => field.name)))];
 const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
 
+const mascot = (mood) => el("img", { src: `/static/snail-${mood}.webp`, alt: "" });
+
 // ---------------------------------------------------------------- adding documents
 
 async function addAll(jobs) {
@@ -129,9 +131,15 @@ function addTools() {
   const files = el("input", { type: "file", accept: "application/pdf,.pdf", multiple: true, hidden: true, onchange: () => addFiles(files.files) });
   return [files, button(t.add, () => files.click(), { class: "btn go", disabled: Boolean(state.adding), id: "add" })];
 }
-const progress = () => state.adding && el("p", { class: "progress" },
-  t.reading(state.adding.name, state.adding.index + 1, state.adding.count),
-  el("span", {}, el("i", { style: { width: `${(100 * (state.adding.index + 0.5)) / state.adding.count}%` } })));
+// Keep the same picture while documents are read, so that it goes on moving.
+let eater = null;
+function progress() {
+  if (!state.adding) { eater = null; return null; }
+  eater ??= mascot(still.matches ? "reading" : "eating");
+  return el("div", { class: "progress" }, eater, el("div", {},
+    t.reading(state.adding.name, state.adding.index + 1, state.adding.count),
+    el("span", {}, el("i", { style: { width: `${(100 * (state.adding.index + 0.5)) / state.adding.count}%` } }))));
+}
 
 function renderHome() {
   const { documents } = state;
@@ -141,12 +149,12 @@ function renderHome() {
   const shown = documents.slice(state.shell * PER_SHELL, (state.shell + 1) * PER_SHELL);
   const language = button(t.language, () => { switchLanguage(); render(); }, { id: "language" });
   const drawing = drawShell(shown, {
-    names, band: state.band, onHover: highlight,
+    names, happy: documents.length > 0 && !allDoubts(), band: state.band, onHover: highlight,
     label: (entry) => `${entry.filename}: ${openFields(entry).length ? `${t.doubts(openFields(entry).length)}, ` : ""}${summary(entry)}`,
     onOpen: (entry) => go(`#/document/${entry.run_id}`),
   });
   const left = el("section", { class: "left" },
-    el("p", { class: "name" }, "Snail"),
+    el("p", { class: "name" }, mascot(documents.length && !allDoubts() ? "happy" : "calm"), el("b", {}, "Snail")),
     el("h1", {}, documents.length ? t.doubts(allDoubts()) : t.noDocument),
     documents.length > 0 && el("div", { class: "row bands", role: "group", "aria-label": t.bands }, names.map((name, index) => button(
       [el("i", { style: { background: TONES[index % TONES.length] } }), fieldName(name)],
@@ -245,14 +253,7 @@ const request = (field, action, more = {}) => ({ field: field.name, action, revi
 
 // ---------------------------------------------------------------- the trace
 
-const SNAIL = () => {
-  const group = svg("g", { class: "snail" },
-    svg("path", { d: "M-21 8Q-15 1-6 3L12 3Q19 1 20-7Q26-7 25 1Q24 9 14 9H-18Z", fill: "#5f7f8c", stroke: "#fff", "stroke-width": 1 }),
-    svg("path", { d: "M21-6L19-15M24-5L27-14", stroke: "#466470", "stroke-width": 2, "stroke-linecap": "round" }),
-    svg("circle", { cx: -2, cy: -5, r: 12, fill: "#c98a4b", stroke: "#fff", "stroke-width": 1 }),
-    svg("path", { d: "M-2-5a3 3 0 0 1 5 2a6 6 0 0 1-11 1a8.500 8.500 0 0 1 9-11", fill: "none", stroke: "#5b2d17", "stroke-width": 2.5, "stroke-linecap": "round" }));
-  return group;
-};
+const SNAIL = () => svg("image", { class: "snail", href: `/static/snail-${selected() && isOpen(selected()) ? "reading" : "calm"}.webp`, width: 74, height: 55 });
 const nacre = () => svg("linearGradient", { id: "nacre" }, ...[["0", "#dff6f2"], [".35", "#fbe6f6"], [".7", "#dfeaff"], ["1", "#fffbe6"]]
   .map(([offset, color]) => svg("stop", { offset, "stop-color": color })));
 
@@ -358,7 +359,7 @@ function renderTrace(moved) {
   const trace = el("div", { class: "trace" }, message(),
     el("header", { class: "bar" },
       el("button", { type: "button", class: "back", id: "back", "aria-label": t.back, title: t.back, onclick: () => go("#/") },
-        drawShell(state.documents.slice(first, first + PER_SHELL), { names: fieldNames() })),
+        drawShell(state.documents.slice(first, first + PER_SHELL), { names: fieldNames(), happy: !allDoubts() })),
       el("h1", {}, run.filename),
       el("div", { class: "row" },
         button(t.undo, undo, { disabled: !state.undo.length, id: "undo" }),
@@ -369,7 +370,7 @@ function renderTrace(moved) {
         view(t.nextPage, "›", step(1), { disabled: page.number >= run.pages.length, id: "page-next" })],
       view(t.zoomOut, "−", zoom(-0.25), { disabled: state.zoom <= 1, id: "zoom-out" }), view(t.zoomIn, "+", zoom(0.25), { disabled: state.zoom >= 3, id: "zoom-in" }))),
     el("section", { class: "side" },
-      el("p", { class: "sum" }, open ? t.docDoubts(open) : allDoubts() ? t.docDone : t.doubts(0)),
+      el("p", { class: "sum" }, !open && mascot("happy"), open ? t.docDoubts(open) : allDoubts() ? t.docDone : t.doubts(0)),
       run.unread_pages.length > 0 && el("p", { class: "q" }, t.unread(run.unread_pages.join(", "))),
       run.fields.length ? run.fields.map((item, at) => el("div", { class: `box${item === field ? " on" : ""}` },
         el("button", { type: "button", class: "fld", id: `field-${at}`, "data-field": item.name, "aria-pressed": String(item === field), onclick: () => { select(item.name); render(true); } },
@@ -413,15 +414,15 @@ function drawTrails(moving) {
     const stroke = (color, width, more = {}) => svg("path", { d, fill: "none", stroke: color, "stroke-width": width, "stroke-linecap": "round", ...more });
     if (chosen) {
       main = stroke("url(#nacre)", 10);
-      drawn.push(stroke("#466470", 13, { "stroke-opacity": 0.6 }), main, stroke("#fff", 2, { "stroke-dasharray": "26 14", transform: "translate(0 -2)" }));
-    } else drawn.unshift(stroke("#466470", 2.5, { "stroke-opacity": 0.45 }));
+      drawn.push(stroke("#2f4b82", 13, { "stroke-opacity": 0.6 }), main, stroke("#fff", 2, { "stroke-dasharray": "26 14", transform: "translate(0 -2)" }));
+    } else drawn.unshift(stroke("#2f4b82", 2.5, { "stroke-opacity": 0.45 }));
   }
   paths.replaceChildren(...drawn);
-  const put = (x, y, back) => snail.setAttribute("transform", `translate(${x} ${y - 8}) scale(${back ? -1.25 : 1.25} 1.25)`);
+  const put = (x, y, back) => snail.setAttribute("transform", `translate(${x} ${y}) scale(${back ? -1 : 1} 1) translate(-37 -50)`);
   snail.style.display = main || (rest && !narrow.matches) ? "" : "none";
-  if (!main) { if (rest) put(rest[0] - 48, rest[1], false); return; }
+  if (!main) { if (rest) put(rest[0] - 48, rest[1] + 12, false); return; }
   const length = main.getTotalLength();
-  const at = (share) => { const point = main.getPointAtLength(length * share); put(point.x + 24, point.y, true); };
+  const at = (share) => { const point = main.getPointAtLength(length * share); put(point.x + 34, point.y + 4, true); };
   if (!moving || still.matches) { at(1); return; }
   const start = performance.now();
   const walk = (now) => {
