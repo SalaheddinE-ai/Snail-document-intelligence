@@ -309,7 +309,8 @@ def _by_label(
                 reading = _read(rule, found.text, habits)
             candidate = _Candidate(found, reading)
             if reading.problem == "schema_violation":
-                if found.place in ("line", "right"):
+                near = found.pieces[0].block.page_number <= FRONT_PAGES
+                if near and found.place in ("line", "right"):
                     refused.append(candidate)
                 continue
             place = found.place if found.place in ("history", "signature", "sentence") else "block"

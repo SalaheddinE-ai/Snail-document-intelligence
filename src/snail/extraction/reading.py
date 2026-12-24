@@ -250,6 +250,33 @@ class PageReader:
             current = following
         return column
 
+    def _same_phrase(self, label: Block, right: Block) -> bool:
+        """Whether a scan only spread out the words, as in ``SUBJECT  TERMS``."""
+
+        box, cell = label.bbox, right.bbox
+        if box is None or cell is None or label.confidence is not None:
+            return False
+        close = cell.x0 - box.x1 < max(0.015, 1.2 * _height(box))
+        return (
+            close
+            and not label.text.rstrip().endswith((":", ".", "°"))
+            and not right.metadata.get("ruled_above")
+            and len(right.text) > 3
+            and right.text.isalpha()
+            and label.text.isupper() == right.text.isupper()
+        )
+
+    def _lists_changes(self, header: Block) -> bool:
+        """Whether a header row is the one of a history of changes."""
+
+        box = header.bbox
+        assert box is not None
+        return any(
+            re.match(r"(description|nature|motif|changes?|modifications?)\b", fold(other.text))
+            for other in self.blocks
+            if other.bbox is not None and abs(other.bbox.y0 - box.y0) < 0.5 * _height(box)
+        )
+
     def _in_column(self, header: Block) -> list[Block]:
         """Lines under the header of a table, whose text is centred."""
 
@@ -428,6 +455,8 @@ class PageReader:
             and fold(right.text).split(" ")[0].strip(" :") in _HEADERS
             and ":" not in block.text + right.text
         )
+        if right is not None and self._same_phrase(block, right):
+            return
         if right is not None and not header_row and not self.is_label(right.text):
             piece = trimmed(right, 0, len(right.text))
             if piece is not None:
@@ -443,7 +472,7 @@ class PageReader:
             yield self._whole(piece, "below")
             return
         rows = [line for line in column if accepts is None or accepts(line.text.strip())]
-        if len(rows) < 2:
+        if len(rows) < 2 and not self._lists_changes(block):
             yield self._short(piece, "below")
             return
         for row in rows:

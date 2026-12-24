@@ -94,6 +94,17 @@ def test_a_centred_history_offers_its_latest_revision_first() -> None:
     assert fields["revision"].metadata["candidates"] == ["2.0", "1.0"]
 
 
+def test_a_history_with_one_readable_row_is_not_trusted() -> None:
+    fields = extract(pages([(0.1, 0.1, "VERSION"), (0.4, 0.1, "DESCRIPTION"), (0.8, 0.1, "DATE"),
+                            (0.12, 0.12, "--"), (0.4, 0.12, "Original version"), (0.79, 0.12, "6/1/95"), *BODY]))
+    assert fields["issue_date"].status == "needs_review"
+
+
+def test_words_spread_out_by_a_scan_are_not_a_label_and_its_value() -> None:
+    title = extract(pages([(0.1, 0.1, "SUBJECT"), (0.18, 0.1, "TERMS"), *BODY]))["title"]
+    assert (title.value, title.status) != ("TERMS", "proposed")
+
+
 # Dates -----------------------------------------------------------------------------------
 
 
@@ -158,10 +169,16 @@ def test_a_revision_found_only_far_in_the_document_is_not_trusted() -> None:
     assert extract(pages(*[BODY] * 4, far))["revision"].status == "proposed"
 
 
+def test_a_wrong_text_far_in_the_document_does_not_hide_a_suggestion() -> None:
+    far = [(0.1, 0.1, "Date: approve"), *BODY]
+    date = extract(pages([(0.6, 0.1, "27 August 1998"), *BODY], *[BODY] * 4, far))["issue_date"]
+    assert (date.value, date.status) == ("1998-08-27", "needs_review")
+
+
 # Pages -----------------------------------------------------------------------------------
 
 
-def _pdf(path: Path, content: str) -> Path:
+def write_pdf(path: Path, content: str) -> Path:
     """A one-page PDF drawn by ``content``."""
 
     objects = [
@@ -187,7 +204,7 @@ def _lines(path: Path, tmp_path: Path) -> list[Block]:
 
 
 def test_text_written_up_the_page_stays_in_one_piece(tmp_path: Path) -> None:
-    path = _pdf(tmp_path / "a.pdf", "BT /F 12 Tf 0 1 -1 0 50 300 Tm (ANSSI-PA-108) Tj ET "
+    path = write_pdf(tmp_path / "a.pdf", "BT /F 12 Tf 0 1 -1 0 50 300 Tm (ANSSI-PA-108) Tj ET "
                                     "BT /F 12 Tf 200 500 Td (Industrial systems) Tj ET")
     blocks = {block.text: block.metadata for block in _lines(path, tmp_path)}
     assert blocks["ANSSI-PA-108"] == {"turned": True}
@@ -196,7 +213,7 @@ def test_text_written_up_the_page_stays_in_one_piece(tmp_path: Path) -> None:
 
 def test_a_drawing_behind_the_title_does_not_cut_it(tmp_path: Path) -> None:
     zigzag = " ".join(f"{100 + 4 * step} {495 + 20 * (step % 2)} l" for step in range(1, 60))
-    path = _pdf(tmp_path / "a.pdf", f"100 495 m {zigzag} S 240 500 m 240 505 l S "
+    path = write_pdf(tmp_path / "a.pdf", f"100 495 m {zigzag} S 240 500 m 240 505 l S "
                                     "BT /F 20 Tf 200 500 Td (DETECTION DOCTRINE OF SYSTEMS) Tj ET")
     assert [block.text for block in _lines(path, tmp_path)] == ["DETECTION DOCTRINE OF SYSTEMS"]
 

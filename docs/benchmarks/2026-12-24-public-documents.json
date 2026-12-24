@@ -1,0 +1,4661 @@
+{
+ "note": "Real public documents, first five pages. \"before\" is main at d039e63; \"first_run\" is the only run of the held-out half before anything was known of it; \"after\" follows the correction of the two silent errors that it showed.",
+ "dev": {
+  "before": {
+   "documents": 18,
+   "pages_read": 5,
+   "refused": 3,
+   "fields": 72,
+   "correct": 25,
+   "correct_in_review": 2,
+   "abstained": 41,
+   "silent_error": 4,
+   "per_document": [
+    {
+     "id": "anssi-pa-084",
+     "split": "dev",
+     "source": "ANSSI",
+     "seconds": 9.0,
+     "refused": "Page 2 of 'anssi-pa-084.pdf' has insufficient text (1 < 20 chars) and no fallback produced usable text (pypdfium2:text=insufficient_text; rapidocr:ocr=insufficient_text)",
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "ANSSI-PA-084"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "DOCTRINE DE DÉTECTION POUR LES SYSTÈMES INDUSTRIELS"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "abstained",
+       "expected": [
+        "1.0"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2020-12-03"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "anssi-pa-108",
+     "split": "dev",
+     "source": "ANSSI",
+     "seconds": 8.8,
+     "refused": "Page 2 of 'anssi-pa-108.pdf' has insufficient text (0 < 20 chars) and no fallback produced usable text (pypdfium2:text=insufficient_text; rapidocr:ocr=insufficient_text)",
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "ANSSI-PA-108"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "LA CYBERSÉCURITÉ DES SYSTÈMES INDUSTRIELS – MESURES DÉTAILLÉES"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "abstained",
+       "expected": [
+        "2.0"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2025-11-27"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "bnl-80184",
+     "split": "dev",
+     "source": "Brookhaven",
+     "seconds": 18.3,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "BNL-90924-2010-IR",
+        "C-A/AP/#370"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "R&D ERL: Cryogenic System"
+       ],
+       "found": "C-A/AP",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "edf-655",
+     "split": "dev",
+     "source": "EDF",
+     "seconds": 1.5,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "D458517061655"
+       ],
+       "found": "D458517061655",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "Règles générales d'exploitation applicables au dossier de mise en service partielle référencé D458517058244"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "CP"
+       ],
+       "found": "CP",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "edf-h30575713",
+     "split": "dev",
+     "source": "EDF",
+     "seconds": 1.9,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "H-30575713-2022-000215"
+       ],
+       "found": "H-30575713-2022-000215",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "DOSSIER D'EXÉCUTION - AMÉNAGEMENT D'ARTIGUES - TRAVAUX 2023-2024"
+       ],
+       "found": "NOTE TECHNIQUE",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "A"
+       ],
+       "found": "A",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": [
+        "2022-10-21"
+       ],
+       "found": "2022-10-21",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "edf-rge0",
+     "split": "dev",
+     "source": "EDF",
+     "seconds": 1.7,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "D455112000264"
+       ],
+       "found": "D455112000264",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "REGLES GENERALES D'EXPLOITATION (RGE) CNPE DE FLAMANVILLE 3 CHAPITRE 0 DES RGE - ARCHITECTURE ET REGLES D'UTILISATION",
+        "CHAPITRE 0 DES RGE - ARCHITECTURE ET REGLES D'UTILISATION"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "9P"
+       ],
+       "found": "9P",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "faa-120-16e",
+     "split": "dev",
+     "source": "FAA",
+     "seconds": 2.3,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "120-16E"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct",
+       "expected": [
+        "Air Carrier Maintenance Programs"
+       ],
+       "found": "Air Carrier Maintenance Programs",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2011-06-07"
+       ],
+       "found": "6/7/11",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "faa-120-77",
+     "split": "dev",
+     "source": "FAA",
+     "seconds": 46.3,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "120-77"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "silent_error",
+       "expected": [
+        "MAINTENANCE AND ALTERATION DATA"
+       ],
+       "found": "MAINTENANCE AND ALTERATION Date: 10/7/02 DATA",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2002-10-07"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "faa-121-22d",
+     "split": "dev",
+     "source": "FAA",
+     "seconds": 1.8,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "121-22D"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "silent_error",
+       "expected": [
+        "Maintenance Review Boards, Maintenance Type Boards, and Original Equipment Manufacturer/Type Certificate Holder Recommended Maintenance Procedures"
+       ],
+       "found": "Maintenance Review Boards,",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2024-05-31"
+       ],
+       "found": "5/31/24",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "nasa-std-5001b",
+     "split": "dev",
+     "source": "NASA",
+     "seconds": 1.1,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "NASA-STD-5001B"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "silent_error",
+       "expected": [
+        "STRUCTURAL DESIGN AND TEST FACTORS OF SAFETY FOR SPACEFLIGHT HARDWARE"
+       ],
+       "found": "Page",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "B"
+       ],
+       "found": "A",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "A",
+        "B"
+       ]
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2014-08-06"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "nasa-std-7009b",
+     "split": "dev",
+     "source": "NASA",
+     "seconds": 1.4,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "NASA-STD-7009B"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "STANDARD FOR MODELS AND SIMULATIONS"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "B"
+       ],
+       "found": "A",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "A",
+        "B"
+       ]
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2024-03-05"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1965-atp",
+     "split": "dev",
+     "source": "NASA archive",
+     "seconds": 0.4,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "ACCEPTANCE TEST PROCEDURE for FIFTH DIMENSION MULTICODER",
+        "ACCEPTANCE TEST PROCEDURE for FIFTH DIMENSION MULTICODER Model HDA4M-839"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "1965-09-26"
+       ],
+       "found": "C/'J",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1973-etp",
+     "split": "dev",
+     "source": "NASA archive",
+     "seconds": 0.4,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "ETP-1",
+        "NASA-CR-134125"
+       ],
+       "found": "ETP-1",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "ENGINEERING TEST PROCEDURE FOR THE PATIENT ASSIST DEVICE"
+       ],
+       "found": "PRICES SUECT O 0",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "silent_error",
+       "expected": null,
+       "found": "1973-10-19",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1976-atp",
+     "split": "dev",
+     "source": "NASA archive",
+     "seconds": 15.6,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "LEC-8124",
+        "NASA-CR-147830"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "ACCEPTANCE TEST PROCEDURE FOR SHUTTLE ACTUATORS SIMULATOR (ELEVON SUBSYSTEM)"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1981-parcls",
+     "split": "dev",
+     "source": "NASA archive",
+     "seconds": 0.9,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "SR-L1-00302",
+        "JSC-17390",
+        "LEMSCO-16677",
+        "E82-10090"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "\"AS-BUILT\" DESIGN SPECIFICATION FOR PARCLS",
+        "AS-BUILT DESIGN SPECIFICATION FOR PARCLS"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1998-amsu",
+     "split": "dev",
+     "source": "NASA archive",
+     "seconds": 6.9,
+     "refused": "Page 4 of 'ntrs-1998-amsu.pdf' has insufficient text (0 < 20 chars) and no fallback produced usable text (pypdfium2:text=insufficient_text; rapidocr:ocr=insufficient_text)",
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "AE-26156/10B"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "EOS/AMSU-A2, SYSTEM COMPREHENSIVE AND LIMITED PERFORMANCE TESTS TEST PROCEDURE",
+        "PROCESS SPECIFICATION EOS/AMSU-A2, SYSTEM COMPREHENSIVE AND LIMITED PERFORMANCE TESTS TEST PROCEDURE"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "abstained",
+       "expected": null,
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "1998-08-27"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "prc-0005",
+     "split": "dev",
+     "source": "NASA",
+     "seconds": 56.2,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "PRC-0005"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "Process Specification for the Manual Arc Welding of Carbon Steel and Nickel Alloy Hardware"
+       ],
+       "found": "Process Specification for the Manual Arc Welding",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "abstained",
+       "expected": [
+        "I"
+       ],
+       "found": "CHANGES",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "prc-0007",
+     "split": "dev",
+     "source": "NASA",
+     "seconds": 0.5,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "PRC-0007"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "Process Specification for the Manual ARC Welding of Developmental and Experimental Hardware"
+       ],
+       "found": "Process Specification for the Manual ARC Welding of",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "abstained",
+       "expected": [
+        "D"
+       ],
+       "found": "DESCRIPTION",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    }
+   ]
+  },
+  "after": {
+   "documents": 18,
+   "pages_read": 5,
+   "refused": 0,
+   "fields": 72,
+   "correct": 36,
+   "correct_in_review": 32,
+   "abstained": 4,
+   "silent_error": 0,
+   "per_document": [
+    {
+     "id": "anssi-pa-084",
+     "split": "dev",
+     "source": "ANSSI",
+     "seconds": 3.2,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "ANSSI-PA-084"
+       ],
+       "found": "ANSSI-PA-084",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "DOCTRINE DE DÉTECTION POUR LES SYSTÈMES INDUSTRIELS"
+       ],
+       "found": "DOCTRINE DE DÉTECTION POUR LES SYSTÈMES INDUSTRIELS",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "DOCTRINE DE DÉTECTION POUR LES SYSTÈMES INDUSTRIELS",
+        "Informations"
+       ]
+      },
+      "revision": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "1.0"
+       ],
+       "found": "1.0",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "2020-12-03"
+       ],
+       "found": "03/12/2020",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "2020-12-03",
+        "2020-03-12"
+       ]
+      }
+     }
+    },
+    {
+     "id": "anssi-pa-108",
+     "split": "dev",
+     "source": "ANSSI",
+     "seconds": 2.7,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "ANSSI-PA-108"
+       ],
+       "found": "ANSSI-PA-108",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "LA CYBERSÉCURITÉ DES SYSTÈMES INDUSTRIELS – MESURES DÉTAILLÉES"
+       ],
+       "found": "LA CYBERSÉCURITÉ DES SYSTÈMES INDUSTRIELS – MESURES DÉTAILLÉES",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "LA CYBERSÉCURITÉ DES SYSTÈMES INDUSTRIELS – MESURES DÉTAILLÉES",
+        "Informations"
+       ]
+      },
+      "revision": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "2.0"
+       ],
+       "found": "2.0",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "2.0",
+        "1.0"
+       ]
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "2025-11-27"
+       ],
+       "found": "2025-11-27",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "2025-11-27",
+        "2014-01-01"
+       ]
+      }
+     }
+    },
+    {
+     "id": "bnl-80184",
+     "split": "dev",
+     "source": "Brookhaven",
+     "seconds": 5.7,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "BNL-90924-2010-IR",
+        "C-A/AP/#370"
+       ],
+       "found": "BNL-90924-2010-IR",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "BNL-90924-2010-IR",
+        "C-A/AP/#370"
+       ]
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "R&D ERL: Cryogenic System"
+       ],
+       "found": "sectional heat flux density is approximately 0.3 W/cm2 throughout this interconnect. The interconnect is",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "sectional heat flux density is approximately 0.3 W/cm2 throughout this interconnect. The interconnect is",
+        "R&D ERL: Cryogenic System",
+        "Cryogenic System for the Energy Recovery Linac Facility",
+        "Another set of level probes is also mounted inside the"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "January 2010",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "edf-655",
+     "split": "dev",
+     "source": "EDF",
+     "seconds": 0.8,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "D458517061655"
+       ],
+       "found": "D458517061655",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "Règles générales d'exploitation applicables au dossier de mise en service partielle référencé D458517058244"
+       ],
+       "found": "Règles générales d’exploitation applicables au dossier de mise en service partielle référencé D458517058244",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "Règles générales d’exploitation applicables au dossier de mise en service partielle référencé D458517058244",
+        "NOTE Règles générales d’exploitation applicables au dossier de mise en service partielle référencé D458517058244",
+        "Document issu de la GED DPI Nucléaire le 20/04/2018",
+        "HISTORIQUE DES EVOLUTIONS DE LA NOTE"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "CP"
+       ],
+       "found": "CP",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "edf-h30575713",
+     "split": "dev",
+     "source": "EDF",
+     "seconds": 1.1,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "H-30575713-2022-000215"
+       ],
+       "found": "H-30575713-2022-000215",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "DOSSIER D'EXÉCUTION - AMÉNAGEMENT D'ARTIGUES - TRAVAUX 2023-2024"
+       ],
+       "found": "DOSSIER D'EXÉCUTION - AMÉNAGEMENT D'ARTIGUES - TRAVAUX 2023-2024",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "DOSSIER D'EXÉCUTION - AMÉNAGEMENT D'ARTIGUES - TRAVAUX 2023-2024",
+        "NOTE TECHNIQUE",
+        "Projet Travaux de maintenance aménagement d’Artigues",
+        "Auteur(s) [MARCHAND Anne-Laure] EOTP E112/AGGC15/EHARTIG-EEVD"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "A"
+       ],
+       "found": "A",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": [
+        "2022-10-21"
+       ],
+       "found": "2022-10-21",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "edf-rge0",
+     "split": "dev",
+     "source": "EDF",
+     "seconds": 0.9,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "D455112000264"
+       ],
+       "found": "D455112000264",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "REGLES GENERALES D'EXPLOITATION (RGE) CNPE DE FLAMANVILLE 3 CHAPITRE 0 DES RGE - ARCHITECTURE ET REGLES D'UTILISATION",
+        "CHAPITRE 0 DES RGE - ARCHITECTURE ET REGLES D'UTILISATION"
+       ],
+       "found": "REGLES GENERALES D’EXPLOITATION (RGE) CNPE DE FLAMANVILLE 3 CHAPITRE 0 DES RGE - ARCHITECTURE ET REGLES D'UTILISATION",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "REGLES GENERALES D’EXPLOITATION (RGE) CNPE DE FLAMANVILLE 3 CHAPITRE 0 DES RGE - ARCHITECTURE ET REGLES D'UTILISATION",
+        "REGLES GENERALES D’EXPLOITATION",
+        "@DF alan wr",
+        "Document issu de la GED DPI Nucléaire le 14/03/2023"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "9P"
+       ],
+       "found": "9P",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "faa-120-16e",
+     "split": "dev",
+     "source": "FAA",
+     "seconds": 1.0,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "120-16E"
+       ],
+       "found": "120-16E",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct",
+       "expected": [
+        "Air Carrier Maintenance Programs"
+       ],
+       "found": "Air Carrier Maintenance Programs",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "2011-06-07"
+       ],
+       "found": "6/7/11",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "2011-07-06",
+        "2011-06-07"
+       ]
+      }
+     }
+    },
+    {
+     "id": "faa-120-77",
+     "split": "dev",
+     "source": "FAA",
+     "seconds": 13.4,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "120-77"
+       ],
+       "found": "120-77",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "MAINTENANCE AND ALTERATION DATA"
+       ],
+       "found": "MAINTENANCE AND ALTERATION DATA",
+       "status": "needs_review",
+       "reason": "possibly_truncated",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "2002-10-07"
+       ],
+       "found": "10/7/02",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "2002-07-10",
+        "2002-10-07"
+       ]
+      }
+     }
+    },
+    {
+     "id": "faa-121-22d",
+     "split": "dev",
+     "source": "FAA",
+     "seconds": 0.8,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "121-22D"
+       ],
+       "found": "121-22D",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct",
+       "expected": [
+        "Maintenance Review Boards, Maintenance Type Boards, and Original Equipment Manufacturer/Type Certificate Holder Recommended Maintenance Procedures"
+       ],
+       "found": "Maintenance Review Boards, Maintenance Type Boards, and Original Equipment Manufacturer/Type Certificate Holder Recommended Maintenance Procedures",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": [
+        "2024-05-31"
+       ],
+       "found": "2024-05-31",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "nasa-std-5001b",
+     "split": "dev",
+     "source": "NASA",
+     "seconds": 0.5,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "NASA-STD-5001B"
+       ],
+       "found": "NASA-STD-5001B",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "STRUCTURAL DESIGN AND TEST FACTORS OF SAFETY FOR SPACEFLIGHT HARDWARE"
+       ],
+       "found": "DOCUMENT HISTORY LOG",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "DOCUMENT HISTORY LOG",
+        "NASA TECHNICAL STANDARD",
+        "STRUCTURAL DESIGN AND TEST FACTORS OF SAFETY FOR SPACEFLIGHT HARDWARE",
+        "Document Approval Date"
+       ]
+      },
+      "revision": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "B"
+       ],
+       "found": "A",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "A",
+        "B"
+       ]
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "2014-08-06"
+       ],
+       "found": "08-06-2014",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "2014-06-08",
+        "2014-08-06"
+       ]
+      }
+     }
+    },
+    {
+     "id": "nasa-std-7009b",
+     "split": "dev",
+     "source": "NASA",
+     "seconds": 0.7,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "NASA-STD-7009B"
+       ],
+       "found": "NASA-STD-7009B",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "STANDARD FOR MODELS AND SIMULATIONS"
+       ],
+       "found": "NASA TECHNICAL STANDARD",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "NASA TECHNICAL STANDARD",
+        "STANDARD FOR MODELS AND SIMULATIONS",
+        "DOCUMENT HISTORY LOG",
+        "NOT MEASUREMENT SENSITIVE"
+       ]
+      },
+      "revision": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "B"
+       ],
+       "found": "A",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "A",
+        "B"
+       ]
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "2024-03-05"
+       ],
+       "found": "2024-03-05",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1965-atp",
+     "split": "dev",
+     "source": "NASA archive",
+     "seconds": 0.1,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "ACCEPTANCE TEST PROCEDURE for FIFTH DIMENSION MULTICODER",
+        "ACCEPTANCE TEST PROCEDURE for FIFTH DIMENSION MULTICODER Model HDA4M-839"
+       ],
+       "found": "ELECTFiiCAL TE2T PqDCEDtJRE",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "ELECTFiiCAL TE2T PqDCEDtJRE",
+        "5-D Mode 1 ,HDA4:rl-833"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "1965-09-26"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1973-etp",
+     "split": "dev",
+     "source": "NASA archive",
+     "seconds": 0.2,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "ETP-1",
+        "NASA-CR-134125"
+       ],
+       "found": "ETP-1",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "ENGINEERING TEST PROCEDURE FOR THE PATIENT ASSIST DEVICE"
+       ],
+       "found": "SwRI Project No. 13-3702-001",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "SwRI Project No. 13-3702-001",
+        "ENGINEERING TEST PROCEDURE FOR THE PATIENT ASSIST DEVICE",
+        "Contract No. NAS9-13582",
+        "(0sothest IeseacP Inst.) 28 P RCCSCL 09 3/09 22859"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "1973-10-19",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1976-atp",
+     "split": "dev",
+     "source": "NASA archive",
+     "seconds": 5.1,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "LEC-8124",
+        "NASA-CR-147830"
+       ],
+       "found": "LEC-8124",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "LEC-8124",
+        "N76-28240",
+        "JSC-11095"
+       ]
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "ACCEPTANCE TEST PROCEDURE FOR SHUTTLE ACTUATORS SIMULATOR (ELEVON SUBSYSTEM)"
+       ],
+       "found": "SUBSYSTEM) (Lockheed Elec-}ronics Co.) 224 p",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "SUBSYSTEM) (Lockheed Elec-}ronics Co.) 224 p",
+        "Job Order 35-479",
+        "NASA-CR-147 830) ACCEPTANCE TEST PROCEDURE FOR SHUTTLE ACTUATORS SIMULATOR (ELEYON",
+        "CSCL 14B 03/09"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "(THIS ISSUE)",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1981-parcls",
+     "split": "dev",
+     "source": "NASA archive",
+     "seconds": 0.5,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "SR-L1-00302",
+        "JSC-17390",
+        "LEMSCO-16677",
+        "E82-10090"
+       ],
+       "found": "SR-L1-00302",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "SR-L1-00302",
+        "JSC-17390",
+        "N82-21642"
+       ]
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "\"AS-BUILT\" DESIGN SPECIFICATION FOR PARCLS",
+        "AS-BUILT DESIGN SPECIFICATION FOR PARCLS"
+       ],
+       "found": "AgRISTARS",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "AgRISTARS",
+        "AS-BUILT\" DESIGN SPECIFICATION FOR PARCLS",
+        "A Joint Program for Agriculture and Resources Inventory Surveys Through Aerospace Remote Sensing",
+        "M. A. Tompkins"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "June 1981",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1998-amsu",
+     "split": "dev",
+     "source": "NASA archive",
+     "seconds": 2.9,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "AE-26156/10B"
+       ],
+       "found": "AE-26156/10B",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "AE-26156/10B",
+        "AE-26156110A",
+        "GSE-2",
+        "GSE-3"
+       ]
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "EOS/AMSU-A2, SYSTEM COMPREHENSIVE AND LIMITED PERFORMANCE TESTS TEST PROCEDURE",
+        "PROCESS SPECIFICATION EOS/AMSU-A2, SYSTEM COMPREHENSIVE AND LIMITED PERFORMANCE TESTS TEST PROCEDURE"
+       ],
+       "found": "EOS/AMSU-A2, SYSTEM COMPREHENSIVE AND LIMITED PERFORMANCE TESTS TEST PROCEDURE",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "EOS/AMSU-A2, SYSTEM COMPREHENSIVE AND LIMITED PERFORMANCE TESTS TEST PROCEDURE",
+        "Electronic Systems Plant",
+        "AE-26156/10B 27 August 1998",
+        "P.O. Box 296 Azusa, California 91702-0296"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "1998-08-27"
+       ],
+       "found": "1998-08-27",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "prc-0005",
+     "split": "dev",
+     "source": "NASA",
+     "seconds": 17.6,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "PRC-0005"
+       ],
+       "found": "PRC-0005",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "Process Specification for the Manual Arc Welding of Carbon Steel and Nickel Alloy Hardware"
+       ],
+       "found": "Process Specification for the Manual Arc Welding of Carbon Steel and Nickel Alloy Hardware",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "I"
+       ],
+       "found": "I",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "March 2026",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "prc-0007",
+     "split": "dev",
+     "source": "NASA",
+     "seconds": 0.4,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "PRC-0007"
+       ],
+       "found": "PRC-0007",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "Process Specification for the Manual ARC Welding of Developmental and Experimental Hardware"
+       ],
+       "found": "Process Specification for the Manual ARC Welding of Developmental and Experimental Hardware",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "Process Specification for the Manual ARC Welding of Developmental and Experimental Hardware",
+        "VERSION Baseline Original version",
+        "C Major revision of document; changed the scope from"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "D"
+       ],
+       "found": "D",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "June 2020",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    }
+   ]
+  }
+ },
+ "held_out": {
+  "before": {
+   "documents": 18,
+   "pages_read": 5,
+   "refused": 3,
+   "fields": 72,
+   "correct": 22,
+   "correct_in_review": 2,
+   "abstained": 45,
+   "silent_error": 3,
+   "per_document": [
+    {
+     "id": "anssi-pa-087",
+     "split": "held_out",
+     "source": "ANSSI",
+     "seconds": 2.1,
+     "refused": "Page 2 of 'anssi-pa-087.pdf' has insufficient text (1 < 20 chars) and no fallback produced usable text (pypdfium2:text=insufficient_text; rapidocr:ocr=insufficient_text)",
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "ANSSI-PA-087"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "RECOMMANDATIONS RELATIVES À LA SÉCURITÉ DES (SYSTÈMES D') OBJETS CONNECTÉS"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "abstained",
+       "expected": [
+        "1.0"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2021-08-27"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "anssi-pa-72",
+     "split": "held_out",
+     "source": "ANSSI",
+     "seconds": 2.2,
+     "refused": "Page 2 of 'anssi-pa-72.pdf' has insufficient text (0 < 20 chars) and no fallback produced usable text (pypdfium2:text=insufficient_text; rapidocr:ocr=insufficient_text)",
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "ANSSI-PA-72"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "RECOMMANDATIONS SUR LA SÉCURISATION DES SYSTÈMES DE CONTRÔLE D'ACCÈS PHYSIQUE ET DE VIDÉOPROTECTION"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "abstained",
+       "expected": [
+        "2.0"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2020-03-04"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "edf-244",
+     "split": "held_out",
+     "source": "EDF",
+     "seconds": 0.8,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "D458517058244"
+       ],
+       "found": "D458517058244",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "Dossier de mise en service partielle de l'EPR Flamanville 3 – Activités liées à l'utilisation de vapeur issue de Flamanville 1-2 dans le cadre des essais à chaud (EAC) du circuit secondaire"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "CP"
+       ],
+       "found": "CP",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "edf-dossier3",
+     "split": "held_out",
+     "source": "EDF",
+     "seconds": 0.6,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "H-30575713-2021-000075"
+       ],
+       "found": "H-30575713-2021-000075",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "DOSSIER D'EXECUTION POUR LES TRAVAUX ET L'ABAISSEMENT DE LA RETENUE DE THURIES"
+       ],
+       "found": "NOTE TECHNIQUE",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "A"
+       ],
+       "found": "A",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": [
+        "2021-11-19"
+       ],
+       "found": "2021-11-19",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "edf-pres",
+     "split": "held_out",
+     "source": "EDF",
+     "seconds": 0.5,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "D305115025828"
+       ],
+       "found": "D305115025828",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "DOSSIER DE DEMANDE DE MISE EN SERVICE PARTIELLE DE L'EPR FLAMANVILLE 3 – NOTE DE PRESENTATION DU DOSSIER"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "HP"
+       ],
+       "found": "HP",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "faa-129-4a",
+     "split": "held_out",
+     "source": "FAA",
+     "seconds": 0.3,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "129-4A"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "silent_error",
+       "expected": [
+        "Maintenance Programs for U.S.-Registered Aircraft Operated Under 14 CFR Part 129"
+       ],
+       "found": "Maintenance Programs for",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2009-09-30"
+       ],
+       "found": "9/30/09",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "faa-20-77a",
+     "split": "held_out",
+     "source": "FAA",
+     "seconds": 0.1,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "20-77A"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct",
+       "expected": [
+        "Use of Manufacturers' Maintenance Manuals"
+       ],
+       "found": "Use of Manufacturers’ Maintenance Manuals",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2007-04-06"
+       ],
+       "found": "4/6/07",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "faa-43-9d",
+     "split": "held_out",
+     "source": "FAA",
+     "seconds": 0.6,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "43-9D"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "silent_error",
+       "expected": [
+        "Maintenance Records and FAA Form 8130-3 Return to Service"
+       ],
+       "found": "Maintenance Records and FAA",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2025-09-22"
+       ],
+       "found": "9/22/25",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "fnal-en-416",
+     "split": "held_out",
+     "source": "Fermilab",
+     "seconds": 6.5,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "3823.115-EN-416",
+        "3823.115- EN-416",
+        "EN-416"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "PIPE SIZING: FOR SOLENOID/VLPC CRYOGENIC SYSTEMS"
+       ],
+       "found": "Russ Rucinski and SteveSakla",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "1995-02-20"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "nasa-std-6016b",
+     "split": "held_out",
+     "source": "NASA",
+     "seconds": 0.3,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "NASA-STD-6016B"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "STANDARD MATERIALS AND PROCESSES REQUIREMENTS FOR SPACECRAFT"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "B"
+       ],
+       "found": "A",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "A",
+        "B"
+       ]
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2020-05-14"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1975-hassel",
+     "split": "held_out",
+     "source": "NASA archive",
+     "seconds": 0.1,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "LEC-5968",
+        "JSC-09629",
+        "NASA-CR-141776"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "TEST PROCEDURE FOR HASSELBLAD FIELD IRRADIANCE"
+       ],
+       "found": "TERMS",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "TERMS",
+        "PAGE"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "PREPARED BY",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "PREPARED BY",
+        "April"
+       ]
+      }
+     }
+    },
+    {
+     "id": "ntrs-1975-tp005",
+     "split": "held_out",
+     "source": "NASA archive",
+     "seconds": 0.2,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "TP-005-TF",
+        "NASA-CR-120590"
+       ],
+       "found": "Documents",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      },
+      "title": {
+       "outcome": "silent_error",
+       "expected": [
+        "TRACK/TRAIN DYNAMICS TEST PROCEDURE TRANSFER FUNCTION TEST"
+       ],
+       "found": "Page",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "1975-01-06"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1978-fm",
+     "split": "held_out",
+     "source": "NASA archive",
+     "seconds": 0.1,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "LEC-11783",
+        "NASA-CR-151694"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "ORBITER S-BAND FM SYSTEM CONSOLE TEST PROCEDURE"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1999-amsu",
+     "split": "held_out",
+     "source": "NASA archive",
+     "seconds": 2.6,
+     "refused": "Page 2 of 'ntrs-1999-amsu.pdf' has insufficient text (8 < 20 chars) and no fallback produced usable text (pypdfium2:text=insufficient_text; rapidocr:ocr=insufficient_text)",
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "11409",
+        "CR-1999-209497",
+        "NASA/CR-1999-209497"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "Integrated Advanced Microwave Sounding Unit-A (AMSU-A)",
+        "Integrated Advanced Microwave Sounding Unit-A (AMSU-A) Performance Verification Report Initial Comprehensive Performance Test Report",
+        "Integrated Advanced Microwave Sounding Unit-A (AMSU-A) Performance Verification Report"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "abstained",
+       "expected": null,
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "1998-02-24"
+       ],
+       "found": null,
+       "status": null,
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "prc-0001",
+     "split": "held_out",
+     "source": "NASA",
+     "seconds": 11.8,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "PRC-0001"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "Process Specification for the Manual Arc Welding of Aluminum Alloy Hardware"
+       ],
+       "found": "Welding of Aluminum Alloy Hardware",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "abstained",
+       "expected": [
+        "J"
+       ],
+       "found": "DESCRIPTION",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "prc-0002",
+     "split": "held_out",
+     "source": "NASA",
+     "seconds": 9.8,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "PRC-0002"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "Process Specification for the Manual Arc Welding of Titanium Alloy Hardware"
+       ],
+       "found": "Welding of Titanium Alloy Hardware",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "abstained",
+       "expected": [
+        "E"
+       ],
+       "found": "DESCRIPTION",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "prc-0009",
+     "split": "held_out",
+     "source": "NASA",
+     "seconds": 0.2,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "PRC-0009"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "Process Specification for the Resistance Spot Welding of Battery and Electronic Assemblies"
+       ],
+       "found": "Structural Engineering Division",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "abstained",
+       "expected": [
+        "E"
+       ],
+       "found": "CHANGES",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "slac-cryo",
+     "split": "held_out",
+     "source": "SLAC",
+     "seconds": 0.4,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "SLAC-I-730-0A06S-008-R002",
+        "668"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "Cryogenic Requirements"
+       ],
+       "found": "Cryogenic Requirements",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "abstained",
+       "expected": [
+        "2476",
+        "R002"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2022-02-07"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    }
+   ]
+  },
+  "first_run": {
+   "documents": 18,
+   "pages_read": 5,
+   "refused": 0,
+   "fields": 72,
+   "correct": 37,
+   "correct_in_review": 23,
+   "abstained": 10,
+   "silent_error": 2,
+   "per_document": [
+    {
+     "id": "anssi-pa-087",
+     "split": "held_out",
+     "source": "ANSSI",
+     "seconds": 1.9,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "ANSSI-PA-087"
+       ],
+       "found": "ANSSI-PA-087",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "RECOMMANDATIONS RELATIVES À LA SÉCURITÉ DES (SYSTÈMES D') OBJETS CONNECTÉS"
+       ],
+       "found": "RECOMMANDATIONS RELATIVES À LA SÉCURITÉ DES (SYSTÈMES D') OBJETS CONNECTÉS",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "RECOMMANDATIONS RELATIVES À LA SÉCURITÉ DES (SYSTÈMES D') OBJETS CONNECTÉS",
+        "Informations"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "1.0"
+       ],
+       "found": "1.0",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": [
+        "2021-08-27"
+       ],
+       "found": "2021-08-27",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "anssi-pa-72",
+     "split": "held_out",
+     "source": "ANSSI",
+     "seconds": 1.5,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "ANSSI-PA-72"
+       ],
+       "found": "ANSSI-PA-72",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "RECOMMANDATIONS SUR LA SÉCURISATION DES SYSTÈMES DE CONTRÔLE D'ACCÈS PHYSIQUE ET DE VIDÉOPROTECTION"
+       ],
+       "found": "RECOMMANDATIONS SUR LA SÉCURISATION DES SYSTÈMES DE CONTRÔLE D'ACCÈS PHYSIQUE ET DE VIDÉOPROTECTION",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "RECOMMANDATIONS SUR LA SÉCURISATION DES SYSTÈMES DE CONTRÔLE D'ACCÈS PHYSIQUE ET DE VIDÉOPROTECTION",
+        "Informations"
+       ]
+      },
+      "revision": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "2.0"
+       ],
+       "found": "2.0",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "2.0",
+        "1.0"
+       ]
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2020-03-04"
+       ],
+       "found": "2012-11-19",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "2012-11-19",
+        "04/03/2020"
+       ]
+      }
+     }
+    },
+    {
+     "id": "edf-244",
+     "split": "held_out",
+     "source": "EDF",
+     "seconds": 0.6,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "D458517058244"
+       ],
+       "found": "D458517058244",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "Dossier de mise en service partielle de l'EPR Flamanville 3 – Activités liées à l'utilisation de vapeur issue de Flamanville 1-2 dans le cadre des essais à chaud (EAC) du circuit secondaire"
+       ],
+       "found": "ELEMENTS DE GESTION",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "ELEMENTS DE GESTION",
+        "Document issu de la GED DPI Nucléaire le 20/04/2018",
+        "Dossier de mise en service partielle de l’EPR Flamanville 3 – Activités liées à l’utilisation de vapeur issue de Flamanville 1-2 dans le cadre des essais à chaud (EAC) du circuit secondaire",
+        "BPE DTFA3"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "CP"
+       ],
+       "found": "CP",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "edf-dossier3",
+     "split": "held_out",
+     "source": "EDF",
+     "seconds": 0.4,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "H-30575713-2021-000075"
+       ],
+       "found": "H-30575713-2021-000075",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "DOSSIER D'EXECUTION POUR LES TRAVAUX ET L'ABAISSEMENT DE LA RETENUE DE THURIES"
+       ],
+       "found": "DOSSIER D’EXECUTION POUR LES TRAVAUX ET L’ABAISSEMENT DE LA RETENUE DE THURIES",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "DOSSIER D’EXECUTION POUR LES TRAVAUX ET L’ABAISSEMENT DE LA RETENUE DE THURIES",
+        "DOSSIER D’EXECUTION POUR LES TRAVAUX ET L’ABAISSEMENT DE LA RETENUE",
+        "NOTE TECHNIQUE",
+        "Auteur(s) TRIPOZ Stéphane"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "A"
+       ],
+       "found": "A",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": [
+        "2021-11-19"
+       ],
+       "found": "2021-11-19",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "edf-pres",
+     "split": "held_out",
+     "source": "EDF",
+     "seconds": 0.5,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "D305115025828"
+       ],
+       "found": "D305115025828",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "DOSSIER DE DEMANDE DE MISE EN SERVICE PARTIELLE DE L'EPR FLAMANVILLE 3 – NOTE DE PRESENTATION DU DOSSIER"
+       ],
+       "found": "DOSSIER DE DEMANDE DE MISE EN SERVICE PARTIELLE DE L’EPR FLAMANVILLE 3 – NOTE DE PRESENTATION DU DOSSIER",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "DOSSIER DE DEMANDE DE MISE EN SERVICE PARTIELLE DE L’EPR FLAMANVILLE 3 – NOTE DE PRESENTATION DU DOSSIER",
+        "NOTE D’ETUDE",
+        "NOTE D’ETUDE DOSSIER DE DEMANDE DE MISE EN SERVICE PARTIELLE DE L’EPR FLAMANVILLE 3 – NOTE DE PRESENTATION DU DOSSIER",
+        "HISTORIQUE DES EVOLUTIONS DE LA NOTE"
+       ]
+      },
+      "revision": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "HP"
+       ],
+       "found": "HP",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "HP",
+        "AP"
+       ]
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "faa-129-4a",
+     "split": "held_out",
+     "source": "FAA",
+     "seconds": 0.3,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "129-4A"
+       ],
+       "found": "129-4A",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct",
+       "expected": [
+        "Maintenance Programs for U.S.-Registered Aircraft Operated Under 14 CFR Part 129"
+       ],
+       "found": "Maintenance Programs for U.S.-Registered Aircraft Operated Under 14 CFR Part 129",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": [
+        "2009-09-30"
+       ],
+       "found": "2009-09-30",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "faa-20-77a",
+     "split": "held_out",
+     "source": "FAA",
+     "seconds": 0.1,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "20-77A"
+       ],
+       "found": "20-77A",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct",
+       "expected": [
+        "Use of Manufacturers' Maintenance Manuals"
+       ],
+       "found": "Use of Manufacturers’ Maintenance Manuals",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "2007-04-06"
+       ],
+       "found": "4/6/07",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "2007-06-04",
+        "2007-04-06"
+       ]
+      }
+     }
+    },
+    {
+     "id": "faa-43-9d",
+     "split": "held_out",
+     "source": "FAA",
+     "seconds": 0.5,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "43-9D"
+       ],
+       "found": "43-9D",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct",
+       "expected": [
+        "Maintenance Records and FAA Form 8130-3 Return to Service"
+       ],
+       "found": "Maintenance Records and FAA Form 8130-3 Return to Service",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": [
+        "2025-09-22"
+       ],
+       "found": "2025-09-22",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "fnal-en-416",
+     "split": "held_out",
+     "source": "Fermilab",
+     "seconds": 5.4,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "3823.115-EN-416",
+        "3823.115- EN-416",
+        "EN-416"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "PIPE SIZING: FOR SOLENOID/VLPC CRYOGENIC SYSTEMS"
+       ],
+       "found": "PRELIMINARY BUILDING TRANSFER LINE DESIGNS",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "PRELIMINARY BUILDING TRANSFER LINE DESIGNS",
+        "PRELIMINARY B ILDING TRANSFER LIN o SIGNS",
+        "105 pipe 5/8\" OD x 0.049\" He supply",
+        "He Cool down/Quench Return"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "1995-02-20"
+       ],
+       "found": "1995-02-20",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "nasa-std-6016b",
+     "split": "held_out",
+     "source": "NASA",
+     "seconds": 0.3,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "NASA-STD-6016B"
+       ],
+       "found": "NASA-STD-6016B",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "STANDARD MATERIALS AND PROCESSES REQUIREMENTS FOR SPACECRAFT"
+       ],
+       "found": "DOCUMENT HISTORY LOG",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "DOCUMENT HISTORY LOG",
+        "NASA TECHNICAL STANDARD",
+        "STANDARD MATERIALS AND PROCESSES REQUIREMENTS FOR SPACECRAFT",
+        "METRIC/SI (ENGLISH)"
+       ]
+      },
+      "revision": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "B"
+       ],
+       "found": "A",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "A",
+        "B"
+       ]
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "2020-05-14"
+       ],
+       "found": "2020-05-14",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1975-hassel",
+     "split": "held_out",
+     "source": "NASA archive",
+     "seconds": 0.1,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "LEC-5968",
+        "JSC-09629",
+        "NASA-CR-141776"
+       ],
+       "found": "LEC-5968",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "LEC-5968",
+        "NAS-9-12200",
+        "N75-22685",
+        "G3/35"
+       ]
+      },
+      "title": {
+       "outcome": "silent_error",
+       "expected": [
+        "TEST PROCEDURE FOR HASSELBLAD FIELD IRRADIANCE"
+       ],
+       "found": "TERMS",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "(THIS",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "(THIS",
+        "PREPARED BY",
+        "April"
+       ]
+      }
+     }
+    },
+    {
+     "id": "ntrs-1975-tp005",
+     "split": "held_out",
+     "source": "NASA archive",
+     "seconds": 0.3,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "TP-005-TF",
+        "NASA-CR-120590"
+       ],
+       "found": "Documents",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "TRACK/TRAIN DYNAMICS TEST PROCEDURE TRANSFER FUNCTION TEST"
+       ],
+       "found": "3.0 SUPPORT REQUIREMENTS",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "3.0 SUPPORT REQUIREMENTS",
+        "1.0 SCOPE",
+        "3.1 Handling Equipment . . 3.2 Test Equipment . . . . . . . . . . . .. 3.3 Reference Documents 3.4 Facility Requirements",
+        "5.0 OPERATIONS"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "1975-01-06"
+       ],
+       "found": "1975-01-06",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1978-fm",
+     "split": "held_out",
+     "source": "NASA archive",
+     "seconds": 0.2,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "LEC-11783",
+        "NASA-CR-151694"
+       ],
+       "found": "N78-21338",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "ORBITER S-BAND FM SYSTEM CONSOLE TEST PROCEDURE"
+       ],
+       "found": "ORBITER S - BAND FM SYSTEM",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "ORBITER S - BAND FM SYSTEM",
+        "CONSOLE. TEST PROCEDURE",
+        "Job Order 14-409",
+        "(11ASA-CF.-15I694) CONSOLE TEST PROCEDURE (Lockhe p Co.) 4' p HC A03/MF A01"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "February 1978",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1999-amsu",
+     "split": "held_out",
+     "source": "NASA archive",
+     "seconds": 2.2,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "11409",
+        "CR-1999-209497",
+        "NASA/CR-1999-209497"
+       ],
+       "found": "CR-1999-209497",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "CR-1999-209497",
+        "NAS5-32314",
+        "11.SUPPLEMENTARY"
+       ]
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "Integrated Advanced Microwave Sounding Unit-A (AMSU-A)",
+        "Integrated Advanced Microwave Sounding Unit-A (AMSU-A) Performance Verification Report Initial Comprehensive Performance Test Report",
+        "Integrated Advanced Microwave Sounding Unit-A (AMSU-A) Performance Verification Report"
+       ],
+       "found": "Report, Initial Comprehensive",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "Report, Initial Comprehensive",
+        "Aerojet 1100 W. Hollyvale Azusa, CA 91702",
+        "I 1409 24 February 1999",
+        "Integrated Advanced Microwave Sounding Unit-A (AMSU-A) Performance Initial Comprehensive PIN 1331200-2-1T, SIN 1051A2"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "1998-02-24"
+       ],
+       "found": "I 3. REPORT",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "prc-0001",
+     "split": "held_out",
+     "source": "NASA",
+     "seconds": 10.1,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "PRC-0001"
+       ],
+       "found": "PRC-0001",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "Process Specification for the Manual Arc Welding of Aluminum Alloy Hardware"
+       ],
+       "found": "Process Specification for the Manual Arc Welding of Aluminum Alloy Hardware",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "Process Specification for the Manual Arc Welding of Aluminum Alloy Hardware",
+        "Process Specification for the ManualArc Welding of Aluminum Alloy Hardware"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "J"
+       ],
+       "found": "J",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "1998-04-20",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "1998-04-20",
+        "1995-04-06"
+       ]
+      }
+     }
+    },
+    {
+     "id": "prc-0002",
+     "split": "held_out",
+     "source": "NASA",
+     "seconds": 10.4,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "PRC-0002"
+       ],
+       "found": "PRC-0002",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "Process Specification for the Manual Arc Welding of Titanium Alloy Hardware"
+       ],
+       "found": "Process Specification for the Manual Arc Welding of Titanium Alloy Hardware",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "E"
+       ],
+       "found": "E",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "silent_error",
+       "expected": null,
+       "found": "1995-06-01",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "prc-0009",
+     "split": "held_out",
+     "source": "NASA",
+     "seconds": 0.2,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "PRC-0009"
+       ],
+       "found": "PRC-0009",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "Process Specification for the Resistance Spot Welding of Battery and Electronic Assemblies"
+       ],
+       "found": "Process Specification for the Resistance Spot Welding of Battery and Electronic Assemblies",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "E"
+       ],
+       "found": "E",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "December 2019",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "slac-cryo",
+     "split": "held_out",
+     "source": "SLAC",
+     "seconds": 0.4,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "SLAC-I-730-0A06S-008-R002",
+        "668"
+       ],
+       "found": "SLAC-I-730-0A06S-008-R002",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "Cryogenic Requirements"
+       ],
+       "found": "2 Requirements 2.1 Environmental and Engineering Controls",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "2 Requirements 2.1 Environmental and Engineering Controls",
+        "Cryogenic Requirements",
+        "1 Purpose",
+        "Cold burns (frostbite) Pressure explosions Chemical explosions or exposures (when hydrogen is present) Oxygen deficiency, which can lead to asphyxiation"
+       ]
+      },
+      "revision": {
+       "outcome": "abstained",
+       "expected": [
+        "2476",
+        "R002"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": [
+        "2022-02-07"
+       ],
+       "found": "2022-02-07",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    }
+   ]
+  },
+  "after": {
+   "documents": 18,
+   "pages_read": 5,
+   "refused": 0,
+   "fields": 72,
+   "correct": 37,
+   "correct_in_review": 25,
+   "abstained": 10,
+   "silent_error": 0,
+   "per_document": [
+    {
+     "id": "anssi-pa-087",
+     "split": "held_out",
+     "source": "ANSSI",
+     "seconds": 3.3,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "ANSSI-PA-087"
+       ],
+       "found": "ANSSI-PA-087",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "RECOMMANDATIONS RELATIVES À LA SÉCURITÉ DES (SYSTÈMES D') OBJETS CONNECTÉS"
+       ],
+       "found": "RECOMMANDATIONS RELATIVES À LA SÉCURITÉ DES (SYSTÈMES D') OBJETS CONNECTÉS",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "RECOMMANDATIONS RELATIVES À LA SÉCURITÉ DES (SYSTÈMES D') OBJETS CONNECTÉS",
+        "Informations"
+       ]
+      },
+      "revision": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "1.0"
+       ],
+       "found": "1.0",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "2021-08-27"
+       ],
+       "found": "2021-08-27",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "anssi-pa-72",
+     "split": "held_out",
+     "source": "ANSSI",
+     "seconds": 2.7,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "ANSSI-PA-72"
+       ],
+       "found": "ANSSI-PA-72",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "RECOMMANDATIONS SUR LA SÉCURISATION DES SYSTÈMES DE CONTRÔLE D'ACCÈS PHYSIQUE ET DE VIDÉOPROTECTION"
+       ],
+       "found": "RECOMMANDATIONS SUR LA SÉCURISATION DES SYSTÈMES DE CONTRÔLE D'ACCÈS PHYSIQUE ET DE VIDÉOPROTECTION",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "RECOMMANDATIONS SUR LA SÉCURISATION DES SYSTÈMES DE CONTRÔLE D'ACCÈS PHYSIQUE ET DE VIDÉOPROTECTION",
+        "Informations"
+       ]
+      },
+      "revision": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "2.0"
+       ],
+       "found": "2.0",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "2.0",
+        "1.0"
+       ]
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "2020-03-04"
+       ],
+       "found": "2012-11-19",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "2012-11-19",
+        "04/03/2020"
+       ]
+      }
+     }
+    },
+    {
+     "id": "edf-244",
+     "split": "held_out",
+     "source": "EDF",
+     "seconds": 1.0,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "D458517058244"
+       ],
+       "found": "D458517058244",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "Dossier de mise en service partielle de l'EPR Flamanville 3 – Activités liées à l'utilisation de vapeur issue de Flamanville 1-2 dans le cadre des essais à chaud (EAC) du circuit secondaire"
+       ],
+       "found": "ELEMENTS DE GESTION",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "ELEMENTS DE GESTION",
+        "Document issu de la GED DPI Nucléaire le 20/04/2018",
+        "Dossier de mise en service partielle de l’EPR Flamanville 3 – Activités liées à l’utilisation de vapeur issue de Flamanville 1-2 dans le cadre des essais à chaud (EAC) du circuit secondaire",
+        "BPE DTFA3"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "CP"
+       ],
+       "found": "CP",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "edf-dossier3",
+     "split": "held_out",
+     "source": "EDF",
+     "seconds": 0.8,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "H-30575713-2021-000075"
+       ],
+       "found": "H-30575713-2021-000075",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "DOSSIER D'EXECUTION POUR LES TRAVAUX ET L'ABAISSEMENT DE LA RETENUE DE THURIES"
+       ],
+       "found": "DOSSIER D’EXECUTION POUR LES TRAVAUX ET L’ABAISSEMENT DE LA RETENUE DE THURIES",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "DOSSIER D’EXECUTION POUR LES TRAVAUX ET L’ABAISSEMENT DE LA RETENUE DE THURIES",
+        "DOSSIER D’EXECUTION POUR LES TRAVAUX ET L’ABAISSEMENT DE LA RETENUE",
+        "NOTE TECHNIQUE",
+        "Auteur(s) TRIPOZ Stéphane"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "A"
+       ],
+       "found": "A",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": [
+        "2021-11-19"
+       ],
+       "found": "2021-11-19",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "edf-pres",
+     "split": "held_out",
+     "source": "EDF",
+     "seconds": 0.9,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "D305115025828"
+       ],
+       "found": "D305115025828",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "DOSSIER DE DEMANDE DE MISE EN SERVICE PARTIELLE DE L'EPR FLAMANVILLE 3 – NOTE DE PRESENTATION DU DOSSIER"
+       ],
+       "found": "DOSSIER DE DEMANDE DE MISE EN SERVICE PARTIELLE DE L’EPR FLAMANVILLE 3 – NOTE DE PRESENTATION DU DOSSIER",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "DOSSIER DE DEMANDE DE MISE EN SERVICE PARTIELLE DE L’EPR FLAMANVILLE 3 – NOTE DE PRESENTATION DU DOSSIER",
+        "NOTE D’ETUDE",
+        "NOTE D’ETUDE DOSSIER DE DEMANDE DE MISE EN SERVICE PARTIELLE DE L’EPR FLAMANVILLE 3 – NOTE DE PRESENTATION DU DOSSIER",
+        "HISTORIQUE DES EVOLUTIONS DE LA NOTE"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "HP"
+       ],
+       "found": "HP",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "faa-129-4a",
+     "split": "held_out",
+     "source": "FAA",
+     "seconds": 0.6,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "129-4A"
+       ],
+       "found": "129-4A",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct",
+       "expected": [
+        "Maintenance Programs for U.S.-Registered Aircraft Operated Under 14 CFR Part 129"
+       ],
+       "found": "Maintenance Programs for U.S.-Registered Aircraft Operated Under 14 CFR Part 129",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": [
+        "2009-09-30"
+       ],
+       "found": "2009-09-30",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "faa-20-77a",
+     "split": "held_out",
+     "source": "FAA",
+     "seconds": 0.2,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "20-77A"
+       ],
+       "found": "20-77A",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct",
+       "expected": [
+        "Use of Manufacturers' Maintenance Manuals"
+       ],
+       "found": "Use of Manufacturers’ Maintenance Manuals",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "2007-04-06"
+       ],
+       "found": "4/6/07",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "2007-06-04",
+        "2007-04-06"
+       ]
+      }
+     }
+    },
+    {
+     "id": "faa-43-9d",
+     "split": "held_out",
+     "source": "FAA",
+     "seconds": 0.9,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "43-9D"
+       ],
+       "found": "43-9D",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct",
+       "expected": [
+        "Maintenance Records and FAA Form 8130-3 Return to Service"
+       ],
+       "found": "Maintenance Records and FAA Form 8130-3 Return to Service",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": [
+        "2025-09-22"
+       ],
+       "found": "2025-09-22",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "fnal-en-416",
+     "split": "held_out",
+     "source": "Fermilab",
+     "seconds": 7.6,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "3823.115-EN-416",
+        "3823.115- EN-416",
+        "EN-416"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "PIPE SIZING: FOR SOLENOID/VLPC CRYOGENIC SYSTEMS"
+       ],
+       "found": "PRELIMINARY BUILDING TRANSFER LINE DESIGNS",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "PRELIMINARY BUILDING TRANSFER LINE DESIGNS",
+        "PRELIMINARY B ILDING TRANSFER LIN o SIGNS",
+        "105 pipe 5/8\" OD x 0.049\" He supply",
+        "He Cool down/Quench Return"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "1995-02-20"
+       ],
+       "found": "1995-02-20",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "nasa-std-6016b",
+     "split": "held_out",
+     "source": "NASA",
+     "seconds": 0.7,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "NASA-STD-6016B"
+       ],
+       "found": "NASA-STD-6016B",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "STANDARD MATERIALS AND PROCESSES REQUIREMENTS FOR SPACECRAFT"
+       ],
+       "found": "DOCUMENT HISTORY LOG",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "DOCUMENT HISTORY LOG",
+        "NASA TECHNICAL STANDARD",
+        "STANDARD MATERIALS AND PROCESSES REQUIREMENTS FOR SPACECRAFT",
+        "METRIC/SI (ENGLISH)"
+       ]
+      },
+      "revision": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "B"
+       ],
+       "found": "A",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "A",
+        "B"
+       ]
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "2020-05-14"
+       ],
+       "found": "2020-05-14",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1975-hassel",
+     "split": "held_out",
+     "source": "NASA archive",
+     "seconds": 0.2,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "LEC-5968",
+        "JSC-09629",
+        "NASA-CR-141776"
+       ],
+       "found": "LEC-5968",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "LEC-5968",
+        "NAS-9-12200",
+        "N75-22685",
+        "G3/35"
+       ]
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "TEST PROCEDURE FOR HASSELBLAD FIELD IRRADIANCE"
+       ],
+       "found": "TEST PROCEDURE FOR HASSELBLAD FIELD IRRADIANCE",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "TEST PROCEDURE FOR HASSELBLAD FIELD IRRADIANCE",
+        "TECHNICAL REPORT.INDEX/ABSTRACT (See instructions on reverse side.)",
+        "THIS DOCUMENT DEFINES THE PROCEDURE FOR DETERMINING THE UNIFORMITY",
+        "NASA CR-/--// 7 7"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "(THIS",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "(THIS",
+        "PREPARED BY",
+        "April"
+       ]
+      }
+     }
+    },
+    {
+     "id": "ntrs-1975-tp005",
+     "split": "held_out",
+     "source": "NASA archive",
+     "seconds": 0.7,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "TP-005-TF",
+        "NASA-CR-120590"
+       ],
+       "found": "Documents",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "TRACK/TRAIN DYNAMICS TEST PROCEDURE TRANSFER FUNCTION TEST"
+       ],
+       "found": "3.0 SUPPORT REQUIREMENTS",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "3.0 SUPPORT REQUIREMENTS",
+        "1.0 SCOPE",
+        "3.1 Handling Equipment . . 3.2 Test Equipment . . . . . . . . . . . .. 3.3 Reference Documents 3.4 Facility Requirements",
+        "5.0 OPERATIONS"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "1975-01-06"
+       ],
+       "found": "1975-01-06",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1978-fm",
+     "split": "held_out",
+     "source": "NASA archive",
+     "seconds": 0.3,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "abstained",
+       "expected": [
+        "LEC-11783",
+        "NASA-CR-151694"
+       ],
+       "found": "N78-21338",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "ORBITER S-BAND FM SYSTEM CONSOLE TEST PROCEDURE"
+       ],
+       "found": "ORBITER S - BAND FM SYSTEM",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "ORBITER S - BAND FM SYSTEM",
+        "CONSOLE. TEST PROCEDURE",
+        "Job Order 14-409",
+        "(11ASA-CF.-15I694) CONSOLE TEST PROCEDURE (Lockhe p Co.) 4' p HC A03/MF A01"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "February 1978",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "ntrs-1999-amsu",
+     "split": "held_out",
+     "source": "NASA archive",
+     "seconds": 3.8,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "11409",
+        "CR-1999-209497",
+        "NASA/CR-1999-209497"
+       ],
+       "found": "CR-1999-209497",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "CR-1999-209497",
+        "NAS5-32314",
+        "11.SUPPLEMENTARY"
+       ]
+      },
+      "title": {
+       "outcome": "abstained",
+       "expected": [
+        "Integrated Advanced Microwave Sounding Unit-A (AMSU-A)",
+        "Integrated Advanced Microwave Sounding Unit-A (AMSU-A) Performance Verification Report Initial Comprehensive Performance Test Report",
+        "Integrated Advanced Microwave Sounding Unit-A (AMSU-A) Performance Verification Report"
+       ],
+       "found": "Report, Initial Comprehensive",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "Report, Initial Comprehensive",
+        "Aerojet 1100 W. Hollyvale Azusa, CA 91702",
+        "I 1409 24 February 1999",
+        "Integrated Advanced Microwave Sounding Unit-A (AMSU-A) Performance Initial Comprehensive PIN 1331200-2-1T, SIN 1051A2"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": null,
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "abstained",
+       "expected": [
+        "1998-02-24"
+       ],
+       "found": "I 3. REPORT",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "prc-0001",
+     "split": "held_out",
+     "source": "NASA",
+     "seconds": 15.6,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "PRC-0001"
+       ],
+       "found": "PRC-0001",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "Process Specification for the Manual Arc Welding of Aluminum Alloy Hardware"
+       ],
+       "found": "Process Specification for the Manual Arc Welding of Aluminum Alloy Hardware",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "Process Specification for the Manual Arc Welding of Aluminum Alloy Hardware",
+        "Process Specification for the ManualArc Welding of Aluminum Alloy Hardware"
+       ]
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "J"
+       ],
+       "found": "J",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "1998-04-20",
+       "status": "needs_review",
+       "reason": "conflict",
+       "choices": [
+        "1998-04-20",
+        "1995-04-06"
+       ]
+      }
+     }
+    },
+    {
+     "id": "prc-0002",
+     "split": "held_out",
+     "source": "NASA",
+     "seconds": 17.2,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "PRC-0002"
+       ],
+       "found": "PRC-0002",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "Process Specification for the Manual Arc Welding of Titanium Alloy Hardware"
+       ],
+       "found": "Process Specification for the Manual Arc Welding of Titanium Alloy Hardware",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "E"
+       ],
+       "found": "E",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "1995-06-01",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "prc-0009",
+     "split": "held_out",
+     "source": "NASA",
+     "seconds": 0.4,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct",
+       "expected": [
+        "PRC-0009"
+       ],
+       "found": "PRC-0009",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "Process Specification for the Resistance Spot Welding of Battery and Electronic Assemblies"
+       ],
+       "found": "Process Specification for the Resistance Spot Welding of Battery and Electronic Assemblies",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "revision": {
+       "outcome": "correct",
+       "expected": [
+        "E"
+       ],
+       "found": "E",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": null,
+       "found": "December 2019",
+       "status": "needs_review",
+       "reason": "schema_violation",
+       "choices": []
+      }
+     }
+    },
+    {
+     "id": "slac-cryo",
+     "split": "held_out",
+     "source": "SLAC",
+     "seconds": 0.8,
+     "refused": null,
+     "fields": {
+      "reference": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "SLAC-I-730-0A06S-008-R002",
+        "668"
+       ],
+       "found": "SLAC-I-730-0A06S-008-R002",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": []
+      },
+      "title": {
+       "outcome": "correct_in_review",
+       "expected": [
+        "Cryogenic Requirements"
+       ],
+       "found": "2 Requirements 2.1 Environmental and Engineering Controls",
+       "status": "needs_review",
+       "reason": "ambiguous",
+       "choices": [
+        "2 Requirements 2.1 Environmental and Engineering Controls",
+        "Cryogenic Requirements",
+        "1 Purpose",
+        "Cold burns (frostbite) Pressure explosions Chemical explosions or exposures (when hydrogen is present) Oxygen deficiency, which can lead to asphyxiation"
+       ]
+      },
+      "revision": {
+       "outcome": "abstained",
+       "expected": [
+        "2476",
+        "R002"
+       ],
+       "found": null,
+       "status": "needs_review",
+       "reason": "missing_evidence",
+       "choices": []
+      },
+      "issue_date": {
+       "outcome": "correct",
+       "expected": [
+        "2022-02-07"
+       ],
+       "found": "2022-02-07",
+       "status": "proposed",
+       "reason": null,
+       "choices": []
+      }
+     }
+    }
+   ]
+  }
+ }
+}
