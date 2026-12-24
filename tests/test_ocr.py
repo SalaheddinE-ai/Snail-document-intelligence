@@ -172,6 +172,7 @@ def test_rapidocr_scanned_pdf_routes_through_router_and_extracts_evidence(
         "parse",
         "layout",
         "extract",
+        "review",
     ]
     parse_stage = outcome.run.stages[0]
     assert parse_stage.engine == "parser-router"

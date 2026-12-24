@@ -4,7 +4,8 @@ Rules are ordinary JSON Schema properties extended with ``x-snail-extract``.
 
 - ``strategy: "label"``: ``labels`` lists the wordings to look for, by language.
   The value is read on the same line, in the cell on the right or in the cell
-  below. An optional ``pattern`` must match the whole value.
+  below. An optional ``pattern`` must match the whole value. ``fallback:
+  "heading"`` suggests the largest text of the first page, always for review.
 - ``strategy: "regex"``: ``pattern`` is applied to every line and must capture a
   named group ``value`` (or group 1, or the whole match).
 
@@ -53,6 +54,7 @@ DEFAULT_SCHEMA: dict[str, Any] = {
                     "en": ["title", "document title", "subject"],
                     "fr": ["titre", "titre du document", "objet", "désignation", "intitulé"],
                 },
+                "fallback": "heading",
             },
         },
         "revision": {

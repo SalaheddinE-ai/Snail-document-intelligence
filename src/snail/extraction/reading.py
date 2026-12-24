@@ -14,6 +14,7 @@ from typing import Literal
 
 from snail.domain.models import BBox, Block, Document
 from snail.extraction.values import fold
+from snail.verification.evidence import join_lines
 
 MAX_EXTRA_LINES = 4
 _ALIGNED = 0.012
@@ -21,7 +22,7 @@ _CELL_BREAK = re.compile(r"\s{2,}|\t|\s\|\s")
 _LABEL_LIKE = re.compile(r"[^\W\d][\w .°'’/()-]{0,34}\s?:(?:\s|$)")
 _SEPARATOR = r"(?P<sep>\s*[:=]\s*|\s+[-–—]\s+)"
 
-Place = Literal["line", "right", "below", "history", "sentence"]
+Place = Literal["line", "right", "below", "history", "sentence", "heading"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,10 +44,12 @@ class Found:
 
     pieces: tuple[Piece, ...]
     place: Place
+    cut: bool = False
+    """Whether the value may go on somewhere else."""
 
     @property
     def text(self) -> str:
-        return " ".join(piece.text for piece in self.pieces)
+        return join_lines([piece.text for piece in self.pieces])
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,6 +124,7 @@ class PageReader:
         if block.bbox is None:
             return [], True
         lines = [block]
+        next_row = False
         while (following := self._next_line(lines[-1])) is not None:
             box, last = following.bbox, lines[-1].bbox
             assert box is not None and last is not None
@@ -128,7 +132,13 @@ class PageReader:
             same_size = min(_height(last), _height(box)) > 0.6 * size
             if box.y0 - last.y1 > 0.75 * size or not same_size:
                 break
-            if self.is_label(following.text):
+            if self.is_label(following.text) or following.metadata.get("ruled_above"):
+                break
+            left = self._beside(following, left=True)
+            # Inside a ruled cell, only the next border ends the value.
+            if left is not None and not block.metadata.get("ruled_above"):
+                if not self.is_label(left.text) and self._beside(block, left=True):
+                    next_row = True  # another row, or a label on two lines?
                 break
             lines.append(following)
             if len(lines) > MAX_EXTRA_LINES + 1:
@@ -146,20 +156,25 @@ class PageReader:
             kept.append(line)
         if len(kept) > MAX_EXTRA_LINES + 1:
             return [], False  # this is running text, not a value
-        return kept[1:], True
+        return kept[1:], not next_row
 
-    def _right_of(self, block: Block) -> Block | None:
+    def _beside(self, block: Block, *, left: bool = False) -> Block | None:
+        """Closest block of the same row, on the right or on the left."""
+
         box = block.bbox
         if box is None:
             return None
         row = []
         for other in self.blocks:
             cell = other.bbox
-            if cell is None or other is block or cell.x0 < box.x1 - 0.005:
+            if cell is None or other is block:
+                continue
+            distance = box.x0 - cell.x1 if left else cell.x0 - box.x1
+            if distance < -0.005:
                 continue
             shared = min(box.y1, cell.y1) - max(box.y0, cell.y0)
             if shared >= 0.5 * min(_height(box), _height(cell)):
-                row.append((cell.x0, other))
+                row.append((distance, other))
         return min(row, key=lambda item: item[0])[1] if row else None
 
     def _under(self, block: Block) -> list[Block]:
@@ -177,13 +192,36 @@ class PageReader:
         return column
 
     def _whole(self, piece: Piece, place: Place) -> Found:
+        if piece.end != len(piece.block.text.rstrip()):
+            return Found((piece,), place)
+        lines, certain = self.continuation(piece.block)
+        tails = [trimmed(line, 0, len(line.text)) for line in lines]
+        return Found((piece, *(tail for tail in tails if tail)), place, cut=not certain)
+
+    def _short(self, piece: Piece, place: Place) -> Found:
+        """A value of one word: it only goes on after a hyphen."""
+
         pieces = [piece]
         if piece.end == len(piece.block.text.rstrip()):
             for line in self.continuation(piece.block)[0]:
                 tail = trimmed(line, 0, len(line.text))
-                if tail is not None:
-                    pieces.append(tail)
+                if tail is None or not pieces[-1].text.endswith("-"):
+                    break
+                pieces.append(tail)
         return Found(tuple(pieces), place)
+
+    def heading(self) -> Found | None:
+        """The largest text of the page, when it is clearly larger."""
+
+        sized = [(_height(block.bbox), block) for block in self.blocks if block.bbox]
+        if len(sized) < 3:
+            return None
+        usual = sorted(height for height, _ in sized)[len(sized) // 2]
+        height, block = max(sized, key=lambda item: item[0])
+        piece = trimmed(block, 0, len(block.text))
+        if height < 1.3 * usual or piece is None or len(piece.text) < 5:
+            return None
+        return self._whole(piece, "heading")
 
     def after_labels(
         self, labels: Sequence[Label], *, one_line: bool, accepts: Callable[[str], bool] | None
@@ -225,7 +263,7 @@ class PageReader:
                 return
             # Without a separator, "Rev. C" is a value and "Title page" is not.
             if separator or (accepts is not None and accepts(value.text)):
-                found = Found((value,), "line") if one_line else self._whole(value, "line")
+                found = self._short(value, "line") if one_line else self._whole(value, "line")
                 yield found, label
             return
         for label in labels:
@@ -241,11 +279,11 @@ class PageReader:
     def _from_cells(
         self, block: Block, one_line: bool, accepts: Callable[[str], bool] | None
     ) -> Iterator[Found]:
-        right = self._right_of(block)
+        right = self._beside(block)
         if right is not None and not self.is_label(right.text):
             piece = trimmed(right, 0, len(right.text))
             if piece is not None:
-                yield Found((piece,), "right") if one_line else self._whole(piece, "right")
+                yield self._short(piece, "right") if one_line else self._whole(piece, "right")
             return
         column = self._under(block)
         if not column or self.is_label(column[0].text):
@@ -258,7 +296,7 @@ class PageReader:
             return
         rows = [line for line in column if accepts is None or accepts(line.text.strip())]
         place: Place = "history" if len(rows) > 1 else "below"
-        yield Found((piece,), place)
+        yield self._short(piece, place)
 
 
 def page_readers(document: Document, labels: Sequence[Label]) -> list[PageReader]:

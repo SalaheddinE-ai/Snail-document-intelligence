@@ -28,7 +28,7 @@ from snail.extraction.reading import (
     trimmed,
 )
 from snail.extraction.values import RULE_SECONDS, Reading, RuleClock, ValueReader
-from snail.verification.evidence import verify_evidence
+from snail.verification.evidence import join_lines, verify_evidence
 
 MIN_CONFIDENCE = 0.75
 _FLAGS: dict[str, int] = {
@@ -46,6 +46,7 @@ class _Rule:
     labels: tuple[Label, ...]
     required: bool
     values: ValueReader
+    heading: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,6 +119,8 @@ def _compile_rules(schema: Mapping[str, Any]) -> list[_Rule]:
             raise SchemaError(
                 f"Unsupported extraction strategy {strategy!r} for property {name!r}"
             )
+        if extract.get("fallback") not in (None, "heading"):
+            raise SchemaError(f"Unknown fallback for property {name!r}")
         rules.append(
             _Rule(
                 name=name,
@@ -126,6 +129,7 @@ def _compile_rules(schema: Mapping[str, Any]) -> list[_Rule]:
                 labels=_compile_label_rule(name, extract) if strategy == "label" else (),
                 required=name in required,
                 values=ValueReader(spec),
+                heading=extract.get("fallback") == "heading",
             )
         )
     if not rules:
@@ -143,13 +147,13 @@ def _split_over_lines(reader: PageReader, piece: Piece, end: int) -> tuple[Piece
     """Cut a value found in joined lines back into one piece per line."""
 
     pieces = [piece]
-    offset = len(piece.block.text)
+    joined = piece.block.text
     for line in reader.continuation(piece.block)[0]:
-        offset += 1
+        offset = len(join_lines([joined, line.text])) - len(line.text)
         tail = trimmed(line, 0, max(0, min(len(line.text), end - offset)))
         if tail is not None:
             pieces.append(tail)
-        offset += len(line.text)
+        joined = join_lines([joined, line.text])
     return tuple(pieces)
 
 
@@ -173,7 +177,7 @@ def _by_regex(
                 if piece.end == len(block.text.rstrip()):
                     lines, certain = reader.continuation(block)
                     if lines or not certain:
-                        joined = " ".join([block.text, *(line.text for line in lines)])
+                        joined = join_lines([block.text, *(line.text for line in lines)])
                         joined = joined if certain else joined + " x"
                         longer = rule.pattern.match(
                             joined, match.start(), timeout=clock.left()
@@ -246,6 +250,11 @@ def _by_label(
     ):
         if place in good:
             return good[place], doubt
+    if not refused and rule.heading and readers:
+        heading = readers[0].heading()
+        if heading is not None:
+            reading = rule.values.read(heading.text)
+            return [_Candidate(heading, reading)], "no label: taken from the largest text"
     return refused, None
 
 
@@ -297,6 +306,7 @@ class RegexRulesExtractor:
         try:
             if rule.strategy == "label":
                 candidates, doubt = _by_label(rule, readers, clock, language)
+                cut = any(item.found.cut for item in candidates)
             else:
                 pairs = _by_regex(rule, readers, clock)
                 candidates, cut = [pair[0] for pair in pairs], any(pair[1] for pair in pairs)

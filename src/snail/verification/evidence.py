@@ -2,7 +2,19 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from snail.domain.models import Block, Document, ExtractedField
+
+
+def join_lines(lines: Sequence[str]) -> str:
+    """Put the lines of one value together; a final hyphen joins two words."""
+
+    text = ""
+    for line in lines:
+        hyphen = len(text) > 1 and text[-1] == "-" and text[-2].isalnum()
+        text += line if not text or hyphen else f" {line}"
+    return text
 
 
 def _block_index(document: Document) -> dict[str, tuple[int, Block]]:
@@ -56,7 +68,7 @@ def verify_evidence(document: Document, field: ExtractedField) -> list[str]:
                 quotes.append([])
             quotes[-1].append(span.quote)
         written = str(field.metadata.get("raw_value", field.value))
-        if written not in (" ".join(parts) for parts in quotes):
+        if written not in (join_lines(parts) for parts in quotes):
             issues.append(f"value {written!r} is not what the evidence says")
     return issues
 
