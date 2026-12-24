@@ -149,6 +149,30 @@ def review(
 
 
 @app.command()
+def serve(
+    port: int = typer.Option(8000, min=1, max=65535, help="Port on this computer."),
+    data_dir: Path | None = typer.Option(
+        None,
+        "--data-dir",
+        help="Override SNAIL_DATA_DIR for this invocation.",
+    ),
+) -> None:
+    """Open the review workspace on this computer only (needs the 'api' extra)."""
+
+    try:
+        import uvicorn
+
+        from snail.api import create_app
+    except ImportError as exc:
+        typer.echo('Error: install the review workspace with pip install -e ".[api]"', err=True)
+        raise typer.Exit(code=1) from exc
+    settings = Settings(data_dir=data_dir) if data_dir is not None else Settings()
+    typer.echo(f"Snail is open on http://127.0.0.1:{port}")
+    # There is no login yet, so the server never listens on the network.
+    uvicorn.run(create_app(settings), host="127.0.0.1", port=port, log_level="warning")
+
+
+@app.command()
 def evaluate(
     out: Path | None = typer.Option(
         None,

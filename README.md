@@ -92,14 +92,16 @@ That contract drives the architecture:
 | Schema-driven extractor: labels (English and French), title blocks, values on several lines, regex | Implemented; measured on realistic documents |
 | Values checked against the JSON Schema (type, date, range, pattern), with a time limit per rule | Implemented and tested |
 | Scanned pictures inside digital pages | Read by OCR, or reported as unread |
-| Review queue filled with a reason for every uncertain field (`snail review`) | Implemented; decisions are not recorded yet |
+| Review queue filled with a reason for every uncertain field (`snail review`) | Implemented and tested |
+| Review workspace (`snail serve`): a shell of documents, a trail from each value to its place on the page | Implemented; tested in a browser |
+| Decisions: accept, correct, confirm an absence, undo; append-only log and export | Implemented and tested |
 | Deterministic evidence verifier (the quotes must say the value) | Implemented and tested |
 | SQLite persistence and JSON export with full provenance | Implemented and tested |
-| CLI (`version`, `doctor`, `parse`, `review`, `evaluate`, `benchmark`) | Implemented |
+| CLI (`version`, `doctor`, `parse`, `review`, `serve`, `evaluate`, `benchmark`) | Implemented |
 | Synthetic golden corpus v0 + evaluation harness (10 documents, 40 fields) | Implemented |
 | Parser benchmark (quality, latency, memory, licenses) | Implemented; synthetic fixtures only |
-| FastAPI health endpoint | Implemented |
-| VLM extraction, table reconstruction, cross-page stitching, semantic search, review UI, auth | Designed, not implemented |
+| FastAPI: documents, page pictures, decisions, export | Implemented; this computer only, no login |
+| VLM extraction, table reconstruction, cross-page stitching, semantic search, auth | Designed, not implemented |
 
 ### What Snail is not (yet)
 
@@ -183,10 +185,33 @@ document, run, stages, and fields in `<data-dir>/snail.sqlite3`, and writes a
 JSON export containing the document, fields, evidence spans, review items, and
 run metadata.
 
-### Run the API
+### Review the doubts
 
 ```bash
-uvicorn snail.api.app:app --reload
+snail serve --data-dir .snail
+# then open http://127.0.0.1:8000
+```
+
+![The shell: one chamber per document, one band per field, doubts in red](docs/assets/review-shell.png)
+
+Each document is a chamber of the shell and each field a band. Red means a doubt;
+white means that somebody decided. An empty shell offers the 30 fictional
+documents of the repository.
+
+![The trail goes from the value to the place where it was read](docs/assets/review-trace.png)
+
+Open a chamber to settle its doubts: accept, correct, confirm that the value is
+absent, or click the right line on the page. Snail checks the value, links it to
+its place and records who decided and when. Nothing is overwritten: *Undo* adds a
+revision, and the export holds the proposals, the decisions and what is still
+unresolved. The interface is in English and French.
+
+The server only answers on this computer, because there is no login yet. The
+reviewer is `SNAIL_REVIEWER`, or the name of the computer account.
+
+The JSON API is described at `http://127.0.0.1:8000/openapi.json`:
+
+```bash
 # GET http://127.0.0.1:8000/health
 ```
 
@@ -427,6 +452,7 @@ local `.env` file (ignored by Git).
 | `SNAIL_DATA_DIR` | `.snail` | Root for blobs and the SQLite database. |
 | `SNAIL_ENVIRONMENT` | `local` | Environment label used in diagnostics. |
 | `SNAIL_LOG_LEVEL` | `INFO` | Application log level. |
+| `SNAIL_REVIEWER` | computer account | Name recorded with each decision. |
 | `SNAIL_MAX_UPLOAD_MB` | `200` | Maximum accepted upload size (1–10240 MB). |
 
 `snail doctor` prints the resolved configuration without secrets.
@@ -454,7 +480,7 @@ confidence alone. The definition of done for changes is documented in
 | M2 — Multi-engine parsing | In progress | Router, local OCR, benchmark done; tables, reading order/cross-page stitching, VLM adapter open |
 | M3 — Grounded VLM extraction | Planned | Provider protocol, local/OpenAI-compatible adapters, schema-grounded output, injection tests |
 | M4 — Semantic enrichment | Planned | Block-aligned chunking, embeddings, hybrid retrieval, entities/glossary |
-| M5 — Review and outputs | Planned | Review policy, queue/audit, UI, document/review/export API, auth |
+| M5 — Review and outputs | In progress | Local review workspace, decision log and export done; login and other formats planned |
 | M6 — Hardening and release | Planned | Logging, threat model, limits, packaging, release notes, license gate |
 
 The full task list and acceptance criteria live in
@@ -472,8 +498,8 @@ The full task list and acceptance criteria live in
   extractor yet. Bilingual labels such as `Title / Titre` are not recognised.
 - Pages scanned at 90° are not turned, so their fields go to review.
 - Text drawn as vector outlines is neither read nor reported.
-- Review items are listed but cannot be resolved yet. There is no review UI, authentication, or multi-user
-  deployment story yet.
+- The workspace is for one person on one computer. There is no
+  authentication or multi-user deployment yet.
 - Exports are JSON only.
 - The 100% digital corpus score reflects synthetic fixtures and is not a claim
   about real documents.

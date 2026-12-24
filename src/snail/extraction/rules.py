@@ -208,17 +208,21 @@ def _language(rules: list[_Rule], readers: list[PageReader]) -> str:
     return seen.most_common(1)[0][0] if seen else ""
 
 
+def _one_line(rule: _Rule) -> bool:
+    spec = rule.values.spec
+    return (
+        rule.pattern is not None
+        or "format" in spec
+        or spec.get("type") in ("number", "integer")
+    )
+
+
 def _by_label(
     rule: _Rule, readers: list[PageReader], clock: RuleClock, language: str
 ) -> tuple[list[_Candidate], str | None]:
     """Return the candidates of the most reliable place, and a doubt if any."""
 
-    spec = rule.values.spec
-    one_line = (
-        rule.pattern is not None
-        or "format" in spec
-        or spec.get("type") in ("number", "integer")
-    )
+    one_line = _one_line(rule)
 
     def fits(text: str) -> bool:
         return bool(rule.pattern.fullmatch(text, timeout=clock.left()))
@@ -305,6 +309,43 @@ class RegexRulesExtractor:
         language = _language(rules, readers)
         fields = (self._field(document, rule, readers, language) for rule in rules)
         return [field for field in fields if field is not None]
+
+    def read_line(
+        self, document: Document, schema: dict[str, Any], name: str, block_id: str
+    ) -> tuple[Reading, list[EvidenceSpan], str]:
+        """Read field ``name`` in the line that a person pointed at.
+
+        Returns the reading, its evidence and the text of the document. The line
+        may hold the label and the value, the value alone, or only the label.
+        """
+
+        rules = _compile_rules(schema)
+        rule = next((rule for rule in rules if rule.name == name), None)
+        if rule is None:
+            raise SchemaError(f"The schema has no rule for {name!r}")
+        readers = page_readers(document, [label for rule in rules for label in rule.labels])
+        clock = RuleClock(self.rule_seconds)
+        pattern = rule.pattern if rule.strategy == "label" else None
+        for reader in readers:
+            block = next((block for block in reader.blocks if block.id == block_id), None)
+            if block is None:
+                continue
+            found = reader.pointed(
+                block,
+                one_line=_one_line(rule),
+                accepts=pattern
+                and (lambda text: bool(pattern.fullmatch(text, timeout=clock.left()))),
+            )
+            if found is None:
+                reading = Reading(
+                    block.text, "schema_violation", f"{block.text!r} does not look like {name!r}"
+                )
+                return reading, [], block.text
+            reading = rule.values.read(
+                found.text, day_first=_language(rules, readers) == "fr"
+            )
+            return reading, _evidence([_Candidate(found, reading)]), found.text
+        raise SchemaError(f"The document has no line {block_id!r}")
 
     def _field(
         self, document: Document, rule: _Rule, readers: list[PageReader], language: str

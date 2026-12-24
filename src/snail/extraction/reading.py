@@ -231,6 +231,32 @@ class PageReader:
             return None
         return self._whole(piece, "heading")
 
+    def pointed(
+        self, block: Block, *, one_line: bool, accepts: Callable[[str], bool] | None
+    ) -> Found | None:
+        """The value of a line that a person chose, label or not."""
+
+        label = _LABEL_LIKE.match(block.text)
+        piece = trimmed(block, label.end() if label else 0, len(block.text))
+        # A person may point at the label, even a bilingual one: "Rev. / Rév.".
+        only_label = label is None and all(
+            self.is_label(part) for part in re.split(r"\s/\s", block.text)
+        )
+        if piece is None or only_label:
+            return next(self._from_cells(block, one_line, accepts), None)
+        if not one_line:
+            return self._whole(piece, "line")
+        # "Rev 5" and "issued on 2026-07-02": keep the longest end that fits.
+        starts = [piece.start, *(gap.end() for gap in re.finditer(r"\s+", block.text))]
+        for start in starts:
+            if start < piece.start:
+                continue
+            value = Piece(block, start, piece.end)
+            found = self._short(value, "line")
+            if value.text and (accepts is None or accepts(found.text)):
+                return found
+        return None
+
     def after_labels(
         self, labels: Sequence[Label], *, one_line: bool, accepts: Callable[[str], bool] | None
     ) -> Iterator[tuple[Found, Label]]:

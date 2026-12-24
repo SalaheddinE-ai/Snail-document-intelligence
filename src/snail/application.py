@@ -48,6 +48,27 @@ class ParseOutcome:
         }
 
 
+def ingest_bytes(
+    data: bytes, filename: str, blob_store: LocalArtifactStore, *, max_upload_bytes: int
+) -> SourceBlob:
+    """Validate, hash, and store the bytes of a PDF."""
+
+    if len(data) > max_upload_bytes:
+        raise FileTooLargeError(
+            f"Input {filename!r} exceeds the limit of {max_upload_bytes} bytes"
+        )
+    if not data:
+        raise DocumentParseError(f"Input file {filename!r} is empty")
+    digest = blob_store.put_bytes(data)
+    return SourceBlob(
+        path=blob_store.path_for(digest),
+        sha256=digest,
+        filename=filename,
+        media_type=_PDF_MEDIA_TYPE,
+        size_bytes=len(data),
+    )
+
+
 def ingest_document(
     source_path: Path,
     blob_store: LocalArtifactStore,
@@ -76,18 +97,8 @@ def ingest_document(
             f"for {path.name!r})"
         )
 
-    data = path.read_bytes()
-    if len(data) > max_upload_bytes:
-        raise FileTooLargeError(
-            f"Input {path.name!r} exceeds the limit of {max_upload_bytes} bytes"
-        )
-    digest = blob_store.put_bytes(data)
-    return SourceBlob(
-        path=blob_store.path_for(digest),
-        sha256=digest,
-        filename=path.name,
-        media_type=media_type,
-        size_bytes=len(data),
+    return ingest_bytes(
+        path.read_bytes(), path.name, blob_store, max_upload_bytes=max_upload_bytes
     )
 
 
@@ -128,7 +139,9 @@ def execute_document(
         ExtractionStage(RegexRulesExtractor(), active_schema),
         ReviewStage(),
     ]
-    context, run = PipelineRunner(stages).run(PipelineContext(document=document))
+    context, run = PipelineRunner(stages).run(
+        PipelineContext(document=document, metadata={"schema": active_schema})
+    )
     run = run.model_copy(
         update={
             "stages": [parse_stage, *run.stages],

@@ -203,6 +203,31 @@ class ReviewItem(SnailModel):
         return self
 
 
+DecisionAction = Literal["accept", "edit", "reject", "restore"]
+
+
+class ReviewDecision(SnailModel):
+    """One entry of the append-only decision log of a field.
+
+    Revision 0 is what the extractor proposed; every decision adds a revision
+    that holds the whole state of the field, so nothing is ever overwritten.
+    ``rejected`` means that a person confirmed the value is not in the document.
+    """
+
+    run_id: str
+    document_id: str
+    field_name: str = Field(min_length=1)
+    revision: int = Field(ge=1)
+    action: DecisionAction
+    status: FieldStatus
+    value: Any = None
+    raw_value: str | None = None
+    evidence: list[EvidenceSpan] = Field(default_factory=list)
+    reviewer: str = Field(min_length=1)
+    note: str | None = None
+    created_at: datetime = Field(default_factory=utc_now)
+
+
 StageStatus = Literal["succeeded", "failed", "skipped"]
 RunStatus = Literal["succeeded", "failed"]
 

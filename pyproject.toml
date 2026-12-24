@@ -26,7 +26,11 @@ dependencies = [
 [project.optional-dependencies]
 api = [
   "fastapi>=0.110",
+  "pillow>=10.1",
   "uvicorn>=0.29",
+]
+e2e = [
+  "playwright>=1.45",
 ]
 ocr = [
   "pillow>=10.1",
@@ -50,10 +54,12 @@ snail = "snail.cli:app"
 where = ["src"]
 
 [tool.setuptools.package-data]
+"snail.api" = ["static/*"]
 "snail.evaluation" = ["realistic/*.pdf", "realistic/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["e2e: needs a browser (playwright)"]
 addopts = "-ra"
 
 [tool.ruff]

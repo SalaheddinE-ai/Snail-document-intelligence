@@ -9,7 +9,7 @@ from snail.api import create_app
 
 
 def test_health_endpoint() -> None:
-    client = TestClient(create_app())
+    client = TestClient(create_app(), base_url="http://localhost")
 
     response = client.get("/health")
 
