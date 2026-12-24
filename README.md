@@ -531,7 +531,8 @@ The full task list and acceptance criteria live in
 - Covers without labels only give suggestions, which a person must accept.
 - Old scans that carry a poor text layer are read from that layer, mistakes
   included. Pages scanned upside down (180°) are not turned.
-- Long scanned documents take about a minute or more on a laptop.
+- Long scanned documents are slow: up to seven minutes each on a laptop, with
+  three read at the same time.
 - Text drawn as vector outlines is neither read nor reported.
 - The workspace is for one person on one computer. There is no
   authentication or multi-user deployment yet.
