@@ -9,7 +9,7 @@ from pathlib import Path
 import typer
 
 from snail import __version__
-from snail.application import process_pdf, write_export
+from snail.application import build_parser, process_pdf, write_export
 from snail.config import Settings
 from snail.errors import SnailError
 from snail.extraction import load_schema
@@ -44,6 +44,8 @@ def doctor() -> None:
         "data_dir_exists": settings.data_dir.exists(),
         "log_level": settings.log_level,
         "max_upload_mb": settings.max_upload_mb,
+        "vision_model": settings.vlm_model,
+        "vision_model_may_be_remote": settings.vlm_allow_remote,
     }
     typer.echo(json.dumps(payload, indent=2, sort_keys=True))
 
@@ -87,6 +89,7 @@ def parse(
             pdf,
             blob_store=blob_store,
             max_upload_bytes=settings.max_upload_mb * 1024 * 1024,
+            parser=build_parser(settings),
             schema=extraction_schema,
         )
         repository = SnailRepository(settings.data_dir / "snail.sqlite3")
@@ -119,6 +122,7 @@ def parse(
         "status": outcome.run.status,
         "fields": len(outcome.context.extracted_fields),
         "needs_review": needs_review,
+        "tables": len(outcome.context.document.tables),
         "unread_pages": outcome.context.document.metadata.get("unread_pages", []),
         "document_path": str(settings.data_dir / "snail.sqlite3"),
     }
@@ -167,9 +171,14 @@ def serve(
         typer.echo('Error: install the review workspace with pip install -e ".[api]"', err=True)
         raise typer.Exit(code=1) from exc
     settings = Settings(data_dir=data_dir) if data_dir is not None else Settings()
+    try:
+        api = create_app(settings)
+    except SnailError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
     typer.echo(f"Snail is open on http://127.0.0.1:{port}")
     # There is no login yet, so the server never listens on the network.
-    uvicorn.run(create_app(settings), host="127.0.0.1", port=port, log_level="warning")
+    uvicorn.run(api, host="127.0.0.1", port=port, log_level="warning")
 
 
 @app.command()

@@ -1,6 +1,6 @@
 """Per-page parser router with explicit, recorded fallback.
 
-The router runs the configured engines (digital text, OCR, future VLM) over the
+The router runs the configured engines (digital text, OCR, an optional vision model) over the
 source blob and checks each page for a minimum amount of usable text. Pages
 below that threshold are replaced by the first fallback engine that produces a
 usable version of the same page. Every decision and failed attempt is recorded
@@ -18,6 +18,8 @@ Safety rules:
   by the fallback engines and its lines are added to the page; when none can
   read it, the page is listed in ``metadata["unread_pages"]`` so that missing
   fields say why.
+- A vision model is asked for one page at a time, and only for the pages that no
+  engine before it could read, up to its ``page_limit``.
 - Fallback engine parses are cached per document so a multi-page scan does not
   re-render the whole PDF once per weak page.
 """
@@ -55,6 +57,13 @@ def _error_text(exc: Exception) -> str:
     return f"{type(exc).__name__}: {exc}"
 
 
+def _usage(document: Document, number: int) -> dict[str, Any]:
+    """Time and tokens that a model needed for one page, when it says so."""
+
+    usage = document.metadata.get("usage", {}).get(str(number))
+    return {"usage": usage} if usage else {}
+
+
 def _picture_blocks(read: Page, page: Page, regions: list[BBox]) -> list[Block]:
     """Keep the lines inside ``regions`` that the page does not already have."""
 
@@ -74,7 +83,7 @@ class ParserRouter:
     """Route document pages across ordered parser engines.
 
     ``engines`` defaults to the digital PDFium parser followed by local OCR.
-    Additional engines (for example a VLM page parser) can be appended and will
+    Additional engines (for example ``VisionPageParser``) can be appended and will
     be tried in order for pages that remain below the text threshold.
     """
 
@@ -166,7 +175,24 @@ class ParserRouter:
             if page.number in pictures or _text_chars(page) < self.min_page_chars
         }
 
-        def load_fallback(index: int) -> tuple[Document | None, str | None]:
+        asked: dict[int, int] = {}
+
+        def load_page(index: int, number: int) -> tuple[Document | None, str | None]:
+            """Ask an engine that reads page by page, within its limit."""
+
+            engine = candidates[index]
+            limit = getattr(engine, "page_limit", None)
+            if limit is not None and asked.get(index, 0) >= limit:
+                return None, f"the limit of {limit} pages per document was reached"
+            asked[index] = asked.get(index, 0) + 1
+            try:
+                return engine.parse_pages(source, {number}), None  # type: ignore[attr-defined]
+            except Exception as exc:
+                return None, _error_text(exc)
+
+        def load_fallback(index: int, number: int) -> tuple[Document | None, str | None]:
+            if getattr(candidates[index], "page_by_page", False):
+                return load_page(index, number)
             if index in results:
                 return results[index], None
             if index in failures:
@@ -195,7 +221,7 @@ class ParserRouter:
             regions = pictures[page.number]
             report: dict[str, Any] = {"count": len(regions), "added_blocks": 0}
             for index in range(base_index + 1, len(candidates)):
-                parsed, error = load_fallback(index)
+                parsed, error = load_fallback(index, page.number)
                 read = next(
                     (item for item in parsed.pages if item.number == page.number), None
                 ) if parsed is not None else None
@@ -205,6 +231,7 @@ class ParserRouter:
                 added = _picture_blocks(read, page, regions)
                 report.pop("error", None)
                 report |= {"read_by": candidates[index].name, "added_blocks": len(added)}
+                report |= _usage(parsed, page.number) if parsed is not None else {}
                 return page.model_copy(update={"blocks": [*page.blocks, *added]}), report
             unread_pages.append(page.number)
             return page, report
@@ -228,7 +255,7 @@ class ParserRouter:
             if selected_page is None:
                 for index in range(base_index + 1, len(candidates)):
                     engine = candidates[index]
-                    fallback_doc, fallback_error = load_fallback(index)
+                    fallback_doc, fallback_error = load_fallback(index, page.number)
                     if fallback_doc is None:
                         attempts.append(
                             {
@@ -264,6 +291,7 @@ class ParserRouter:
                             **_engine_info(engine),
                             "outcome": "usable" if usable else "insufficient_text",
                             "text_chars": chars,
+                            **_usage(fallback_doc, page.number),
                         }
                     )
                     if usable:
@@ -314,11 +342,16 @@ class ParserRouter:
         if len(problems) == len(base_document.pages):
             raise ParserRoutingError(problems[0])
 
+        rules = base_document.metadata.get("rules", {})
         engine_infos = [_engine_info(engine) for engine in candidates]
         routing: dict[str, Any] = {
             "primary": {
                 **_engine_info(base_engine),
-                "metadata": dict(base_document.metadata),
+                "metadata": {
+                    key: value
+                    for key, value in base_document.metadata.items()
+                    if key != "rules"
+                },
             },
             "engines": engine_infos,
             "document_fallbacks": document_fallbacks,
@@ -337,6 +370,12 @@ class ParserRouter:
                     "routing": routing,
                     "unread_pages": sorted(unread_pages),
                     "pages_without_text": without_text,
+                    "rules": {
+                        str(decision["page_number"]): rules[str(decision["page_number"])]
+                        for decision in decisions
+                        if decision["source"] != "fallback"
+                        and str(decision["page_number"]) in rules
+                    },
                 },
             }
         )

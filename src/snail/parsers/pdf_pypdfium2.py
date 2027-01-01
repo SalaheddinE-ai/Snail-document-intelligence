@@ -35,6 +35,8 @@ _GAP_PER_HEIGHT = 1.35
 _MIN_GAP_POINTS = 7.0
 _RULE_POINTS = 2.0
 _MAX_BORDER_SEGMENTS = 16
+# A page with more lines than this is a drawing, not a page of tables.
+_MAX_RULES = 6000
 _LINE_BREAK_HYPHEN = "\ufffe"
 _MIN_PICTURE_AREA = 0.05
 _MIN_TEXT_OVER_PICTURE = 20
@@ -139,6 +141,13 @@ class _Rules:
                 self._horizontal.append(((y0 + y1) / 2, x0, x1))
         self._vertical.sort()
         self._horizontal.sort()
+
+    def lines(self) -> dict[str, list[tuple[float, float, float]]] | None:
+        """Lines as ``(place, start, end)``, or ``None`` when there are too many."""
+
+        if len(self._vertical) + len(self._horizontal) > _MAX_RULES:
+            return None
+        return {"vertical": self._vertical, "horizontal": self._horizontal}
 
     @staticmethod
     def _crossed(
@@ -349,6 +358,7 @@ class Pypdfium2Parser:
                 raise DocumentParseError(f"PDF {source.filename!r} has no pages")
             pages: list[Page] = []
             pictures: dict[str, list[dict[str, float]]] = {}
+            ruled: dict[str, dict[str, list[tuple[float, float, float]]] | None] = {}
             for page_index in range(page_count):
                 page = pdf[page_index]
                 try:
@@ -357,12 +367,15 @@ class Pypdfium2Parser:
                         raise DocumentParseError(
                             f"PDF {source.filename!r} page {page_index + 1} has invalid size"
                         )
-                    blocks = self._extract_page_blocks(
+                    blocks, rules = self._extract_page_blocks(
                         page,
                         page_number=page_index + 1,
                         page_width=width,
                         page_height=height,
                     )
+                    lines = rules.lines()
+                    if lines is None or (lines["vertical"] and lines["horizontal"]):
+                        ruled[str(page_index + 1)] = lines
                     regions = _unread_pictures(page, blocks, width, height)
                     if regions:
                         pictures[str(page_index + 1)] = [box.model_dump() for box in regions]
@@ -396,6 +409,7 @@ class Pypdfium2Parser:
                 "parser": ENGINE_NAME,
                 "parser_version": _ENGINE_VERSION,
                 "unread_pictures": pictures,
+                "rules": ruled,
             },
         )
 
@@ -406,11 +420,11 @@ class Pypdfium2Parser:
         page_number: int,
         page_width: float,
         page_height: float,
-    ) -> list[Block]:
+    ) -> tuple[list[Block], _Rules]:
         textpage = page.get_textpage()
         try:
             rules = _Rules(page, page_width, page_height)
             extractor = _PageExtractor(page_width, page_height, rules)
-            return extractor.extract(page_number, textpage)
+            return extractor.extract(page_number, textpage), rules
         finally:
             textpage.close()

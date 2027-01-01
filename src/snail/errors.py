@@ -13,6 +13,10 @@ class OcrUnavailableError(DocumentParseError):
     """Raised when OCR is required but the optional engine is not installed."""
 
 
+class VisionModelError(DocumentParseError):
+    """Raised when a vision model cannot be reached or gives an unusable answer."""
+
+
 class ParserRoutingError(DocumentParseError):
     """Raised when no parser in the router can produce usable pages."""
 

@@ -22,7 +22,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from snail import __version__
-from snail.application import execute_document, ingest_bytes
+from snail.application import build_parser, execute_document, ingest_bytes
 from snail.config import Settings
 from snail.errors import (
     ArtifactIntegrityError,
@@ -59,6 +59,7 @@ class _Service:
         self.settings = settings
         self.max_bytes = settings.max_upload_mb * 1024 * 1024
         self.blobs = LocalArtifactStore(settings.data_dir / "blobs")
+        self.parser = build_parser(settings)
         self._pdf = Lock()
         self._opening = Lock()
         self._repository: SnailRepository | None = None
@@ -83,7 +84,7 @@ class _Service:
             )
             if known is not None:
                 return {"run_id": known["run_id"], "already_known": True}
-            outcome = execute_document(source)
+            outcome = execute_document(source, parser=self.parser)
         self.repository.save_execution(context=outcome.context, run=outcome.run)
         if outcome.run.status != "succeeded":
             raise SnailError("The document was read but its fields could not be extracted")

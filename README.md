@@ -11,7 +11,7 @@ extract schema-validated fields with source citations, and keep humans in contro
 
 [![CI](https://img.shields.io/github/actions/workflow/status/SalaheddinE-ai/Snail-document-intelligence/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/SalaheddinE-ai/Snail-document-intelligence/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11%2B-1f6feb?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![Status](https://img.shields.io/badge/status-M2%20in%20progress-e8a35c?style=flat-square)](docs/backlog.md)
+[![Status](https://img.shields.io/badge/status-M2%20implemented-e8a35c?style=flat-square)](docs/backlog.md)
 [![License](https://img.shields.io/badge/license-MIT-0b3d91?style=flat-square)](LICENSE)
 
 [Quick start](#quick-start) &nbsp;•&nbsp;
@@ -25,13 +25,14 @@ extract schema-validated fields with source citations, and keep humans in contro
 
 ---
 
-> **Project status — M1 complete, M2 in progress (v0.1.0).**
-> The digital and scanned PDF paths work end to end on synthetic fixtures:
-> ingest and hash, per-page parsing and OCR fallback, baseline reading order,
-> evidence-backed rule extraction, SQLite persistence, JSON export, evaluation,
-> and parser benchmarking. VLM extraction, tables, cross-page stitching,
-> semantic enrichment, the review UI, and production hardening are not
-> implemented yet. Nothing here is production-ready.
+> **Project status — M1 complete, M2 implemented (v0.1.0).**
+> Digital and scanned PDFs work end to end: ingest and hash, per-page parsing with
+> OCR fallback, reading order, tables, content that runs over a page break,
+> evidence-backed rule extraction, a local review workspace, SQLite persistence,
+> JSON export, evaluation, and parser benchmarking. An optional vision model can
+> read the pages that OCR cannot; its quality is not measured yet. VLM field
+> extraction, semantic enrichment, login, and production hardening are not
+> implemented. Nothing here is production-ready.
 
 ## Table of contents
 
@@ -42,6 +43,8 @@ extract schema-validated fields with source citations, and keep humans in contro
 - [CLI](#cli)
 - [Schemas and evidence](#schemas-and-evidence)
 - [Output format](#output-format)
+- [Tables and page breaks](#tables-and-page-breaks)
+- [Vision model for hard pages](#vision-model-for-hard-pages)
 - [Real public documents](#real-public-documents)
 - [Realistic documents](#realistic-documents)
 - [Parser benchmark](#parser-benchmark)
@@ -90,6 +93,9 @@ That contract drives the architecture:
 | Per-page parser router with recorded fallback | Implemented and tested |
 | Local OCR adapter (`rapidocr-onnxruntime`, optional `ocr` extra) | Implemented; synthetic scanned-PDF tests |
 | Baseline reading order (top-to-bottom, simple columns, full-width spanners) | Implemented and tested |
+| Ruled tables with merged and nested cells; aligned tables marked as a guess | Implemented and tested |
+| Headers and footers; tables and paragraphs that run over a page break | Implemented and tested |
+| Vision model for pages that OCR cannot read (optional, always reviewed) | Implemented; tested with a simulated server only |
 | Schema-driven extractor: labels (English and French), title blocks, values on several lines, regex | Implemented; measured on 36 real public documents |
 | Values checked against the JSON Schema (type, date, range, pattern), with a time limit per rule | Implemented and tested |
 | Scanned pictures inside digital pages | Read by OCR, or reported as unread |
@@ -102,13 +108,13 @@ That contract drives the architecture:
 | Synthetic golden corpus v0 + evaluation harness (10 documents, 40 fields) | Implemented |
 | Parser benchmark (quality, latency, memory, licenses) | Implemented; synthetic fixtures only |
 | FastAPI: documents, page pictures, decisions, export | Implemented; this computer only, no login |
-| VLM extraction, table reconstruction, cross-page stitching, semantic search, auth | Designed, not implemented |
+| VLM field extraction, semantic search, auth | Designed, not implemented |
 
 ### What Snail is not (yet)
 
 - A generic "chat with your PDF" application.
 - A fully autonomous extraction system that accepts uncertain values without review.
-- A table or figure reconstruction engine.
+- A figure reconstruction engine, or one that reads every table without lines.
 - A multi-format office document parser.
 - A production-ready multi-user service.
 
@@ -120,8 +126,10 @@ flowchart LR
   B --> C{Per-page parser router}
   C -->|usable digital text| D[pypdfium2 text + coordinates]
   C -->|weak / empty page| E[Local RapidOCR fallback]
-  D --> F[Baseline layout reconstruction]
+  E -.->|still unread, if configured| V[Vision model]
+  D --> F[Reading order, tables,<br/>page breaks]
   E --> F
+  V -.-> F
   F --> G[Schema-driven extraction<br/>rules today, VLM planned]
   G --> H[Deterministic evidence verification]
   H --> I{Uncertain?}
@@ -371,6 +379,59 @@ The `parse` stage details and `document.metadata["routing"]` record every
 attempt and the selected engine per page, including fallback counts. This makes
 OCR routing observable instead of implicit.
 
+## Tables and page breaks
+
+The export describes tables in `document.tables`. Nothing is moved: each cell names
+the blocks that its text comes from.
+
+```json
+{
+  "method": "ruled",
+  "row_count": 61,
+  "column_count": 3,
+  "header_rows": 1,
+  "cells": [
+    {"row": 1, "column": 0, "row_span": 1, "column_span": 1, "text": "M8 bolt",
+     "page_number": 2, "bbox": {"x0": 0.08, "y0": 0.61, "x1": 0.33, "y1": 0.64},
+     "block_ids": ["…"]}
+  ],
+  "parts": [
+    {"page_number": 2, "first_row": 0, "row_count": 20, "repeated_header": [],
+     "row_may_be_cut": false, "bbox": {"…": 0}},
+    {"page_number": 3, "first_row": 20, "row_count": 41, "repeated_header": ["…"],
+     "row_may_be_cut": false, "bbox": {"…": 0}}
+  ]
+}
+```
+
+- `ruled` tables follow the printed lines, with merged cells and tables inside cells
+  (`parent_id`). `aligned` tables have no lines and are a guess: at least three
+  columns of short texts over three rows.
+- A table that runs over several pages is one table. A header printed again is not a
+  second row. `row_may_be_cut` warns that the page break may have cut a row in two.
+- `document.passages` holds the paragraphs that a page break cuts.
+- Headers and footers stay in the page, with `metadata.running`.
+- `metadata.tables_not_read` lists the pages with too many lines to look for tables.
+
+From Python, `table.grid()` gives the rows as lists of texts. Decisions and limits:
+[ADR-0012](docs/adr/0012-tables-page-breaks-vision-model.md).
+
+## Vision model for hard pages
+
+Off by default. When a page is still unread after OCR, Snail can ask a vision model
+behind any server that speaks the OpenAI chat format, for example a local Ollama:
+
+```bash
+SNAIL_VLM_URL=http://127.0.0.1:11434/v1
+SNAIL_VLM_MODEL=name-of-a-vision-model
+```
+
+Only the unread pages are sent, one by one, and blank pages never are. A server on
+another computer needs https and `SNAIL_VLM_ALLOW_REMOTE=true`, because it receives
+pictures of your pages. The export records the model, the server, the time and the
+tokens of each page. A model can invent text, so **every field it reads goes to
+review**. It was tested with a simulated server: measure your own model first.
+
 ## Real public documents
 
 36 documents published by the FAA, NASA, ANSSI, EDF, Brookhaven, Fermilab and
@@ -465,8 +526,8 @@ before becoming defaults (ADR-0007, ADR-0008).
 - Writes are atomic (`os.replace` + fsync) and reads verify the digest.
 - Metadata lives in `<data-dir>/snail.sqlite3` using SQLite and SQLAlchemy Core.
 - No document content is sent to a remote service by the default pipeline.
-- OCR runs locally; external model providers are future opt-ins and must be
-  visible in configuration and pipeline metadata.
+- OCR runs locally. The vision model is an opt-in that is visible in the
+  configuration (`snail doctor`) and in the metadata of each document.
 - Uploaded documents are treated as untrusted input. Snail does not execute
   macros or embedded scripts.
 - Never commit confidential documents, personal data, or secrets to the
@@ -486,6 +547,11 @@ local `.env` file (ignored by Git).
 | `SNAIL_LOG_LEVEL` | `INFO` | Application log level. |
 | `SNAIL_REVIEWER` | computer account | Name recorded with each decision. |
 | `SNAIL_MAX_UPLOAD_MB` | `200` | Maximum accepted upload size (1–10240 MB). |
+| `SNAIL_VLM_URL`, `SNAIL_VLM_MODEL` | none | Server and name of the optional vision model. |
+| `SNAIL_VLM_API_KEY` | none | Key of that server; never shown or stored. |
+| `SNAIL_VLM_ALLOW_REMOTE` | `false` | Accept to send pages to another computer. |
+| `SNAIL_VLM_TIMEOUT_SECONDS` | `120` | Longest wait for one page. |
+| `SNAIL_VLM_MAX_PAGES` | `20` | Most pages sent for one document. |
 
 `snail doctor` prints the resolved configuration without secrets.
 
@@ -509,7 +575,7 @@ confidence alone. The definition of done for changes is documented in
 |:--|:--|:--|
 | M0 — Foundation | Complete | Contracts, pipeline runner, storage, CLI, CI, ADRs |
 | M1 — Vertical slice | Complete | Digital PDF → layout → evidence-backed extraction → SQLite → JSON → evaluation |
-| M2 — Multi-engine parsing | In progress | Router, local OCR, benchmark done; tables, reading order/cross-page stitching, VLM adapter open |
+| M2 — Multi-engine parsing | Implemented | Router, local OCR, benchmark, tables, page breaks, vision model adapter; a real vision model remains to be measured |
 | M3 — Grounded VLM extraction | Planned | Provider protocol, local/OpenAI-compatible adapters, schema-grounded output, injection tests |
 | M4 — Semantic enrichment | Planned | Block-aligned chunking, embeddings, hybrid retrieval, entities/glossary |
 | M5 — Review and outputs | In progress | Local review workspace, decision log and export done; login and other formats planned |
@@ -525,7 +591,11 @@ The full task list and acceptance criteria live in
 - The parser benchmark covers synthetic fixtures on one recorded environment,
   not real-world or cross-platform documents.
 - Layout reconstruction handles simple columns and full-width spanners; it does
-  not reconstruct tables, figures, or complex multi-section layouts.
+  not reconstruct figures or complex multi-section layouts.
+- Tables without lines are missed when they have two columns or wrapped cells. On
+  scans, printed lines are not used, and OCR may miss a single digit in a cell.
+- Fields are not extracted from the structure of tables yet.
+- The vision model was never measured on real pages.
 - Extraction is deterministic rules over one small schema; there is no VLM
   extractor yet.
 - Covers without labels only give suggestions, which a person must accept.
