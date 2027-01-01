@@ -206,3 +206,17 @@ def test_layout_stage_updates_context_document() -> None:
     assert updated is not context
     assert _texts(updated.document.pages[0].blocks) == ["early", "late"]
     assert _texts(document.pages[0].blocks) == ["late", "early"]
+
+
+def test_columns_of_text_with_a_narrow_gutter_are_read_one_after_the_other() -> None:
+    blocks = [
+        Block(id=f"{side}{row}", page_number=1, text="line",
+              bbox=BBox(x0=x, y0=0.1 + 0.02 * row, x1=x + 0.38, y1=0.11 + 0.02 * row))
+        for row in range(8)
+        for side, x in (("l", 0.1), ("r", 0.505))
+    ]
+    wanted = [f"{side}{row}" for side in "lr" for row in range(8)]
+    assert [block.id for block in order_page_blocks(blocks)] == wanted
+    # A few lines so close together are the rows of a form.
+    few = [block for block in blocks if int(block.id[1]) < 3]
+    assert [block.id for block in order_page_blocks(few)][:2] == ["l0", "r0"]

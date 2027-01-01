@@ -105,12 +105,114 @@ class Page(SnailModel):
     blocks: list[Block] = Field(default_factory=list)
 
 
+class TableCell(SnailModel):
+    """One cell of a table, with the blocks that its text comes from.
+
+    ``row`` and ``column`` are 0-based and count from the top left corner of the
+    whole table, even when it runs over several pages.
+    """
+
+    row: int = Field(ge=0)
+    column: int = Field(ge=0)
+    row_span: int = Field(default=1, ge=1)
+    column_span: int = Field(default=1, ge=1)
+    text: str = ""
+    page_number: int = Field(ge=1)
+    bbox: BBox
+    block_ids: list[str] = Field(default_factory=list)
+
+
+class TablePart(SnailModel):
+    """The rows of a table that stand on one page."""
+
+    page_number: int = Field(ge=1)
+    bbox: BBox
+    first_row: int = Field(ge=0)
+    row_count: int = Field(ge=1)
+    repeated_header: list[str] = Field(default_factory=list)
+    """Blocks of a header printed again on this page; they are not rows twice."""
+    row_may_be_cut: bool = False
+    """Whether the first row here may be the end of the last one of the page before.
+
+    Its first cell is empty, which also happens in whole rows: a person decides.
+    """
+
+
+class Table(SnailModel):
+    """Rows and columns found on one page or on several pages in a row.
+
+    ``method`` says how: ``ruled`` follows the printed lines, ``aligned`` only
+    guesses from the position of the texts. ``header_rows`` is known when a later
+    page repeats the header, and ``None`` otherwise. ``parent_id`` is the table
+    that holds this one in a cell.
+    """
+
+    id: str = Field(default_factory=new_id)
+    method: Literal["ruled", "aligned"]
+    row_count: int = Field(ge=1)
+    column_count: int = Field(ge=1)
+    header_rows: int | None = Field(default=None, ge=1)
+    cells: list[TableCell]
+    parts: list[TablePart] = Field(min_length=1)
+    parent_id: str | None = None
+
+    @model_validator(mode="after")
+    def _cells_fit(self) -> Table:
+        taken: set[tuple[int, int]] = set()
+        for cell in self.cells:
+            if (
+                cell.row + cell.row_span > self.row_count
+                or cell.column + cell.column_span > self.column_count
+            ):
+                raise ValueError("a cell is outside the table")
+            for row in range(cell.row, cell.row + cell.row_span):
+                for column in range(cell.column, cell.column + cell.column_span):
+                    if (row, column) in taken:
+                        raise ValueError("two cells of a table overlap")
+                    taken.add((row, column))
+        return self
+
+    def grid(self) -> list[list[str | None]]:
+        """Texts by row and column.
+
+        ``None`` means that no cell starts there: a merged cell goes on, or, in an
+        ``aligned`` table, no text was found. A scan may hold text that OCR missed.
+        """
+
+        rows: list[list[str | None]] = [
+            [None] * self.column_count for _ in range(self.row_count)
+        ]
+        for cell in self.cells:
+            rows[cell.row][cell.column] = cell.text
+        return rows
+
+
+class PassageFragment(SnailModel):
+    """The lines of a passage that stand on one page."""
+
+    page_number: int = Field(ge=1)
+    block_ids: list[str] = Field(min_length=1)
+
+
+class Passage(SnailModel):
+    """Lines of one paragraph that a page break separates, in reading order.
+
+    It holds the lines that surely go together; the paragraph may be longer.
+    """
+
+    id: str = Field(default_factory=new_id)
+    text: str
+    fragments: list[PassageFragment] = Field(min_length=2)
+
+
 class Document(SnailModel):
     """A parsed document and its provenance.
 
     ``sha256`` identifies the immutable source blob in the artifact store.
     ``pages`` may be empty while parsing is in progress; ``page_count`` is the
     authoritative count reported by the parser once ingestion completes.
+    ``tables`` and ``passages`` describe the blocks of ``pages`` and never replace
+    them: evidence always points at blocks.
     """
 
     id: str = Field(default_factory=new_id)
@@ -120,6 +222,8 @@ class Document(SnailModel):
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     page_count: int = Field(ge=0)
     pages: list[Page] = Field(default_factory=list)
+    tables: list[Table] = Field(default_factory=list)
+    passages: list[Passage] = Field(default_factory=list)
     metadata: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime = Field(default_factory=utc_now)
 

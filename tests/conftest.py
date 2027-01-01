@@ -24,6 +24,51 @@ def write_pdf(path: Path, lines_by_page: list[list[tuple[float, float, str]]]) -
     return path
 
 
+Line = tuple[float, float, float, float]
+
+
+def write_ruled_pdf(
+    path: Path, pages: list[tuple[list[tuple[float, float, str]], list[Line]]]
+) -> Path:
+    """Write pages of ``(x, y, text)`` and straight lines, 600 x 800 from the top left."""
+
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [%s] /Count %d >>"
+        % (b" ".join(b"%d 0 R" % (4 + 2 * index) for index in range(len(pages))), len(pages)),
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    ]
+    for index, (texts, rules) in enumerate(pages):
+        drawn = [f"{x0:g} {800 - y0:g} m {x1:g} {800 - y1:g} l S" for x0, y0, x1, y1 in rules]
+        for x, y, text in texts:
+            safe = text.replace("\\", r"\\").replace("(", r"\(").replace(")", r"\)")
+            drawn.append(f"BT /F1 10 Tf {x:g} {800 - y:g} Td ({safe}) Tj ET")
+        stream = "\n".join(drawn).encode("cp1252")
+        objects.append(
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] "
+            b"/Resources << /Font << /F1 3 0 R >> >> /Contents %d 0 R >>" % (5 + 2 * index)
+        )
+        objects.append(b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream))
+    data, offsets = bytearray(b"%PDF-1.4\n"), []
+    for number, body in enumerate(objects, 1):
+        offsets.append(len(data))
+        data += b"%d 0 obj\n%s\nendobj\n" % (number, body)
+    start = len(data)
+    data += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
+    data += b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
+    data += b"trailer << /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF" % (
+        len(objects) + 1, start,
+    )
+    path.write_bytes(bytes(data))
+    return path
+
+
+def grid_lines(xs: list[float], ys: list[float]) -> list[Line]:
+    """All the borders of a grid."""
+
+    return [(xs[0], y, xs[-1], y) for y in ys] + [(x, ys[0], x, ys[-1]) for x in xs]
+
+
 def sha256_of(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

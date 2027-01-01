@@ -1,8 +1,8 @@
 """Layout reconstruction package.
 
-M1 provides a deterministic baseline reading-order pass for position-aware
-blocks. Section hierarchy, table/figure structures, and cross-page stitching
-remain planned for later milestones.
+A deterministic pass orders the blocks of each page, describes its tables, marks
+headers and footers, and joins the tables and paragraphs that a page break cuts.
+Section hierarchy and figures remain planned.
 """
 
 from snail.layout.ordering import (
