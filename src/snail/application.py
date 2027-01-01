@@ -9,6 +9,7 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any
 
+from snail.config import Settings
 from snail.domain.models import PipelineRun, StageRecord, utc_now
 from snail.errors import (
     DocumentParseError,
@@ -17,12 +18,41 @@ from snail.errors import (
 )
 from snail.extraction import ExtractionStage, RegexRulesExtractor, load_schema
 from snail.layout.ordering import LayoutStage
-from snail.parsers import DocumentParser, ParserRouter, SourceBlob
+from snail.parsers import (
+    DocumentParser,
+    OpenAiVisionModel,
+    ParserRouter,
+    Pypdfium2Parser,
+    RapidOcrParser,
+    SourceBlob,
+    VisionPageParser,
+)
 from snail.pipeline import PipelineContext, PipelineRunner, Stage
 from snail.review import ReviewStage
 from snail.storage.artifacts import LocalArtifactStore
 
 _PDF_MEDIA_TYPE = "application/pdf"
+
+
+def build_parser(settings: Settings) -> ParserRouter:
+    """Digital text, then OCR, then the vision model when one is configured."""
+
+    engines: list[DocumentParser] = [Pypdfium2Parser(), RapidOcrParser()]
+    if settings.vlm_url and settings.vlm_model:
+        key = settings.vlm_api_key
+        engines.append(
+            VisionPageParser(
+                OpenAiVisionModel(
+                    settings.vlm_url,
+                    settings.vlm_model,
+                    api_key=key.get_secret_value() if key else None,
+                    timeout=settings.vlm_timeout_seconds,
+                    allow_remote=settings.vlm_allow_remote,
+                ),
+                page_limit=settings.vlm_max_pages,
+            )
+        )
+    return ParserRouter(engines=engines)
 
 
 @dataclass(frozen=True)

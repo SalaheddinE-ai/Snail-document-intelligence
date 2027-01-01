@@ -542,6 +542,15 @@ class RegexRulesExtractor:
             metadata |= {"reason": "ambiguous", "detail": doubt}
             if len(problem_free) > 1:
                 metadata["candidates"] = problem_free
+        elif any(
+            piece.block.metadata.get("generated")
+            for candidate in candidates
+            for piece in candidate.found.pieces
+        ):
+            metadata |= {
+                "reason": "low_confidence",
+                "detail": "a vision model wrote this text: compare it with the page",
+            }
         elif confidence is not None and confidence < MIN_CONFIDENCE:
             metadata |= {
                 "reason": "low_confidence",
