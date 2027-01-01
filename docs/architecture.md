@@ -115,7 +115,7 @@ The current field and review statuses are deliberately small:
 | `snail.domain` | Canonical Pydantic contracts | Implemented |
 | `snail.pipeline` | Stage protocol, context, sequential runner | Implemented |
 | `snail.parsers` | Parser adapter protocol and engine implementations | Protocol only |
-| `snail.layout` | Reading order, sections, tables, cross-page stitching | Planned |
+| `snail.layout` | Reading order, tables, headers and footers, cross-page stitching; sections planned | Implemented |
 | `snail.extraction` | Schema-constrained grounded field extraction | Protocol only |
 | `snail.semantics` | Chunking, embeddings, retrieval, entity enrichment | Planned |
 | `snail.review` | Review policy, queue, and audit application logic | Planned |

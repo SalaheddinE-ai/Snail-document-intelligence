@@ -71,17 +71,18 @@ RapidOCR adapter, optional `ocr` extra, synthetic scanned-PDF smoke test) are
 implemented. SNL-206 is implemented as `snail benchmark` with a recorded
 synthetic-fixture report under `docs/benchmarks/` (ADR-0008). SNL-207 license
 evidence for the current engines is recorded in `docs/technical-choices.md` and
-ADR-0007. SNL-203 (VLM adapter), SNL-204 (tables), SNL-205 (reading order and
-cross-page stitching), and real/multi-platform/multi-language benchmark
-comparisons remain open.
+ADR-0007. SNL-203 (vision model adapter), SNL-204 (tables) and SNL-205 (reading
+order and page breaks) are implemented (ADR-0012). Measuring a real vision model,
+tables without lines, and real/multi-platform/multi-language benchmark comparisons
+remain open.
 
 | ID | Pri | Size | Task | Acceptance criteria |
 |:--|:--|:--|:--|:--|
 | SNL-201 | P1 | M | Parser router and fallback policy | Chooses digital/OCR/VLM per document/page; fallback recorded in stage details; endpoint failures never return success |
 | SNL-202 | P1 | M | OCR adapter | Produces text, bbox, confidence, and language metadata for scanned pages; handles multi-language; benchmarked on scanned fixtures |
-| SNL-203 | P1 | M | VLM page parser adapter | Converts hard pages to blocks with coordinates; latency/cost recorded; output validated against canonical contract |
-| SNL-204 | P1 | M | Table extraction | Tables represented structurally (rows/cells with spans or block metadata); exports preserve structure; tested on nested/merged cells |
-| SNL-205 | P1 | M | Reading order and cross-page stitching | Column ordering, repeated header/footer handling, cross-page paragraph/table merge; every fragment retains page/block provenance |
+| SNL-203 (done, no real model measured) | P1 | M | VLM page parser adapter | Converts hard pages to blocks with coordinates; latency/cost recorded; output validated against canonical contract |
+| SNL-204 (done for ruled tables) | P1 | M | Table extraction | Tables represented structurally (rows/cells with spans or block metadata); exports preserve structure; tested on nested/merged cells |
+| SNL-205 (done) | P1 | M | Reading order and cross-page stitching | Column ordering, repeated header/footer handling, cross-page paragraph/table merge; every fragment retains page/block provenance |
 | SNL-206 | P1 | M | Parser benchmark report | Compares candidate engines on golden corpus (quality, latency, memory, license); default choices recorded in technical choices/ADR |
 | SNL-207 | P1 | S | License audit for parser dependencies | License of every added engine verified compatible with MIT; evidence recorded in docs |
 

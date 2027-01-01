@@ -43,8 +43,10 @@ classes are candidates:
   engine provenance, and `language = "auto"` (no per-line language detector).
 - **Layout-heavy documents (planned):** a layout/document-conversion engine
   such as Docling for reading order, tables, and figures (to be benchmarked).
-- **Hard pages (planned):** a VLM page parser behind the same adapter contract,
-  with measured cost/latency and human review for uncertain output.
+- **Hard pages (implemented, M2, opt-in):** a vision model behind the same adapter
+  contract, over the OpenAI chat format with the standard library only. Latency and
+  tokens are recorded per page, and everything it reads goes to human review. No
+  model is recommended before one is measured (ADR-0012).
 
 **M2 parser router (implemented):** `ParserRouter` runs engines in order and
 checks every page for at least 20 non-whitespace characters (configurable).
@@ -118,7 +120,11 @@ multi-platform, real-fixture engine comparison remains open.
   column-by-column left-to-right when every cluster has at least two blocks,
   otherwise top-to-bottom then left-to-right. Blocks without geometry keep their
   relative order at the end. Ties are stable in input order. This is explicitly
-  a baseline, not a general XY-cut/table reconstruction engine.
+  a baseline, not a general XY-cut engine. Narrower gutters (`>= 0.015`) count when
+  every column has at least eight lines.
+- **Tables and page breaks (`layout.tables`, `layout.stitching`):** our own geometry
+  over the lines that PDFium returns, so no dependency and no license to check. See
+  ADR-0012.
 - **Rules extraction (`extraction.rules`):** loads properties from a JSON
   Schema where `x-snail-extract.strategy == "regex"`. Each pattern has an
   optional named group `value`; otherwise capturing group 1 or the whole match
@@ -177,3 +183,4 @@ multi-platform, real-fixture engine comparison remains open.
 - [ADR-0006: M1 baseline — PDFium text, rule extraction, and local storage](adr/0006-m1-baseline.md)
 - [ADR-0007: M2 per-page parser routing and local OCR fallback](adr/0007-m2-parser-router-ocr.md)
 - [ADR-0008: M2 parser benchmark and default choices](adr/0008-m2-parser-benchmark.md)
+- [ADR-0012: Tables, page breaks and vision models](adr/0012-tables-page-breaks-vision-model.md)

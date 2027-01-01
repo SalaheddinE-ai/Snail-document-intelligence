@@ -34,6 +34,15 @@ and disclosure.
 
 ## Scope and limitations
 
-The foundation scaffold has no parser, OCR, VLM, or upload endpoint yet. As
-those adapters are added, this document and the architecture's security section
-must be updated with concrete controls and tests.
+Controls of the optional vision model, each with a test in `tests/test_vlm.py`:
+
+- off unless configured; another computer needs https and an explicit consent;
+- redirections are refused, and a local server is never reached through a proxy;
+- only pages that no local engine could read are sent, up to a limit;
+- the model has no tools, and its answer must be exactly the expected JSON;
+- text placed on blank paper is dropped, and every field it gives goes to review;
+- error messages never repeat the key or the answer of the server.
+
+They do not stop a page from making the model write a false text: this is why a
+person always decides. Parsing and OCR run in the process of Snail, without a
+sandbox.
